@@ -18,9 +18,6 @@
   --base-destructive: 0 66% 35%;
   --font-sans: "Poppins", system-ui, sans-serif;
   --font-heading: var(--font-sans);
-  --workbench-font-code: "Source Code Pro", ui-monospace, Menlo, Consolas, monospace;
-  --workbench-syntax-keyword: 20 79% 29%;
-  --workbench-syntax-type: 277 42% 34%;
   --type-display-size: clamp(2.125rem, 5.6vw, 4.5rem);
   --type-display-weight: 500;
   --type-display-tracking: -0.04em;
@@ -43,8 +40,6 @@
   --base-gray-300: 215 29% 78%;
   --base-gray-600: 214 22% 65%;
   --base-destructive: 4 87% 82%;
-  --workbench-syntax-keyword: 27 78% 72%;
-  --workbench-syntax-type: 276 66% 82%;
 }
 
 /* An explicit dark scheme already gets these role assignments from Greda. */

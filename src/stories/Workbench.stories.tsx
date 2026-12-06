@@ -11,7 +11,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const screeningTime = "text-label [font-family:var(--workbench-font-code)] tabular-nums";
+const screeningTime = "text-label tabular-nums";
 const screeningCard = "flex h-full flex-col border-primary shadow-none";
 
 export const Default: Story = {
@@ -28,7 +28,7 @@ export const Default: Story = {
             <CardHeader>
               <div className="flex flex-wrap items-center justify-between gap-xs">
                 <time dateTime="20:00" className={`${screeningTime} text-action`}>8:00 PM</time>
-                <Badge variant="outline" className="border-primary text-[color:hsl(var(--workbench-syntax-type))]">35 mm</Badge>
+                <Badge variant="outline" className="border-primary">35 mm</Badge>
               </div>
               <h2 className="m-0 text-title">After the Signal</h2>
               <CardDescription className="text-body">An overnight radio host starts receiving calls from a town that went silent years ago.</CardDescription>

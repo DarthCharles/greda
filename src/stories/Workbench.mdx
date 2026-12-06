@@ -6,12 +6,10 @@ import recipeSource from "./Workbench.stories.tsx?raw";
 
 # Workbench
 
-Workbench draws on the way an IDE makes code easy to scan. Syntax colors
-distinguish keywords, function names, and return types. The default dark palette
-pairs slate-blue surfaces with amber actions, orange keywords, and violet type
-names. The light palette uses paper-toned surfaces and deeper syntax colors.
-Poppins carries the prose, Source Code Pro sets off code and numeric details, and
-modestly rounded controls frame interactive elements.
+Workbench draws on IDE palettes. The default dark palette pairs slate-blue
+surfaces with amber actions and violet secondary backgrounds. The light palette
+uses paper-toned surfaces and deeper amber actions. Poppins and modestly rounded
+controls carry the same visual rhythm across both schemes.
 
 Choose **workbench** and **dark** in the toolbar to preview the default palette,
 or choose **light** to see the alternate palette.
@@ -35,19 +33,18 @@ Add `data-color-scheme="light"` to opt into light. Set
 `data-color-scheme="dark"` explicitly if your application uses Tailwind's
 `dark:` variant, which matches the scheme attribute.
 
-Load Poppins (400–600) and Source Code Pro (400–500) in your application to
-match the example. The theme font stacks fall back to system sans and monospace.
-Use `--font-sans`, `--font-heading`, and `--workbench-font-code` to choose
+Load Poppins (400–600) in your application to match the example. The theme font
+stack falls back to system sans. Use `--font-sans` and `--font-heading` to choose
 different families. Apply `surface-primary`, `text-primary`, and `font-sans`
 to your page shell to give it the same colors and typography as the components.
 
 ## Compose the page
 
 This fictional cinema program groups a Card, Badge, and Button for each
-screening. The first Card pairs an amber primary action with a violet format
+screening. The first Card pairs an amber primary action with an outlined format
 Badge. The second uses a secondary Badge to show that the screening is sold
-out and a disabled Button to show the unavailable action. Source Code Pro
-sets the screening times.
+out and a disabled Button to show the unavailable action. Screening times use
+the label typography role and tabular numerals.
 
 With Tailwind 4 configured, use these imports in your CSS entry point:
 

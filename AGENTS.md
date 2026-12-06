@@ -112,6 +112,12 @@ Tailwind. Preserve the declared compatibility with React 18 and 19.
 - Keep brand themes separate from `data-color-scheme="dark"`. The base theme is
   neutral; brand palettes belong in optional theme exports. Font loading belongs
   in Storybook or the consuming application. Do not add font downloads to the package.
+- Keep theme palettes contained in Greda's existing shared tokens. Set brand
+  colors through the existing base palette and reuse shared semantic roles in
+  components and recipes. Use the shared typography tokens for theme fonts.
+  Do not add theme-specific tokens or literal recipe colors to bypass the
+  palette. Adapt treatments to the available roles and verify affected
+  foregrounds and interaction states in both color schemes.
 - When changing tokens, review the dark palette, Tailwind mapping, and token
   classification/previews in `src/stories/tokens/`. Storybook reads the token
   stylesheet directly; keep the README focused on usage and reference links.

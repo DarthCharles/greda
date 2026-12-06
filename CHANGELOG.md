@@ -1,5 +1,16 @@
 # @darthcharles/greda
 
+## 3.2.1
+
+### Patch Changes
+
+- Use the shared palette and typography roles throughout Ledger and Workbench.
+
+  Migration required for consumers that reference the four removed theme tokens.
+
+  - Ledger uses peach for `--base-accent` in both schemes. Replace references to `--ledger-peach` with the shared accent role for interaction backgrounds and the appropriate foreground for text and icons.
+  - Replace `--workbench-syntax-keyword` and `--workbench-syntax-type` with existing text roles or component variants. Replace `--workbench-font-code` with a shared typography role such as `text-label` for labels and numeric details.
+
 ## 3.2.0
 
 ### Minor Changes

@@ -59,24 +59,22 @@ for (const theme of ["base", "comal", "cobalto", "matrix", "la-viuda", "workbenc
         const surfaces = ["surface-primary", "surface-secondary", "surface-raised", "surface-tertiary", "bg-accent", "bg-secondary"];
         const textRoles = ["text-primary", "text-secondary", "text-muted", "text-action", "text-destructive"];
         const fieldAttributes = { "data-contrast": "border" };
-        const textAttributes = { "data-contrast": "text", "data-hover": "" };
+        const textAttributes = { "data-contrast": "text" };
+        const hoverAttributes = { ...textAttributes, "data-hover": "" };
+        const variants = ["default", "destructive", "secondary", "outline"] as const;
         const controls = renderToStaticMarkup(createElement("div", null,
           createElement(Input, { "aria-label": "Name", ...fieldAttributes }),
           createElement(Textarea, { "aria-label": "Notes", ...fieldAttributes }),
-          ...(["default", "destructive", "secondary"] as const).flatMap((variant) => [
-            createElement(Button, { key: `button-${variant}`, variant, ...textAttributes }, `${variant} button`),
+          ...variants.flatMap((variant) => [
+            createElement(Button, { key: `button-${variant}`, variant, ...hoverAttributes }, `${variant} button`),
             createElement(Badge, { key: `badge-${variant}`, variant, ...textAttributes }, `${variant} badge`),
           ]),
           createElement(Button, {
-            variant: "ghost", ...textAttributes, ...{ "data-feedback": "" },
+            variant: "ghost", ...hoverAttributes, ...{ "data-feedback": "" },
           }, "Context action")
         ));
-        const syntax = theme === "workbench" ? ["keyword", "type"].map((role) =>
-          `<p style="color: hsl(var(--workbench-syntax-${role}))" data-contrast="text">Syntax ${role}</p>`
-        ).join("") : "";
         const markup = surfaces.map((surface) => `<section class="comal-ui ${surface} text-primary" style="padding: 16px">
           ${textRoles.map((role) => `<p class="${role}" data-contrast="text">${role}</p>`).join("")}
-          ${syntax}
           ${controls}
         </section>`).join("");
         const schemeAttribute = theme === "workbench" && scheme === "dark" ? "" : ` data-color-scheme="${scheme}"`;
@@ -118,4 +116,22 @@ for (const theme of ["base", "comal", "cobalto", "matrix", "la-viuda", "workbenc
       });
     }
   }
+}
+
+for (const scheme of ["light", "dark"]) {
+  test(`Ledger Select option focus has visible, readable accent feedback in ${scheme}`, async ({ page }) => {
+    await page.goto(`/iframe.html?id=components-select--default&viewMode=story&globals=theme:ledger;scheme:${scheme}`);
+    await page.getByRole("combobox", { name: "Visibility" }).press("ArrowDown");
+
+    const focusedOption = page.getByRole("option", { name: "Private" });
+    const unfocusedOption = page.getByRole("option", { name: "Team" });
+    await expect(focusedOption).toBeFocused();
+    const background = await unfocusedOption.evaluate((element) => getComputedStyle(element).backgroundColor);
+    await expect(focusedOption).not.toHaveCSS("background-color", background);
+    if (scheme === "light") {
+      await expect(focusedOption).toHaveCSS("background-color", "rgb(249, 181, 141)");
+    }
+    const [sample] = await measureColors(focusedOption);
+    expect(sample.ratio).toBeGreaterThanOrEqual(sample.minimum);
+  });
 }
