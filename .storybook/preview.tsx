@@ -19,6 +19,7 @@ import "../src/styles/themes/cobalto.css";
 import "../src/styles/themes/matrix.css";
 import "../src/styles/themes/la-viuda.css";
 import "../src/styles/themes/workbench.css";
+import "../src/styles/themes/ledger.css";
 import "./preview.css";
 
 function Theme({
@@ -50,7 +51,7 @@ const preview: Preview = {
       description: "Consumer token overrides",
       toolbar: {
         icon: "paintbrush",
-        items: ["base", "comal", "cobalto", "matrix", "la-viuda", "workbench"],
+        items: ["base", "comal", "cobalto", "matrix", "la-viuda", "workbench", "ledger"],
         dynamicTitle: true,
       },
     },

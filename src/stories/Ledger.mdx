@@ -1,0 +1,64 @@
+import { Canvas, Meta, Source } from "@storybook/addon-docs/blocks";
+import * as RecipeStories from "./Ledger.stories";
+import recipeSource from "./Ledger.stories.tsx?raw";
+
+<Meta of={RecipeStories} name="Composition recipe" />
+
+# Ledger
+
+Ledger pairs navy text and actions with warm paper and pale warm supporting
+surfaces. Exact peach is available through `--ledger-peach` for small accents
+on navy. The dark scheme uses deep navy surfaces, warm off-white text, and
+pale blue actions. A humanist sans stack, bold headings, modestly rounded
+controls, and subtle dividers keep emphasis on the figures and the primary action.
+
+## Install the theme and fonts
+
+Import the component stylesheet followed by Ledger.
+
+```tsx
+import "@darthcharles/greda/styles.css";
+import "@darthcharles/greda/themes/ledger.css";
+```
+
+Set `data-theme="ledger"` and `data-color-scheme="light"` or `"dark"` on the
+same element. Choose the scheme in the Storybook toolbar to preview it here.
+The theme uses Avenir Next where available, followed by Helvetica Neue and
+Arial. To use an app-managed font, load it in your application and override
+`--font-sans` on the theme boundary.
+
+## Compose the page
+
+This static monthly ledger opens with income, spending, and refund totals.
+An account list sits beside a statement review Card with an outlined Badge.
+The activity section uses a Button rendered as a link to the spending table.
+Its peach arrow highlights the action in light mode. Amounts show the currency
+and use tabular numerals for comparison.
+
+With Tailwind 4, use these imports in your CSS entry point.
+
+```css
+@import "tailwindcss";
+@import "@darthcharles/greda/styles.css" layer(components);
+@import "@darthcharles/greda/tokens.css";
+@import "@darthcharles/greda/themes/ledger.css";
+```
+
+Copy the JSX into a file scanned by Tailwind. Import Badge, Button, and Card from
+`@darthcharles/greda` and ArrowDown from `@darthcharles/greda/icons`.
+
+<Canvas of={RecipeStories.Default} />
+<Source code={recipeSource} language="tsx" />
+
+## Responsive layout and interaction
+
+The three totals form a row on wider screens, and the account list and statement
+review sit side by side. On narrow screens the sections stack, and each
+transaction shows its account under the merchant. Tab to
+**View spending transactions** and press Enter to move focus to the table section.
+
+## Scoped themes
+
+Set both theme and scheme attributes on the wrapper. For portaled Dialog,
+Select, and Tooltip content, pass an element inside the wrapper as
+`container` so the overlay inherits the scoped palette.

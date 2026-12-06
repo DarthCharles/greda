@@ -154,7 +154,7 @@ for (const story of stories.filter((story) =>
   });
 }
 
-for (const theme of ["base", "comal", "cobalto", "matrix", "la-viuda"]) {
+for (const theme of ["base", "comal", "cobalto", "matrix", "la-viuda", "ledger"]) {
   for (const scheme of ["light", "dark"]) {
     test(`applies ${theme} ${scheme} tokens to controls and portals`, async ({
       page,
@@ -174,7 +174,9 @@ for (const theme of ["base", "comal", "cobalto", "matrix", "la-viuda"]) {
       const button = dialog.getByRole("button", { name: "Done" });
       await expect(button).toHaveCSS(
         "background-color",
-        theme === "la-viuda"
+        theme === "ledger"
+          ? scheme === "dark" ? "rgb(168, 195, 242)" : "rgb(24, 43, 80)"
+          : theme === "la-viuda"
           ? scheme === "dark" ? "rgb(243, 173, 155)" : "rgb(169, 47, 25)"
           : theme === "matrix"
           ? scheme === "dark" ? "rgb(77, 255, 121)" : "rgb(9, 113, 44)"
@@ -1050,6 +1052,7 @@ for (const recipe of [
   { theme: "matrix", link: "Explore the protocol", target: "#matrix-protocol", width: "1100px" },
   { theme: "la-viuda", link: "Shop the harvest", target: "#la-viuda-ranch", width: "1100px" },
   { theme: "workbench", link: "Screening details", target: "#workbench-screening-details", width: "920px" },
+  { theme: "ledger", link: "View spending transactions", target: "#ledger-transactions", width: "960px" },
 ] as const) {
   for (const scheme of ["light", "dark"]) {
     for (const consumer of ["storybook", "tailwind4"]) {

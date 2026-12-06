@@ -1,0 +1,37 @@
+/* Optional navy, paper, and peach palette. Import after Greda styles or tokens. */
+:where([data-theme="ledger"]) {
+  --base-white: 42.857 41.176% 96.667%; /* #faf8f3 */
+  --base-black: 219.643 53.846% 20.392%; /* #182b50 */
+  --base-gray-50: 40 100% 98.824%; /* #fffdf9 */
+  --base-gray-100: 37.5 19.512% 83.922%; /* #ded8ce */
+  --base-gray-200: 31.765 7.054% 47.255%;
+  --base-gray-300: 32 6.912% 42.549%;
+  --base-gray-500: 218.182 23.656% 36.471%; /* #475773 */
+  --base-gray-600: 218.182 23.656% 36.471%;
+  --base-gray-800: 217.714 38.462% 17.843%;
+  --base-gray-900: 219.231 43.333% 11.765%;
+  --base-primary: 219.643 53.846% 20.392%;
+  --base-primary-hover: 219.574 59.494% 15.49%;
+  --base-secondary: 40 31.579% 92.549%;
+  --base-tertiary: 34.286 48.837% 91.569%; /* #f4ebdf */
+  --base-accent: 218.571 36.842% 92.549%;
+  --base-destructive: 354.207 67.442% 42.157%;
+  --ledger-peach: 22.222 90% 76.471%; /* #f9b58d */
+  --font-sans: "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+  --font-heading: var(--font-sans);
+  --type-display-weight: 700;
+  --type-display-tracking: -0.035em;
+  --type-title-weight: 700;
+  --type-title-tracking: -0.025em;
+}
+
+:where([data-theme="ledger"][data-color-scheme="dark"]) {
+  --base-gray-300: 216.667 26.866% 73.725%;
+  --base-gray-600: 217.674 23.243% 63.725%;
+  --base-primary: 218.108 74% 80.392%;
+  --base-primary-hover: 218.889 79.412% 86.667%;
+  --base-secondary: 218.333 31.579% 22.353%;
+  --base-tertiary: 219 38.462% 20.392%;
+  --base-accent: 216 32.468% 30.196%;
+  --base-destructive: 357.692 100% 84.706%;
+}

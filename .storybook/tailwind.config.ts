@@ -13,6 +13,7 @@ export default {
       "../src/stories/Matrix.stories.tsx",
       "../src/stories/LaViuda.stories.tsx",
       "../src/stories/Workbench.stories.tsx",
+      "../src/stories/Ledger.stories.tsx",
     ],
   },
 } satisfies Config;

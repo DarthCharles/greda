@@ -40,7 +40,8 @@
     "./themes/comal.css": "./dist/themes/comal.css",
     "./themes/matrix.css": "./dist/themes/matrix.css",
     "./themes/la-viuda.css": "./dist/themes/la-viuda.css",
-    "./themes/workbench.css": "./dist/themes/workbench.css"
+    "./themes/workbench.css": "./dist/themes/workbench.css",
+    "./themes/ledger.css": "./dist/themes/ledger.css"
   },
   "sideEffects": [
     "**/*.css"

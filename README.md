@@ -295,6 +295,13 @@ switch to light mode. Load Poppins and Source Code Pro in your application to
 match the [Workbench cinema program recipe](src/stories/Workbench.mdx), which
 groups Cards, Badges, and Buttons to show available and sold-out screenings.
 
+Ledger pairs warm paper surfaces with navy text and actions, small peach accents,
+modestly rounded controls, and an Avenir Next font stack. Import
+`@darthcharles/greda/themes/ledger.css` after the package stylesheet and set
+`data-theme="ledger"` with `data-color-scheme="light"` or `"dark"` on the same
+element. The [Ledger composition recipe](src/stories/Ledger.mdx) shows a static
+monthly ledger with totals, accounts, statement review, and transactions.
+
 Customization is optional. To change the default theme, import your own
 `theme.css` after the package stylesheet and override the base colors or other
 tokens you need.

@@ -22,7 +22,7 @@ Tailwind. Preserve the declared compatibility with React 18 and 19.
 | `src/styles/tailwind-theme.ts` | Shared token mappings for package CSS and Tailwind 4 consumers |
 | `scripts/tailwind-theme.mjs` | Generating Tailwind 4 theme directives for `tokens.css` |
 | `src/stories/` | Examples, documentation, and token catalog |
-| `src/styles/themes/` | Optional exported brand themes (Comal, Cobalto, Matrix, La Viuda, and Workbench) |
+| `src/styles/themes/` | Optional exported brand themes (Comal, Cobalto, Matrix, La Viuda, Workbench, and Ledger) |
 | `.storybook/` | Configuration, catalog styles, and example font loading |
 | `src/components/behavior.test.tsx` | Interaction tests with Testing Library |
 | `tests/storybook.spec.ts` | Browser, axe, theme, and package CSS tests |
@@ -122,10 +122,11 @@ Tailwind. Preserve the declared compatibility with React 18 and 19.
 
 - Write all examples, recipe content, and documentation in English. Preserve
   public theme names and identifiers.
-- Keep theme recipes small, illustrative Storybook compositions. Group Greda
-  components that naturally belong together and show how the theme styles
-  them in context. Static example content is sufficient. Include interaction
-  only when it helps demonstrate a themed component or state.
+- Treat theme recipes as static Storybook page skeletons that showcase the
+  theme. Give each example a complete, distinct layout with representative
+  sections and sample content. Group Greda components that belong together.
+  Include only the lightweight interactions needed to demonstrate a component
+  or state. Application workflows and data handling belong in the consumer.
 - Keep recipe documentation consistent: a theme-focused overview, Install the
   theme and fonts, Compose the page, Responsive layout and interaction, and
   Scoped themes. Describe colors, typography, shape, and visual emphasis in the

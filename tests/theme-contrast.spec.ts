@@ -49,7 +49,7 @@ async function measureColors(locator: Locator) {
   return samples;
 }
 
-for (const theme of ["base", "comal", "cobalto", "matrix", "la-viuda", "workbench"] as const) {
+for (const theme of ["base", "comal", "cobalto", "matrix", "la-viuda", "workbench", "ledger"] as const) {
   for (const consumer of ["package", "tailwind4"] as const) {
     for (const scheme of ["light", "dark"] as const) {
       test(`theme contrast: ${theme} ${scheme} with ${consumer}`, async ({ page }) => {
