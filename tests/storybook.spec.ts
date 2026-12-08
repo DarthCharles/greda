@@ -724,6 +724,35 @@ test("tokens.css still supplies ordinary CSS variables without Tailwind", async 
   await expect(page.locator("#plain")).toHaveCSS("font-family", /system-ui/);
 });
 
+for (const consumer of ["package", "tailwind4"] as const) {
+  test(`status badges use scoped base colors with ${consumer} CSS`, async ({ page }) => {
+    const { Badge }: typeof import("../src/index") = await import(
+      new URL("../dist/index.js", import.meta.url).href
+    );
+    const statuses = [
+      { variant: "warning", label: "Payment due", channels: "48 100% 70%", background: "rgb(255, 224, 102)", foreground: "rgb(15, 23, 41)" },
+      { variant: "info", label: "Update available", channels: "240 100% 20%", background: "rgb(0, 0, 102)", foreground: "rgb(255, 255, 255)" },
+      { variant: "success", label: "Verified", channels: "120 100% 20%", background: "rgb(0, 102, 0)", foreground: "rgb(255, 255, 255)" },
+    ] as const;
+    const overrides = statuses.map(({ variant, channels }) => `--base-${variant}: ${channels}`).join("; ");
+    const badges = statuses.map(({ variant, label }) => renderToStaticMarkup(
+      createElement(Badge, { variant }, label)
+    )).join("");
+    await page.setContent(`<!doctype html><html data-color-scheme="dark"><body>
+      <section data-theme="custom" data-color-scheme="light" style="${overrides}">${badges}</section>
+    </body></html>`);
+    const candidates = statuses.flatMap(({ variant }) => [`bg-${variant}`, `text-${variant}-foreground`]);
+    await page.addStyleTag({ content: consumer === "tailwind4"
+      ? await buildConsumerCss(candidates)
+      : readFileSync("dist/styles.css", "utf8") });
+    for (const { label, background, foreground } of statuses) {
+      const badge = page.getByText(label, { exact: true });
+      await expect(badge).toHaveCSS("background-color", background);
+      await expect(badge).toHaveCSS("color", foreground);
+    }
+  });
+}
+
 test("base-only overrides update controls and scoped roles across CSS imports", async ({ page }) => {
   const stylesheets = [
     readFileSync("dist/tokens.css", "utf8"),

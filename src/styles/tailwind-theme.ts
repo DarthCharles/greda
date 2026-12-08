@@ -42,6 +42,12 @@ const colorTokens = [
   "ring",
   "destructive",
   "destructive-foreground",
+  "warning",
+  "warning-foreground",
+  "info",
+  "info-foreground",
+  "success",
+  "success-foreground",
   "overlay",
 ];
 

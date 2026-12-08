@@ -62,13 +62,16 @@ for (const theme of ["base", "comal", "cobalto", "matrix", "la-viuda", "workbenc
         const textAttributes = { "data-contrast": "text" };
         const hoverAttributes = { ...textAttributes, "data-hover": "" };
         const variants = ["default", "destructive", "secondary", "outline"] as const;
+        const badgeVariants = [...variants, "warning", "info", "success"] as const;
         const controls = renderToStaticMarkup(createElement("div", null,
           createElement(Input, { "aria-label": "Name", ...fieldAttributes }),
           createElement(Textarea, { "aria-label": "Notes", ...fieldAttributes }),
-          ...variants.flatMap((variant) => [
+          ...variants.map((variant) =>
             createElement(Button, { key: `button-${variant}`, variant, ...hoverAttributes }, `${variant} button`),
+          ),
+          ...badgeVariants.map((variant) =>
             createElement(Badge, { key: `badge-${variant}`, variant, ...textAttributes }, `${variant} badge`),
-          ]),
+          ),
           createElement(Button, {
             variant: "ghost", ...hoverAttributes, ...{ "data-feedback": "" },
           }, "Context action")

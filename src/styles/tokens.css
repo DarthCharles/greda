@@ -17,6 +17,9 @@
   --base-tertiary: 214 100% 96.863%;
   --base-accent: 220 30% 89%;
   --base-destructive: 0 72% 43%;
+  --base-warning: 39 94% 53%;
+  --base-info: 200 86% 29%;
+  --base-success: 147 62% 27%;
   --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
     sans-serif;
   --font-heading: var(--font-sans);
@@ -129,6 +132,12 @@
   --ring: var(--base-primary);
   --destructive: var(--base-destructive);
   --destructive-foreground: var(--base-white);
+  --warning: var(--base-warning);
+  --warning-foreground: var(--base-black);
+  --info: var(--base-info);
+  --info-foreground: var(--base-white);
+  --success: var(--base-success);
+  --success-foreground: var(--base-white);
   --overlay: var(--base-black) / 0.4;
   --shadow-sm: 0 1px 2px hsl(var(--base-black) / 0.08);
   --shadow: 0 8px 24px hsl(var(--base-black) / 0.12);
@@ -146,6 +155,9 @@
   --base-tertiary: 218 40% 18%;
   --base-accent: 222 24% 28%;
   --base-destructive: 0 80% 77%;
+  --base-warning: 39 90% 66%;
+  --base-info: 199 83% 72%;
+  --base-success: 147 58% 67%;
   --surface-primary: var(--base-gray-900);
   --surface-secondary: var(--base-gray-800);
   --surface-raised: var(--base-gray-800);
@@ -159,5 +171,7 @@
   --border-inverse: var(--base-gray-200);
   --primary-foreground: var(--base-black);
   --destructive-foreground: var(--base-black);
+  --info-foreground: var(--base-black);
+  --success-foreground: var(--base-black);
   --overlay: var(--base-black) / 0.7;
 }

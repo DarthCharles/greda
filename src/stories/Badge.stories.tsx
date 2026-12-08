@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Badge } from "../index";
 
+const variants = ["default", "secondary", "outline", "destructive", "warning", "info", "success"] as const;
+
 const meta = {
   title: "Components/Badge",
   component: Badge,
@@ -9,8 +11,16 @@ const meta = {
     docs: {
       description: {
         component:
-          "Noninteractive status text with a stable background on hover. No keyboard, disabled, or loading behavior; convey status using text as well as color. Override tokens or className for sizing. The toolbar previews theme overrides and dark mode.",
+          "Use Badge for short, noninteractive labels. Include visible text that communicates the status, such as ‘Payment due’ or ‘Verified’. Use the toolbar to preview labels in light and dark mode.",
       },
+    },
+  },
+  argTypes: {
+    variant: {
+      control: "select",
+      options: [...variants],
+      description: "Sets the badge color. The background stays stable on hover.",
+      table: { defaultValue: { summary: "default" } },
     },
   },
 } satisfies Meta<typeof Badge>;
@@ -18,15 +28,20 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 export const Default: Story = { args: { children: "Active" } };
 export const Variants: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: "Use warning for an item that needs attention, info for an update, and success for a confirmed outcome.",
+      },
+    },
+  },
   render: () => (
     <div className="catalog-row">
-      {(["default", "secondary", "outline", "destructive"] as const).map(
-        (variant) => (
-          <Badge key={variant} variant={variant}>
-            {variant}
-          </Badge>
-        )
-      )}
+      {variants.map((variant) => (
+        <Badge key={variant} variant={variant}>
+          {variant}
+        </Badge>
+      ))}
     </div>
   ),
 };

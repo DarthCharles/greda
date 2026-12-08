@@ -98,6 +98,16 @@ For toggle buttons, set `aria-pressed` to the current selection state and
 update that state in `onClick`. Users can activate the button with a click,
 Enter, or Space. This also applies to native buttons styled with `buttonVariants`.
 
+## Status badges
+
+`Badge` displays short, noninteractive labels. Use `variant="warning"` for
+something that needs attention, `variant="info"` for an update, and
+`variant="success"` for a confirmed outcome. Include visible text that describes
+the status.
+
+See the [Badge reference](https://elegant-hotteok-cbb834.netlify.app/?path=/docs/components-badge--docs)
+for examples in both color schemes.
+
 ## Radio groups
 
 Use `RadioGroup` and `RadioGroupItem` to choose one option from a visible set.
@@ -322,7 +332,8 @@ Colors use space-separated HSL channels without an `hsl()` wrapper;
 
 Consumers override only the generic base colors: `--base-primary`,
 `--base-primary-hover`, `--base-secondary`, `--base-tertiary`, `--base-accent`,
-`--base-destructive`, `--base-white`, `--base-black`, and selected
+`--base-destructive`, `--base-warning`, `--base-info`, `--base-success`,
+`--base-white`, `--base-black`, and selected
 `--base-gray-*` steps (50, 100, 200, 300, 500, 600, 800, 900). Every theme uses
 the same names. Greda assigns them to independent roles and utilities:
 
@@ -336,6 +347,8 @@ the same names. Greda assigns them to independent roles and utilities:
 Base uses distinct secondary and hover/focus accent shades in both color schemes;
 override `--base-secondary` and `--base-accent` independently to customize them.
 Primary text and borders use their neutral base assignments independently.
+Status fills pair with their matching foregrounds, such as `bg-warning` with
+`text-warning-foreground`.
 Dark assignments are built in. Define base overrides on `:root` or a
 `data-theme` element; scoped themes automatically rebind the role variables.
 Consumers do not need to declare surface, text, or border tokens.
