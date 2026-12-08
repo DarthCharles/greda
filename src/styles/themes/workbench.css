@@ -16,6 +16,9 @@
   --base-tertiary: 39 46% 91%;
   --base-accent: 215 27% 87%;
   --base-destructive: 0 66% 35%;
+  --base-warning: 40 88% 60%;
+  --base-info: 221 40% 36%;
+  --base-success: 162 46% 29%;
   --font-sans: "Poppins", system-ui, sans-serif;
   --font-heading: var(--font-sans);
   --type-display-size: clamp(2.125rem, 5.6vw, 4.5rem);
@@ -40,6 +43,9 @@
   --base-gray-300: 215 29% 78%;
   --base-gray-600: 214 22% 65%;
   --base-destructive: 4 87% 82%;
+  --base-warning: 32 94% 62%;
+  --base-info: 213 68% 72%;
+  --base-success: 159 50% 67%;
 }
 
 /* An explicit dark scheme already gets these role assignments from Greda. */
@@ -58,5 +64,7 @@
   --border-inverse: var(--base-gray-200);
   --primary-foreground: var(--base-black);
   --destructive-foreground: var(--base-black);
+  --info-foreground: var(--base-black);
+  --success-foreground: var(--base-black);
   --overlay: var(--base-black) / 0.7;
 }

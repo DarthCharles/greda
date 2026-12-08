@@ -16,6 +16,9 @@
   --base-tertiary: 90.00000 20.40816% 80.78431%;
   --base-accent: 18 44% 84%;
   --base-destructive: 6.512 57.848% 35%;
+  --base-warning: 38 76% 60%;
+  --base-info: 196 39% 32%;
+  --base-success: 88 31% 30%;
   --font-sans: "DM Sans Variable", "DM Sans", sans-serif;
   --font-heading: "Fraunces Variable", "Fraunces", serif;
   --radius: 0.75rem;
@@ -41,6 +44,9 @@
   --base-tertiary: 90 20% 27%;
   --base-accent: 20 28% 23%;
   --base-destructive: 7 76% 83%;
+  --base-warning: 37 76% 67%;
+  --base-info: 198 48% 68%;
+  --base-success: 87 34% 64%;
 
   /* The lighter clay meets text contrast on the olive tertiary surface. */
   --text-action: var(--base-primary-hover);

@@ -17,6 +17,9 @@
   --base-tertiary: 140 30% 92%;
   --base-accent: 135 30% 85%;
   --base-destructive: 0 70% 40%;
+  --base-warning: 38 100% 56%;
+  --base-info: 187 86% 24%;
+  --base-success: 158 72% 25%;
   --font-sans: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
   --font-heading: var(--font-sans);
   --type-display-size: clamp(2.25rem, 6vw, 4.5rem);
@@ -46,4 +49,7 @@
   --base-gray-300: 140 22% 70%;
   --base-gray-600: 145 22% 46%;
   --base-destructive: 0 90% 78%;
+  --base-warning: 39 100% 63%;
+  --base-info: 187 100% 65%;
+  --base-success: 161 75% 66%;
 }

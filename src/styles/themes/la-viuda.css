@@ -17,6 +17,9 @@
   --base-tertiary: 113 22% 94%;
   --base-accent: 113 22% 82%;
   --base-destructive: 0 72% 40%;
+  --base-warning: 36 77% 60%;
+  --base-info: 207 34% 34%;
+  --base-success: 120 26% 31%;
   --font-sans: "Geist Variable", var(--font-geist-sans, "Geist"), Arial, Helvetica, sans-serif;
   --font-heading: var(--font-sans);
   --type-display-size: clamp(2.5rem, 5.5vw, 4.5rem);
@@ -46,4 +49,7 @@
   --base-gray-300: 32 18% 73.5%;
   --base-gray-600: 32 17% 60%;
   --base-destructive: 6.94737 100% 81.37255%;
+  --base-warning: 37 79% 69%;
+  --base-info: 205 43% 72%;
+  --base-success: 119 35% 67%;
 }

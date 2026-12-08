@@ -17,6 +17,9 @@
   --base-tertiary: 210 15% 92.15686%;
   --base-accent: 218.7 50% 83%;
   --base-destructive: 0 72% 38%;
+  --base-warning: 39 94% 63%;
+  --base-info: 198 81% 29%;
+  --base-success: 154 65% 26%;
   --font-sans: Arial, Helvetica, sans-serif;
   --font-heading: var(--font-sans);
   --type-display-size: clamp(2.2rem, 8.7vw, 3.75rem);
@@ -51,4 +54,7 @@
   --base-accent: 218.64407 56.19048% 26%;
   --base-gray-600: 217.09091 29.72973% 63.72549%;
   --base-destructive: 0 80% 78%;
+  --base-warning: 39 94% 71%;
+  --base-info: 193 87% 71%;
+  --base-success: 151 63% 66%;
 }

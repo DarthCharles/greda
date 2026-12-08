@@ -16,6 +16,9 @@
   --base-tertiary: 34.286 48.837% 91.569%; /* #f4ebdf */
   --base-accent: 22.222 90% 76.471%; /* #F9B58D */
   --base-destructive: 354.207 67.442% 35%;
+  --base-warning: 39 70% 64%;
+  --base-info: 204 48% 33%;
+  --base-success: 155 33% 31%;
   --font-sans: "Avenir Next", "Helvetica Neue", Arial, sans-serif;
   --font-heading: var(--font-sans);
   --type-display-weight: 700;
@@ -33,4 +36,7 @@
   --base-tertiary: 219 38.462% 20.392%;
   --base-accent: 22 58% 23%;
   --base-destructive: 357.692 100% 84.706%;
+  --base-warning: 40 71% 71%;
+  --base-info: 199 56% 72%;
+  --base-success: 151 39% 67%;
 }
