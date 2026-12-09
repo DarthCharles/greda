@@ -10,6 +10,10 @@ import {
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
   Popover,
   PopoverClose,
   PopoverContent,
@@ -48,6 +52,12 @@ function ScopedPortals() {
           <PopoverClose asChild><Button>Close scoped details</Button></PopoverClose>
         </PopoverContent>
       </Popover>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild><Button>Scoped actions</Button></DropdownMenuTrigger>
+        <DropdownMenuContent container={container}>
+          <DropdownMenuItem>Rename</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   );
 }

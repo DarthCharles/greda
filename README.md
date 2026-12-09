@@ -194,6 +194,25 @@ search, creation callbacks, forms, and keyboard interaction. Explore the
 [Storybook examples](https://elegant-hotteok-cbb834.netlify.app/?path=/docs/components-combobox--docs)
 for component states.
 
+## Loading placeholders
+
+Use `Skeleton` to reserve space while content loads. Set its dimensions with
+`className` and communicate loading on the surrounding region with `aria-busy`.
+The placeholder is hidden from assistive technology by default and its pulse
+respects reduced motion preferences.
+
+See the [Skeleton reference](https://elegant-hotteok-cbb834.netlify.app/?path=/docs/components-skeleton--docs)
+for bar, list row, and card examples.
+
+## Dropdown menus
+
+Use `DropdownMenu` for overflow actions, with a named `DropdownMenuTrigger`
+and `DropdownMenuContent`. Use `variant="destructive"` on an item that removes
+data. Pass a scoped theme element to menu or submenu content through `container`.
+
+See the [Dropdown Menu reference](https://elegant-hotteok-cbb834.netlify.app/?path=/docs/components-dropdown-menu--docs)
+for keyboard interaction, checked items, and submenus.
+
 ## With Tailwind 4
 
 Import Greda's tokens in your app's Tailwind CSS entry point. This registers the

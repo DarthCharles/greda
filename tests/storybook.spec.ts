@@ -1260,7 +1260,7 @@ test("popover supports a custom anchor and reduced motion", async ({ page }) => 
   }).toBe(4);
 });
 
-test("popover inherits scoped portal tokens and fits a narrow viewport using published CSS", async ({ page }) => {
+test("popover and dropdown menu inherit scoped portal tokens using published CSS", async ({ page }) => {
   await page.setViewportSize({ width: 280, height: 320 });
   await mountScopedPortals(page);
   const trigger = page.getByRole("button", { name: "Scoped details", exact: true });
@@ -1284,6 +1284,12 @@ test("popover inherits scoped portal tokens and fits a narrow viewport using pub
   // Focus remains usable after collision handling and scrolling constraints.
   await page.getByRole("button", { name: "Close scoped details" }).click();
   await expect(trigger).toBeFocused();
+
+  await page.getByRole("button", { name: "Scoped actions" }).click();
+  const menu = page.getByRole("menu", { name: "Scoped actions" });
+  await expect(menu).toBeVisible();
+  await expect(menu).toHaveCSS("background-color", "rgb(53, 45, 39)");
+  await expect(menu).toHaveCSS("border-top-left-radius", "12px");
 });
 
 test("combobox keeps filtered options while closing and preserves keyboard focus", async ({ page }) => {
