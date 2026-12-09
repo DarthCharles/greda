@@ -129,6 +129,25 @@ actions. Use `asChild` with a link or button for an interactive row, and add
 See the [Item reference](https://elegant-hotteok-cbb834.netlify.app/?path=/docs/components-item--docs)
 for examples of links, badges, and headed groups.
 
+## Date strips
+
+Use `DateStrip` with `DateStripItem` to select or navigate between dates you
+supply as ISO calendar dates. In select mode, provide a matching
+`defaultValue` or a controlled `value` and `onValueChange`. Use
+`mode="navigate"` for buttons or links to dated sections.
+
+See the [Date Strip reference](https://elegant-hotteok-cbb834.netlify.app/?path=/docs/components-date-strip--docs)
+for locale formatting, markers, and keyboard interaction.
+
+## Index rails
+
+Use `IndexRail` with `IndexRailItem` to jump to headings in a long grouped
+list. Give the rail an accessible name and each enabled item a fragment link to
+its group. Activate links individually or drag along the rail to skip between groups.
+
+See the [Index Rail reference](https://elegant-hotteok-cbb834.netlify.app/?path=/docs/components-index-rail--docs)
+for grouped lists, accessible labels, and scroll tracking.
+
 ## Status badges
 
 `Badge` displays short, noninteractive labels. Use `variant="warning"` for

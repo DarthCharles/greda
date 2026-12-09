@@ -119,6 +119,38 @@ test("getting started composition fits a phone without horizontal panning", asyn
   )).toBeLessThanOrEqual(1);
 });
 
+test("Date Strip fits seven days in a 320 px viewport without horizontal overflow", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto("/iframe.html?id=components-date-strip--default&viewMode=story");
+  const row = page.getByRole("radiogroup", { name: "Days of the week" });
+  await expect(row.getByRole("radio")).toHaveCount(7);
+  expect(await row.evaluate((element) =>
+    element.scrollWidth - element.clientWidth
+  )).toBeLessThanOrEqual(0);
+});
+
+test("Index Rail scrubs across enabled links and skips disabled marks", async ({ page }) => {
+  await page.goto("/iframe.html?id=components-index-rail--default&viewMode=story");
+  const rail = page.getByRole("navigation", { name: "Jump to letter" });
+  const first = rail.getByRole("link", { name: "A", exact: true });
+  const disabled = rail.getByText("B", { exact: true });
+  const later = rail.getByRole("link", { name: "C", exact: true });
+  await expect(first).toBeVisible();
+  const firstBounds = (await first.boundingBox())!;
+  const disabledBounds = (await disabled.boundingBox())!;
+  const laterBounds = (await later.boundingBox())!;
+  const hash = () => page.evaluate(() => location.hash);
+
+  await page.mouse.move(firstBounds.x + firstBounds.width / 2, firstBounds.y + firstBounds.height / 2);
+  await page.mouse.down();
+  await expect.poll(hash).toBe("#group-a");
+  await page.mouse.move(disabledBounds.x + disabledBounds.width / 2, disabledBounds.y + disabledBounds.height / 2, { steps: 4 });
+  expect(await hash()).toBe("#group-a");
+  await page.mouse.move(laterBounds.x + laterBounds.width / 2, laterBounds.y + laterBounds.height / 2, { steps: 4 });
+  await page.mouse.up();
+  await expect.poll(hash).toBe("#group-c");
+});
+
 test("an Item title wraps on a phone without pushing trailing badges outside the viewport", async ({ page }) => {
   const width = 320;
   await page.setViewportSize({ width, height: 844 });

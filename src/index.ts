@@ -21,4 +21,6 @@ export * from "./components/ui/toggle";
 export * from "./components/ui/toggle-group";
 export * from "./components/ui/separator";
 export * from "./components/ui/item";
+export * from "./components/ui/date-strip";
+export * from "./components/ui/index-rail";
 export { cn } from "./lib/utils";
