@@ -1,5 +1,16 @@
 # @darthcharles/greda
 
+## 3.4.0
+
+### Minor Changes
+
+- 257cebb: Add `DateStrip` for selecting or navigating between dates in a tinted track with large heading-font numerals and a raised selection. It provides an action-colored today outline, markers, locale-aware labels, and styling hooks for each part.
+
+  Add `IndexRail` for jumping through long grouped lists. Its compact column uses action-colored marks and a filled pill for the active mark. A tap activates its link once, and vertical scrubbing continues when the pointer drifts sideways. Links also work from the keyboard.
+
+- f08ce31: Add `Skeleton` for loading placeholders and `DropdownMenu` for overflow and action menus, with a `container` prop for scoped themes and a destructive item variant.
+- 7032a16: Add `Toggle` and `ToggleGroup` for pressed buttons and filter chips, `Separator`, and `Item` with `ItemGroup` and `ItemGroupHeader` for scannable lists with headed groups.
+
 ## 3.3.0
 
 ### Minor Changes
