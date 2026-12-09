@@ -18,6 +18,12 @@ const componentNames = [
   "toast",
   "tooltip",
   "popover",
+  "skeleton",
+  "dropdown-menu",
+  "toggle",
+  "toggle-group",
+  "separator",
+  "item",
 ];
 const requestedNames = process.argv.slice(2);
 for (const name of requestedNames) {

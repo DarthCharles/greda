@@ -128,6 +128,56 @@
         "@radix-ui/react-dialog"
       ],
       "retrieved": "2026-11-26T04:09:09.521Z"
+    },
+    {
+      "name": "skeleton",
+      "url": "https://ui.shadcn.com/r/styles/new-york/skeleton.json",
+      "sha256": "0addb2454e6ebc4e2fc3c9ad37469fe80f71ef2483b22007bca60687faad23a0",
+      "dependencies": [],
+      "retrieved": "2026-12-09T19:25:22.620Z"
+    },
+    {
+      "name": "dropdown-menu",
+      "url": "https://ui.shadcn.com/r/styles/new-york/dropdown-menu.json",
+      "sha256": "ae424df519c0bb2332114d8c05ae00a112794b733ff5ef62737439a1445578a7",
+      "dependencies": [
+        "@radix-ui/react-dropdown-menu"
+      ],
+      "retrieved": "2026-12-09T19:25:22.620Z"
+    },
+    {
+      "name": "toggle",
+      "url": "https://ui.shadcn.com/r/styles/new-york/toggle.json",
+      "sha256": "4a3acd933605ae0a8518e6783f1fa7cf5c68cfe0ab42cd3cd7968ef9d5b48cb4",
+      "dependencies": [
+        "@radix-ui/react-toggle"
+      ],
+      "retrieved": "2026-12-09T19:25:22.620Z"
+    },
+    {
+      "name": "toggle-group",
+      "url": "https://ui.shadcn.com/r/styles/new-york/toggle-group.json",
+      "sha256": "047b9e8f739a8fbf55d37b230a0c6f8f260741eb1aa634ee8a1c62333d6ee9d6",
+      "dependencies": [
+        "@radix-ui/react-toggle-group"
+      ],
+      "retrieved": "2026-12-09T19:25:22.620Z"
+    },
+    {
+      "name": "separator",
+      "url": "https://ui.shadcn.com/r/styles/new-york/separator.json",
+      "sha256": "5675c71c544ab43f2d950ceb4066960fb7f646abdc5d6265fca9cf1f40045398",
+      "dependencies": [
+        "@radix-ui/react-separator"
+      ],
+      "retrieved": "2026-12-09T19:25:22.620Z"
+    },
+    {
+      "name": "item",
+      "url": "https://ui.shadcn.com/r/styles/new-york/item.json",
+      "sha256": "019aacb533734d6ca9c70a0e87814cb0ca9c5e11193a61c791515289c42527e4",
+      "dependencies": [],
+      "retrieved": "2026-12-09T19:25:22.620Z"
     }
   ]
 }
