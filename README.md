@@ -94,9 +94,40 @@ for variant guidance, defaults, sizes, keyboard interaction, and a form example.
 
 ## Toggle buttons
 
-For toggle buttons, set `aria-pressed` to the current selection state and
-update that state in `onClick`. Users can activate the button with a click,
-Enter, or Space. This also applies to native buttons styled with `buttonVariants`.
+Use `Toggle` for new pressed buttons. It exposes its pressed state to
+assistive technology and supports click, Enter, and Space. For existing code,
+set `aria-pressed` to the current selection state and update it in `onClick` on
+a `Button` or a native button styled with `buttonVariants`.
+
+See the [Toggle reference](https://elegant-hotteok-cbb834.netlify.app/?path=/docs/components-toggle--docs)
+for examples.
+
+## Toggle groups
+
+Use `ToggleGroup` and `ToggleGroupItem` for related choices that wrap as needed.
+Choose `type="single"` for one pressed item at a time or `type="multiple"` for
+independent selections. Label the group and use the arrow keys to move between
+items.
+
+See the [Toggle Group reference](https://elegant-hotteok-cbb834.netlify.app/?path=/docs/components-toggle-group--docs)
+for selection and wrapping examples.
+
+## Separators
+
+Use `Separator` to divide content horizontally or vertically. Set
+`decorative={false}` when the division should be exposed to assistive technology.
+
+See the [Separator reference](https://elegant-hotteok-cbb834.netlify.app/?path=/docs/components-separator--docs)
+for both orientations.
+
+## Items
+
+Use `Item` to compose a row with a title, optional description, and trailing
+actions. Use `asChild` with a link or button for an interactive row, and add
+`ItemGroupHeader` to name an `ItemGroup`.
+
+See the [Item reference](https://elegant-hotteok-cbb834.netlify.app/?path=/docs/components-item--docs)
+for examples of links, badges, and headed groups.
 
 ## Status badges
 

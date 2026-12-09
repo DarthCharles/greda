@@ -119,6 +119,33 @@ test("getting started composition fits a phone without horizontal panning", asyn
   )).toBeLessThanOrEqual(1);
 });
 
+test("an Item title wraps on a phone without pushing trailing badges outside the viewport", async ({ page }) => {
+  const width = 320;
+  await page.setViewportSize({ width, height: 844 });
+  await page.goto("/iframe.html?id=components-item--long-title&viewMode=story");
+  const item = page.locator('[data-slot="item"]');
+  const title = item.getByText("Notes from the cross-team planning session for the next project milestone");
+  await expect(title).toBeVisible();
+  const lineCount = await title.evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    return new Set(Array.from(range.getClientRects(), (rect) => rect.top)).size;
+  });
+  expect(lineCount).toBeGreaterThan(1);
+
+  for (const name of ["Draft", "Shared"]) {
+    const badge = item.getByText(name, { exact: true });
+    await expect(badge).toBeVisible();
+    const bounds = await badge.boundingBox();
+    expect(bounds).not.toBeNull();
+    expect(bounds!.x).toBeGreaterThanOrEqual(0);
+    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
+  }
+  expect(await page.evaluate(() =>
+    document.documentElement.scrollWidth - document.documentElement.clientWidth
+  )).toBeLessThanOrEqual(1);
+});
+
 test("component props stay within the phone viewport and scroll with the keyboard", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/iframe.html?id=components-button--docs&viewMode=docs");
