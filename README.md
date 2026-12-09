@@ -131,8 +131,8 @@ for examples of links, badges, and headed groups.
 
 ## Date strips
 
-Use `DateStrip` with `DateStripItem` to select or navigate between dates you
-supply as ISO calendar dates. In select mode, provide a matching
+Use `DateStrip` with `DateStripItem` to choose or navigate between ISO
+calendar dates in a tinted track. In select mode, provide a matching
 `defaultValue` or a controlled `value` and `onValueChange`. Use
 `mode="navigate"` for buttons or links to dated sections.
 
@@ -142,8 +142,9 @@ for locale formatting, markers, and keyboard interaction.
 ## Index rails
 
 Use `IndexRail` with `IndexRailItem` to jump to headings in a long grouped
-list. Give the rail an accessible name and each enabled item a fragment link to
-its group. Activate links individually or drag along the rail to skip between groups.
+list. Place the rail after the list in the DOM and position it beside the list.
+Give the rail an accessible name and point each enabled item to its group.
+Activate a link or drag vertically along the rail to jump between groups.
 
 See the [Index Rail reference](https://elegant-hotteok-cbb834.netlify.app/?path=/docs/components-index-rail--docs)
 for grouped lists, accessible labels, and scroll tracking.

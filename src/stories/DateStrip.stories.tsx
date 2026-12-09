@@ -1,6 +1,6 @@
-import { useId, useState } from "react";
+import { useRef, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { DateStrip, DateStripItem } from "../index";
+import { Card, CardContent, CardHeader, DateStrip, DateStripItem, Item, ItemSeparator, ItemTitle } from "../index";
 
 const meta = {
   title: "Components/Date Strip",
@@ -24,7 +24,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Use DateStrip to choose a date or jump to dated sections. Name the strip and supply one DateStripItem for each ISO date. In select mode, supply defaultValue or both value and onValueChange. The date must match a cell for an initial selection. Use the arrow keys to change the selected date. In navigate mode, Tab moves through buttons or links and the consumer controls which item is current.",
+          "Use DateStrip to choose a date or jump to dated sections. Name the strip and supply one DateStripItem for each ISO date. In select mode, supply a matching initial date and use the arrow keys to change selection. In navigate mode, Tab moves through buttons or links.",
       },
     },
   },
@@ -33,18 +33,18 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const week = [
-  "2026-12-06", "2026-12-07", "2026-12-08", "2026-12-09",
-  "2026-12-10", "2026-12-11", "2026-12-12",
-];
 const today = "2026-12-09";
+const week = [
+  "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10",
+  "2026-12-11", "2026-12-12", "2026-12-13",
+].map((date) => ({ date, today: date === today, muted: date < today }));
 
 export const Default: Story = {
   args: {
     "aria-label": "Days of the week",
-    defaultValue: "2026-12-08",
-    children: week.map((date) => (
-      <DateStripItem key={date} date={date} today={date === today} disabled={date === "2026-12-12"} />
+    defaultValue: today,
+    children: week.map((day) => (
+      <DateStripItem key={day.date} {...day} disabled={day.date === "2026-12-13"} />
     )),
   },
 };
@@ -52,81 +52,107 @@ export const Default: Story = {
 export const MutedPastDays: Story = {
   args: {
     "aria-label": "Days of the week",
-    defaultValue: today,
-    children: week.map((date) => (
-      <DateStripItem key={date} date={date} today={date === today} muted={date < today} />
+    defaultValue: "2026-12-10",
+    children: week.map((day) => (
+      <DateStripItem key={day.date} {...day} />
     )),
   },
   parameters: {
-    docs: { description: { story: "Select an earlier, muted day. Today keeps its date announcement after selection moves." } },
+    docs: { description: { story: "Select an earlier, muted day. The outlined cell marks today and keeps its date announcement as selection moves." } },
   },
 };
 
 export const Markers: Story = {
   args: {
-    "aria-label": "Days with appointments",
+    "aria-label": "Days of the week",
     defaultValue: today,
-    children: week.map((date) => (
-      <DateStripItem key={date} date={date} today={date === today} marker={date === "2026-12-10" ? "Appointment" : undefined} />
+    children: week.map((day) => (
+      <DateStripItem key={day.date} {...day} marker={day.date === "2026-12-10" ? "Has entries" : undefined} />
     )),
   },
   parameters: {
-    docs: { description: { story: "A dot marks December 10. The marker text is included in the cell's accessible name." } },
+    docs: { description: { story: "A dot marks December 10. The marker text is part of the cell's accessible name. Use the date-strip-marker data slot to style the dot, or date-strip-item, date-strip-weekday, and date-strip-day to style the other parts." } },
   },
 };
+
+const cardTitle = new Intl.DateTimeFormat("en-US", { dateStyle: "full" });
+const cardRows = ["First entry", "Second entry", "Third entry"];
 
 export const Navigate: Story = {
   args: { mode: "navigate", "aria-label": "Jump to a day" },
   parameters: {
-    docs: { description: { story: "Activate a date to scroll to its section. Set current on the item that corresponds to the current section. Use asChild with a single anchor to navigate directly to a fragment." } },
+    docs: { description: { story: "Activate a date to scroll to its card. The strip stays pinned as you scroll, and the current date follows the card in view. Use asChild with a single anchor to navigate directly to a fragment." } },
   },
   render: function NavigateExample(args) {
-    const id = useId();
-    const [current, setCurrent] = useState(today);
+    const scrollerRef = useRef<HTMLDivElement>(null);
+    const stripRef = useRef<HTMLElement>(null);
+    const cards = useRef(new Map<string, HTMLElement>());
+    const [current, setCurrent] = useState(week[0].date);
 
     return (
-      <div className="catalog-stack">
-        <DateStrip {...args}>
-          {week.map((date) => (
+      <div
+        ref={scrollerRef}
+        role="region"
+        aria-label="Dated sections"
+        tabIndex={0}
+        style={{ height: "calc(100dvh - 2 * var(--space-md))", maxWidth: "36rem", overflowY: "auto" }}
+        onScroll={() => {
+          const stripBottom = stripRef.current?.getBoundingClientRect().bottom;
+          if (stripBottom === undefined) return;
+
+          const visible = week.find(({ date }) =>
+            (cards.current.get(date)?.getBoundingClientRect().bottom ?? 0) > stripBottom + 1
+          );
+          if (visible) setCurrent(visible.date);
+        }}
+      >
+        <DateStrip {...args} ref={stripRef} style={{ position: "sticky", top: 0, zIndex: 1 }}>
+          {week.map((day) => (
             <DateStripItem
-              key={date}
-              date={date}
-              today={date === today}
-              current={date === current}
+              key={day.date}
+              {...day}
+              current={day.date === current}
               onClick={() => {
-                setCurrent(date);
-                document.getElementById(`${id}-${date}`)?.scrollIntoView({ block: "nearest" });
+                const strip = stripRef.current;
+                const card = cards.current.get(day.date);
+                if (!strip || !card) return;
+
+                scrollerRef.current?.scrollBy({
+                  top: card.getBoundingClientRect().top - strip.getBoundingClientRect().bottom,
+                });
               }}
             />
           ))}
         </DateStrip>
-        <div
-          className="catalog-stack"
-          role="region"
-          aria-label="Dated sections"
-          tabIndex={0}
-          style={{ maxHeight: "12rem", overflowY: "auto" }}
-        >
-          {week.map((date) => (
-            <section id={`${id}-${date}`} key={date} style={{ minHeight: "8rem" }}>
-              <h3 className="comal-ui text-label">December {Number(date.slice(-2))}</h3>
-              <p className="catalog-muted">Open studio hours</p>
-            </section>
-          ))}
-        </div>
+        {week.map(({ date }, index) => (
+          <section
+            key={date}
+            ref={(element) => {
+              if (element) cards.current.set(date, element);
+              else cards.current.delete(date);
+            }}
+            style={{ paddingTop: "var(--space-sm)", minHeight: index === week.length - 1 ? "100%" : undefined }}
+          >
+            <Card className={date === current ? "border-action" : "border-secondary"}>
+              <CardHeader className="p-md pb-xs">
+                <h3 className="comal-ui comal-heading text-lg font-semibold leading-none">
+                  {cardTitle.format(new Date(2026, 11, Number(date.slice(-2))))}
+                </h3>
+              </CardHeader>
+              <CardContent className="px-md pb-sm">
+                {cardRows.map((row, rowIndex) => (
+                  <div key={row}>
+                    {rowIndex > 0 && <ItemSeparator />}
+                    <Item size="sm" className="px-0 py-xs">
+                      <ItemTitle>{row}</ItemTitle>
+                    </Item>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          </section>
+        ))}
       </div>
     );
-  },
-};
-
-export const Spanish: Story = {
-  args: {
-    "aria-label": "Days of the week",
-    locale: "es",
-    defaultValue: today,
-    children: week.map((date) => <DateStripItem key={date} date={date} today={date === today} lang="es" />),
-  },
-  parameters: {
-    docs: { description: { story: "The Spanish locale formats both the visible weekday and the full accessible date." } },
   },
 };

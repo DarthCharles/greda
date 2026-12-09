@@ -129,26 +129,59 @@ test("Date Strip fits seven days in a 320 px viewport without horizontal overflo
   )).toBeLessThanOrEqual(0);
 });
 
-test("Index Rail scrubs across enabled links and skips disabled marks", async ({ page }) => {
-  await page.goto("/iframe.html?id=components-index-rail--default&viewMode=story");
-  const rail = page.getByRole("navigation", { name: "Jump to letter" });
-  const first = rail.getByRole("link", { name: "A", exact: true });
-  const disabled = rail.getByText("B", { exact: true });
-  const later = rail.getByRole("link", { name: "C", exact: true });
-  await expect(first).toBeVisible();
-  const firstBounds = (await first.boundingBox())!;
-  const disabledBounds = (await disabled.boundingBox())!;
-  const laterBounds = (await later.boundingBox())!;
-  const hash = () => page.evaluate(() => location.hash);
+for (const sideways of [0, 40]) {
+  test(`Index Rail skips disabled B while scrubbing to C with ${sideways} px of sideways drift`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/iframe.html?id=components-index-rail--default&viewMode=story");
+    const rail = page.getByRole("navigation", { name: "Jump to letter" });
+    const list = page.getByRole("region", { name: "Grouped entries" });
+    const first = rail.getByRole("link", { name: "A", exact: true });
+    const disabled = rail.getByText("B", { exact: true });
+    const later = rail.getByRole("link", { name: "C", exact: true });
+    const heading = list.getByRole("heading", { name: "C", exact: true });
+    await expect(first).toBeVisible();
+    const railBounds = (await rail.boundingBox())!;
+    const firstBounds = (await first.boundingBox())!;
+    const disabledBounds = (await disabled.boundingBox())!;
+    const laterBounds = (await later.boundingBox())!;
+    const x = railBounds.x + railBounds.width / 2;
 
-  await page.mouse.move(firstBounds.x + firstBounds.width / 2, firstBounds.y + firstBounds.height / 2);
-  await page.mouse.down();
-  await expect.poll(hash).toBe("#group-a");
-  await page.mouse.move(disabledBounds.x + disabledBounds.width / 2, disabledBounds.y + disabledBounds.height / 2, { steps: 4 });
-  expect(await hash()).toBe("#group-a");
-  await page.mouse.move(laterBounds.x + laterBounds.width / 2, laterBounds.y + laterBounds.height / 2, { steps: 4 });
-  await page.mouse.up();
-  await expect.poll(hash).toBe("#group-c");
+    await page.mouse.move(x, firstBounds.y + firstBounds.height / 2);
+    await page.mouse.down();
+    await expect(first).toHaveAttribute("data-activation-count", "1");
+    await page.mouse.move(x - sideways, disabledBounds.y + disabledBounds.height / 2, { steps: 4 });
+    await expect(disabled).toHaveAttribute("data-activation-count", "0");
+    expect(await list.evaluate((element) => element.scrollTop)).toBe(0);
+    await page.mouse.move(x - sideways, laterBounds.y + laterBounds.height / 2, { steps: 4 });
+    await page.mouse.up();
+    await expect(later).toHaveAttribute("aria-current", "location");
+    await expect(disabled).toHaveAttribute("data-activation-count", "0");
+    await expect.poll(async () => {
+      const headingBounds = (await heading.boundingBox())!;
+      const listBounds = (await list.boundingBox())!;
+      return Math.abs(headingBounds.y - listBounds.y);
+    }).toBeLessThan(2);
+  });
+}
+
+test.describe("Index Rail on a touch screen", () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+
+  test("fits 26 marks in less than half the viewport and activates a tap once", async ({ page }) => {
+    await page.goto("/iframe.html?id=components-index-rail--default&viewMode=story");
+    const rail = page.getByRole("navigation", { name: "Jump to letter" });
+    await expect(rail.locator("li")).toHaveCount(26);
+    expect((await rail.boundingBox())!.height).toBeLessThan(844 / 2);
+
+    const url = page.url();
+    const historyLength = await page.evaluate(() => history.length);
+    const link = rail.getByRole("link", { name: "C", exact: true });
+    await link.tap();
+    await expect(link).toHaveAttribute("data-activation-count", "1");
+    await expect(link).toHaveAttribute("aria-current", "location");
+    expect(page.url()).toBe(url);
+    expect(await page.evaluate(() => history.length)).toBe(historyLength);
+  });
 });
 
 test("an Item title wraps on a phone without pushing trailing badges outside the viewport", async ({ page }) => {

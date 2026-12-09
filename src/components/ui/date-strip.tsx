@@ -45,7 +45,10 @@ const DateStrip = React.forwardRef<HTMLElement, DateStripProps>(
     mode = "select", locale, className, children, value, defaultValue, onValueChange,
     "aria-label": label, dir, ...props
   }, ref) => {
-    const rowClassName = cn("comal-ui grid grid-flow-col auto-cols-fr gap-2xs", className);
+    const rowClassName = cn(
+      "comal-ui grid grid-flow-col auto-cols-fr gap-2xs rounded-lg bg-secondary p-2xs text-secondary-foreground",
+      className
+    );
 
     return (
       <DateStripContext.Provider value={{ mode, locale }}>
@@ -76,17 +79,17 @@ const DateStrip = React.forwardRef<HTMLElement, DateStripProps>(
 DateStrip.displayName = "DateStrip";
 
 export const dateStripItemVariants = cva(
-  "comal-ui flex min-h-2xl flex-col items-center justify-center rounded-md border border-transparent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-disabled aria-disabled:opacity-disabled",
+  "comal-ui flex min-h-2xl flex-col items-center justify-center rounded-md border border-transparent py-2xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-disabled aria-disabled:opacity-disabled",
   {
     variants: {
       mode: {
-        select: "data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground",
+        select: "data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=checked]:shadow-sm",
         navigate: "",
       },
-      current: { true: "bg-primary text-primary-foreground" },
+      current: { true: "bg-primary text-primary-foreground shadow-sm" },
       today: {
-        select: "data-[state=unchecked]:border-primary",
-        navigate: "border-primary",
+        select: "data-[state=unchecked]:border-action",
+        navigate: "border-action",
       },
       muted: {
         select: "data-[state=unchecked]:text-muted-foreground",
@@ -112,6 +115,7 @@ const DateStripItem = React.forwardRef<HTMLElement, DateStripItemProps>(
     }).format(calendarDate);
     const isCurrent = mode === "navigate" && current;
     const cellProps = {
+      "data-slot": "date-strip-item",
       ...props,
       className: cn(dateStripItemVariants({
         mode,
@@ -124,9 +128,13 @@ const DateStripItem = React.forwardRef<HTMLElement, DateStripItemProps>(
     } as const;
     const content = (
       <>
-        <span className="text-caption" aria-hidden="true">{weekday}</span>
-        <span className="text-label" aria-hidden="true">{numeral}</span>
-        {marker && <span className="size-2xs rounded-full bg-current" aria-hidden="true" />}
+        <span data-slot="date-strip-weekday" className="text-caption font-semibold uppercase tracking-wide" aria-hidden="true">
+          {weekday}
+        </span>
+        <span data-slot="date-strip-day" className="comal-heading text-title font-semibold leading-none" aria-hidden="true">
+          {numeral}
+        </span>
+        {marker && <span data-slot="date-strip-marker" className="size-2xs rounded-full bg-current" aria-hidden="true" />}
       </>
     );
 

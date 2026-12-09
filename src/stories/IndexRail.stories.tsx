@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { IndexRail, IndexRailItem, Item, ItemGroup, ItemGroupHeader, ItemTitle } from "../index";
+import { IndexRail, IndexRailItem, Item, ItemGroup, ItemGroupHeader, ItemSeparator, ItemTitle } from "../index";
 
 const meta = {
   title: "Components/Index Rail",
@@ -15,7 +15,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Use IndexRail beside a long grouped list to jump to its sections. Give the rail an accessible name and point each IndexRailItem to its group. Tab to a link and press Enter, or drag along the rail. The rail supplements headings and search. Screen-reader users can move through the list by headings, so use real headings such as ItemGroupHeader.",
+          "Use IndexRail beside a grouped list to jump to its sections. Give each group a real heading and place the rail after the list in the DOM so the keyboard reaches the list first. Name the rail and point each IndexRailItem to its group. Tab to a link and press Enter, or drag along the rail.",
       },
     },
   },
@@ -25,25 +25,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const letters = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
-const groups: Record<string, string[]> = {
-  A: ["Agate", "Amber", "Amethyst"],
-  C: ["Calcite", "Carnelian", "Citrine"],
-  E: ["Emerald"],
-  F: ["Fluorite"],
-  G: ["Garnet"],
-  H: ["Hematite"],
-  J: ["Jade", "Jasper"],
-  L: ["Labradorite", "Lapis lazuli"],
-  M: ["Malachite", "Moonstone"],
-  O: ["Obsidian", "Opal"],
-  P: ["Peridot", "Pyrite"],
-  Q: ["Quartz"],
-  R: ["Ruby"],
-  S: ["Sapphire", "Selenite"],
-  T: ["Topaz", "Tourmaline"],
-  Z: ["Zircon"],
-};
-const groupLetters = Object.keys(groups);
+const groupLetters = ["A", "C", "D", "E", "F"];
+const entryNumbers = [1, 2, 3];
 
 function AlphabeticalExample({
   railProps,
@@ -55,17 +38,13 @@ function AlphabeticalExample({
   const prefix = followsScroll ? "scroll-group" : "group";
   const listRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState("A");
+  const [activations, setActivations] = useState<Record<string, number>>({});
 
   useEffect(() => {
     const list = listRef.current;
     if (!followsScroll || !list) return;
 
     const updateActive = () => {
-      if (list.scrollTop + list.clientHeight >= list.scrollHeight - 1) {
-        setActive(groupLetters[groupLetters.length - 1]);
-        return;
-      }
-
       const top = list.getBoundingClientRect().top;
       const visibleGroup = Array.from(list.children).find((group) =>
         group.getBoundingClientRect().bottom > top + 1
@@ -78,38 +57,68 @@ function AlphabeticalExample({
   }, [followsScroll, prefix]);
 
   return (
-    <div className="catalog-row" style={{ alignItems: "stretch", flexWrap: "nowrap", height: "38rem" }}>
-      <IndexRail {...railProps}>
-        {letters.map((letter) => (
-          <IndexRailItem
-            key={letter}
-            href={`#${prefix}-${letter.toLowerCase()}`}
-            disabled={!groups[letter]}
-            active={active === letter}
-            onClick={() => setActive(letter)}
-          >
-            {letter}
-          </IndexRailItem>
-        ))}
-      </IndexRail>
+    <div style={{ position: "relative", maxWidth: "36rem" }}>
       <div
         ref={listRef}
         role="region"
-        aria-label="Stone groups"
+          aria-label="Grouped entries"
         tabIndex={0}
-        style={{ flex: 1, overflowY: "auto" }}
+        style={{ height: "min(100dvh - 2 * var(--space-md), 36rem)", overflowY: "auto", paddingRight: "var(--space-xl)" }}
       >
-        {groupLetters.map((letter) => (
-          <ItemGroup key={letter} id={`${prefix}-${letter.toLowerCase()}`} style={{ minHeight: "9rem" }}>
-            <ItemGroupHeader title={letter} level={2} />
-            {groups[letter].map((stone) => (
-              <Item key={stone} size="sm">
-                <ItemTitle>{stone}</ItemTitle>
-              </Item>
-            ))}
-          </ItemGroup>
-        ))}
+        {groupLetters.map((letter, index) => {
+          const id = `${prefix}-${letter.toLowerCase()}`;
+
+          return (
+            <ItemGroup
+              key={letter}
+              id={id}
+              style={{
+                paddingBottom: "var(--space-xs)",
+                minHeight: index === groupLetters.length - 1 ? "100%" : undefined,
+              }}
+            >
+              <ItemGroupHeader title={letter} level={2} className="px-0 pt-0 text-action" />
+              {entryNumbers.map((number) => {
+                const entryId = `${id}-${number}`;
+
+                return (
+                  <div key={entryId}>
+                    <ItemSeparator />
+                    <Item asChild size="sm" className="px-0 no-underline">
+                      <a id={entryId} href={`#${entryId}`}>
+                        <ItemTitle>Entry {letter}{number}</ItemTitle>
+                      </a>
+                    </Item>
+                  </div>
+                );
+              })}
+            </ItemGroup>
+          );
+        })}
       </div>
+      <IndexRail {...railProps} style={{ position: "absolute", top: 0, right: 0 }}>
+        {letters.map((letter) => {
+          const id = `${prefix}-${letter.toLowerCase()}`;
+
+          return (
+            <IndexRailItem
+              key={letter}
+              href={`#${id}`}
+              disabled={!groupLetters.includes(letter)}
+              active={active === letter}
+              data-activation-count={activations[letter] ?? 0}
+              onClick={(event) => {
+                event.preventDefault();
+                document.getElementById(id)?.scrollIntoView();
+                setActive(letter);
+                setActivations((counts) => ({ ...counts, [letter]: (counts[letter] ?? 0) + 1 }));
+              }}
+            >
+              {letter}
+            </IndexRailItem>
+          );
+        })}
+      </IndexRail>
     </div>
   );
 }
@@ -119,9 +128,9 @@ export const Default: Story = {
 };
 
 const chapters = [
-  { mark: "I", id: "rail-setup", title: "Preparing the workspace" },
-  { mark: "II", id: "rail-mixing", title: "Mixing a sample" },
-  { mark: "III", id: "rail-review", title: "Reviewing the results" },
+  { mark: "I", id: "rail-overview", title: "Overview and introduction" },
+  { mark: "II", id: "rail-details", title: "Details and examples" },
+  { mark: "III", id: "rail-summary", title: "Summary and references" },
 ];
 
 export const LongLabels: Story = {
@@ -130,12 +139,7 @@ export const LongLabels: Story = {
     docs: { description: { story: "The rail displays chapter numerals. Set label on each link so its accessible name gives the full chapter title." } },
   },
   render: (args) => (
-    <div className="catalog-row" style={{ alignItems: "stretch" }}>
-      <IndexRail {...args}>
-        {chapters.map(({ mark, id, title }) => (
-          <IndexRailItem key={id} href={`#${id}`} label={title}>{mark}</IndexRailItem>
-        ))}
-      </IndexRail>
+    <div className="catalog-row" style={{ alignItems: "flex-start" }}>
       <div>
         {chapters.map(({ id, title }) => (
           <ItemGroup key={id} id={id}>
@@ -143,13 +147,18 @@ export const LongLabels: Story = {
           </ItemGroup>
         ))}
       </div>
+      <IndexRail {...args}>
+        {chapters.map(({ mark, id, title }) => (
+          <IndexRailItem key={id} href={`#${id}`} label={title}>{mark}</IndexRailItem>
+        ))}
+      </IndexRail>
     </div>
   ),
 };
 
 export const ActiveFollowsScroll: Story = {
   parameters: {
-    docs: { description: { story: "Scroll the list to move the active mark. The example tracks the visible group and sets active on its rail item." } },
+    docs: { description: { story: "Scroll the list to move the active mark. Both grouped examples call event.preventDefault() and document.getElementById(id)?.scrollIntoView() in the rail link's onClick so scrubbing leaves the URL and history intact. Set scroll-margin-top on targets below a sticky header." } },
   },
   render: (args) => <AlphabeticalExample railProps={args} followsScroll />,
 };
