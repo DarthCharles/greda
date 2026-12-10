@@ -75,6 +75,10 @@ records the aliases, stylesheet, style, and prefix configuration. Original
 registry responses, hashes, and the upstream license are preserved in
 [upstream/shadcn-ui](upstream/shadcn-ui/).
 
+The [new-york-v4 snapshots](upstream/shadcn-ui/new-york-v4/) are reference
+sources for the Tailwind 4 migration. Refresh them with
+`node scripts/fetch-shadcn.mjs --style new-york-v4 <component names>`.
+
 `node scripts/fetch-shadcn.mjs` refreshes the snapshots and manifest without
 changing local components. Compare upstream changes against those snapshots and
 preserve local adaptations; review CLI updates before accepting overwrites.

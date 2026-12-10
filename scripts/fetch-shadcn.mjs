@@ -25,24 +25,40 @@ const componentNames = [
   "separator",
   "item",
 ];
-const requestedNames = process.argv.slice(2);
+const args = process.argv.slice(2);
+const styleIndex = args.indexOf("--style");
+let style = "new-york";
+if (styleIndex !== -1) {
+  const [, requestedStyle] = args.splice(styleIndex, 2);
+  if (requestedStyle !== "new-york-v4") {
+    throw new Error("Expected --style new-york-v4");
+  }
+  style = requestedStyle;
+}
+const requestedNames = args;
 for (const name of requestedNames) {
   if (!componentNames.includes(name)) throw new Error(`Unknown component: ${name}`);
 }
 const names = requestedNames.length ? [...new Set(requestedNames)] : componentNames;
+const upstreamDir = "upstream/shadcn-ui";
+const snapshotDir = style === "new-york" ? upstreamDir : `${upstreamDir}/${style}`;
+const manifestPath = `${snapshotDir}/manifest.json`;
 const previousManifest = requestedNames.length
-  ? JSON.parse(await readFile("upstream/shadcn-ui/manifest.json", "utf8"))
+  ? await readFile(manifestPath, "utf8").then(JSON.parse, (error) => {
+      if (style === "new-york-v4" && error.code === "ENOENT") return null;
+      throw error;
+    })
   : null;
 const retrieved = new Date().toISOString();
-await mkdir("upstream/shadcn-ui", { recursive: true });
+await mkdir(snapshotDir, { recursive: true });
 const records = await Promise.all(
   names.map(async (name) => {
-    const url = `https://ui.shadcn.com/r/styles/new-york/${name}.json`;
+    const url = `https://ui.shadcn.com/r/styles/${style}/${name}.json`;
     const response = await fetch(url);
     if (!response.ok) throw new Error(`${url}: ${response.status}`);
     const item = await response.json();
     await writeFile(
-      `upstream/shadcn-ui/${name}.json`,
+      `${snapshotDir}/${name}.json`,
       JSON.stringify(item, null, 2) + "\n"
     );
     return {
@@ -54,12 +70,12 @@ const records = await Promise.all(
     };
   })
 );
-if (!previousManifest) {
+if (style === "new-york" && !previousManifest) {
   const license = await fetch(
     "https://raw.githubusercontent.com/shadcn-ui/ui/main/LICENSE.md"
   );
   if (!license.ok) throw new Error(`License: ${license.status}`);
-  await writeFile("upstream/shadcn-ui/LICENSE.md", await license.text());
+  await writeFile(`${upstreamDir}/LICENSE.md`, await license.text());
 }
 const components = previousManifest
   ? [
@@ -72,10 +88,10 @@ const components = previousManifest
     ]
   : records;
 await writeFile(
-  "upstream/shadcn-ui/manifest.json",
+  manifestPath,
   JSON.stringify(
     {
-      style: "new-york",
+      style,
       retrieved: previousManifest?.retrieved ?? retrieved,
       components,
     },

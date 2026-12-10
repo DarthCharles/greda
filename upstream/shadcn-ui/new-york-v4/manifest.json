@@ -1,0 +1,121 @@
+{
+  "style": "new-york-v4",
+  "retrieved": "2026-12-10T01:48:50.839Z",
+  "components": [
+    {
+      "name": "button",
+      "url": "https://ui.shadcn.com/r/styles/new-york-v4/button.json",
+      "sha256": "69ba12fff998c9622c159e4918356c3ab37cd0dba66eec295291079951498484",
+      "dependencies": [
+        "cn",
+        "radix-ui"
+      ]
+    },
+    {
+      "name": "checkbox",
+      "url": "https://ui.shadcn.com/r/styles/new-york-v4/checkbox.json",
+      "sha256": "c254be80e6dfd3739c4f46400e2c90eba8eaf71d073c1cd1e5895f235309729c",
+      "dependencies": [
+        "cn",
+        "radix-ui"
+      ]
+    },
+    {
+      "name": "dialog",
+      "url": "https://ui.shadcn.com/r/styles/new-york-v4/dialog.json",
+      "sha256": "de581fcdd56ca661d815c001e5ea1fb56a3973e5d7031aa78671f7d65fcb7cfe",
+      "dependencies": [
+        "cn",
+        "radix-ui"
+      ]
+    },
+    {
+      "name": "dropdown-menu",
+      "url": "https://ui.shadcn.com/r/styles/new-york-v4/dropdown-menu.json",
+      "sha256": "a6beda53a10b1a0e3bf4c34fc1e10c13ae5c917fd6c69a2b0bf93896b5091422",
+      "dependencies": [
+        "cn",
+        "radix-ui"
+      ]
+    },
+    {
+      "name": "input",
+      "url": "https://ui.shadcn.com/r/styles/new-york-v4/input.json",
+      "sha256": "7c3f88c045f1a5dce931c4d3a9b38abb42f550cd1a8737082375166e492468ac",
+      "dependencies": [
+        "cn"
+      ]
+    },
+    {
+      "name": "popover",
+      "url": "https://ui.shadcn.com/r/styles/new-york-v4/popover.json",
+      "sha256": "a8c887853b9b4f4175e1e809e463310f463ffa2cca8a01253698a5a0f0b18dc4",
+      "dependencies": [
+        "cn",
+        "radix-ui"
+      ]
+    },
+    {
+      "name": "radio-group",
+      "url": "https://ui.shadcn.com/r/styles/new-york-v4/radio-group.json",
+      "sha256": "f4c6f2c94583656cb9ffd43b99055161060a9cb22c805ef9591930b506147d0d",
+      "dependencies": [
+        "cn",
+        "radix-ui"
+      ]
+    },
+    {
+      "name": "select",
+      "url": "https://ui.shadcn.com/r/styles/new-york-v4/select.json",
+      "sha256": "8a422d5cc6ebe893049cbca276405306037e625cb6e13d2c1c0472748130faed",
+      "dependencies": [
+        "cn",
+        "radix-ui"
+      ]
+    },
+    {
+      "name": "tabs",
+      "url": "https://ui.shadcn.com/r/styles/new-york-v4/tabs.json",
+      "sha256": "e6b2af3c0eb7e0a57b82ae1f55cf63bdcbb0f68492168e130971ae59400c1889",
+      "dependencies": [
+        "cn",
+        "radix-ui"
+      ]
+    },
+    {
+      "name": "textarea",
+      "url": "https://ui.shadcn.com/r/styles/new-york-v4/textarea.json",
+      "sha256": "fef32f2e52eb1b165a122ead1ff816dae7c57cb5ce00b9a93643201feaf81f70",
+      "dependencies": [
+        "cn"
+      ]
+    },
+    {
+      "name": "toggle",
+      "url": "https://ui.shadcn.com/r/styles/new-york-v4/toggle.json",
+      "sha256": "1f1d3ba2edf3206afab55b5586b6ab424e88c4300230417fb10617a8fa9975bb",
+      "dependencies": [
+        "cn",
+        "radix-ui"
+      ]
+    },
+    {
+      "name": "toggle-group",
+      "url": "https://ui.shadcn.com/r/styles/new-york-v4/toggle-group.json",
+      "sha256": "53d08514c8e1fca7b0b57f9ab00580dcc9f07d7a9d477d2e59291820064410bb",
+      "dependencies": [
+        "cn",
+        "radix-ui"
+      ]
+    },
+    {
+      "name": "tooltip",
+      "url": "https://ui.shadcn.com/r/styles/new-york-v4/tooltip.json",
+      "sha256": "2a65bbefdcc2b5f7018913e14005ec6d3e1e47f62a391f8bcafadd306ee700b2",
+      "dependencies": [
+        "cn",
+        "radix-ui"
+      ]
+    }
+  ]
+}
