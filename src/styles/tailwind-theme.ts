@@ -1,6 +1,4 @@
-import type { Config } from "tailwindcss";
-
-// Complete typographic roles shared by compiled CSS and Tailwind 4 utilities.
+// Complete typographic roles shared by the Tailwind utilities and token catalog.
 export const typographyRoles = {
   "text-display": "display",
   "text-title": "title",
@@ -20,7 +18,7 @@ export const typographyUtilities = Object.fromEntries(
   }])
 );
 
-// Shared by Greda's compiled utilities and its Tailwind 4 token integration.
+// Semantic colors mapped into Tailwind utilities.
 const colorTokens = [
   "background",
   "foreground",
@@ -54,9 +52,7 @@ const colorTokens = [
 export const colors = Object.fromEntries(
   colorTokens.map((name) => [
     name,
-    name === "overlay"
-      ? "hsl(var(--overlay))"
-      : `hsl(var(--${name}) / <alpha-value>)`,
+    `hsl(var(--${name}))`,
   ])
 );
 
@@ -66,27 +62,6 @@ export const colorRoles = {
   text: ["primary", "secondary", "muted", "inverse", "action"],
   border: ["primary", "secondary", "inverse", "action"],
 };
-
-export function roleColors(category: keyof typeof colorRoles) {
-  // matchUtilities handles surface opacity itself; built-in color plugins
-  // resolve their <alpha-value> placeholder through Tailwind's color helpers.
-  const alpha = category === "surface" ? "" : " / <alpha-value>";
-  return Object.fromEntries(
-    colorRoles[category].map((name) => [
-      name,
-      `hsl(var(--${category}-${name})${alpha})`,
-    ])
-  );
-}
-
-export const colorUtilities = [
-  ...Object.keys(colors).flatMap((name) =>
-    ["bg", "text", "border"].map((utility) => `${utility}-${name}`)
-  ),
-  ...Object.entries(colorRoles).flatMap(([category, names]) =>
-    names.map((name) => `${category}-${name}`)
-  ),
-];
 
 export const theme = {
   fontFamily: {
@@ -111,9 +86,6 @@ export const theme = {
     full: "var(--radius-full)",
   },
   extend: {
-    colors,
-    textColor: roleColors("text"),
-    borderColor: roleColors("border"),
     zIndex: {
       overlay: "var(--z-overlay)",
       popover: "var(--z-popover)",
@@ -131,4 +103,4 @@ export const theme = {
     opacity: { disabled: "var(--disabled-opacity)" },
     transitionDuration: { DEFAULT: "var(--duration)" },
   },
-} satisfies Config["theme"];
+};

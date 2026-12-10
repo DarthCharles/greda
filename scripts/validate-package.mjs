@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
-import postcss from "postcss";
-import { access, readFile } from "node:fs/promises";
+import { access, readdir, readFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { compile } from "@tailwindcss/node";
+import { Scanner } from "@tailwindcss/oxide";
 import { build } from "vite";
-import { colors as semanticColors, colorUtilities, colorRoles } from "../src/styles/tailwind-theme.ts";
+import { colors as semanticColors, colorRoles } from "../src/styles/tailwind-theme.ts";
+import { createTailwindTheme } from "./tailwind-theme.mjs";
 
 const pkg = JSON.parse(await readFile("package.json", "utf8"));
 const packed = JSON.parse(
@@ -23,53 +26,43 @@ for (const value of Object.values(pkg.exports)) {
     );
   }
 }
-// Check the actual compiled stylesheet, including minified pseudo selectors.
-const styles = await readFile("dist/styles.css", "utf8");
-const tokens = await readFile("dist/tokens.css", "utf8");
+const entry = await readFile("dist/tailwind.css", "utf8");
+assert(entry.startsWith('@import "tw-animate-css";'), "Missing leading animation import");
+assert(entry.includes('@source "./index.js";'), "Missing package component source");
+assert.doesNotMatch(entry, /@(?:tailwind|config)\b/, "Unexpected legacy Tailwind directive");
 const numericSpacingToken = /--(?:space|spacing)-\d+(?:(?:\\?\.|-)\d+)?(?![\w.-])/;
-for (const [name, css] of [["styles.css", styles], ["tokens.css", tokens]]) {
-  assert.doesNotMatch(css, numericSpacingToken, "Removed numeric spacing token in " + name);
-}
-const stylesheet = postcss.parse(styles);
-const selectors = new Set();
-const globalSelectors = new Set([
-  "*",
-  ":before",
-  ":after",
-  "::before",
-  "::after",
-  "::backdrop",
-]);
-stylesheet.walkRules((rule) => {
-  for (const selector of rule.selectors) selectors.add(selector.trim());
-  const initializesTailwind = rule.nodes.some(
-    (node) => node.type === "decl" && node.prop.startsWith("--tw-")
-  );
-  assert(
-    !initializesTailwind ||
-      !rule.selectors.some((selector) => globalSelectors.has(selector.trim())),
-    `Unscoped Tailwind initialization: ${rule.selector}`
-  );
-});
-// Semantic color utilities are public even if a component never uses them.
+assert.doesNotMatch(entry, numericSpacingToken, "Removed numeric spacing token in tailwind.css");
+
 const colors = new Set(Object.keys(semanticColors));
 assert(colors.has("primary"), "Missing semantic color tokens");
 for (const name of colors) {
-  assert(tokens.includes(`--${name}:`), `Missing semantic token: ${name}`);
+  assert(entry.includes(`--${name}:`), `Missing semantic token: ${name}`);
 }
 for (const [category, names] of Object.entries(colorRoles)) {
   for (const name of names) {
-    assert(tokens.includes(`--${category}-${name}:`), `Missing role: ${category}-${name}`);
+    assert(entry.includes(`--${category}-${name}:`), `Missing role: ${category}-${name}`);
   }
 }
-for (const utility of colorUtilities) {
-  for (const state of ["", "hover", "focus", "focus-visible"]) {
-    const selector = state
-      ? `.${state}\\:${utility}:${state}`
-      : `.${utility}`;
-    assert(selectors.has(selector), `Missing public color utility: ${selector}`);
-  }
-}
+
+const exportedEntry = fileURLToPath(import.meta.resolve("@darthcharles/greda/tailwind.css"));
+const compiler = await compile(
+  `@import "tailwindcss" source(none);\n@import "${exportedEntry}";`,
+  { base: process.cwd(), onDependency() {} }
+);
+const scanner = new Scanner({ sources: compiler.sources });
+const css = compiler.build(scanner.scan());
+assert(
+  css.includes(String.raw`.data-\[state\=on\]\:bg-primary[data-state="on"]`),
+  "Exported Tailwind entry did not generate data-[state=on]:bg-primary"
+);
+
+const jsFiles = (await readdir("dist", { recursive: true })).filter((path) => path.endsWith(".js"));
+assert.deepEqual(jsFiles.sort(), ["icons.js", "index.js", "utils.js"]);
+assert.equal(
+  await readFile("src/styles/tailwind-theme.css", "utf8"),
+  createTailwindTheme({ generated: true }),
+  "Run npm run generate:theme to update the generated stylesheet"
+);
 const api = await import("../dist/index.js");
 const icons = await import("@darthcharles/greda/icons");
 const lucide = await import("lucide-react");

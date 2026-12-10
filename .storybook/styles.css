@@ -1,4 +1,4 @@
-@import "tailwindcss-v4/index.css";
+@import "tailwindcss";
 @import "../src/styles/tailwind.css";
 @import "../src/styles/themes/comal.css";
 @import "../src/styles/themes/cobalto.css";

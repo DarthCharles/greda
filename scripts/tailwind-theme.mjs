@@ -21,7 +21,7 @@ export function createTailwindTheme({ generated = false } = {}) {
         aliases.set(`--greda-${category}-${name}`, `var(--${name})`);
       }
     } else {
-      aliases.set(`--color-${name}`, value.replace(" / <alpha-value>", ""));
+      aliases.set(`--color-${name}`, value);
     }
   }
   for (const [category, names] of Object.entries(colorRoles)) {

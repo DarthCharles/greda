@@ -263,7 +263,5 @@ full suite.
 ## Tailwind 4 migration (temporary)
 
 The rules above describe the target architecture. Follow them for new code.
-The legacy Tailwind 3 build still uses `tailwind.config.ts`, `postcss.config.cjs`,
-`.storybook/tailwind.config.ts`, and `scripts/scope-tailwind-defaults.cjs`, and
-still produces `dist/styles.css` and `dist/tokens.css`. These files are being
-removed during the migration. Do not add code that depends on the Tailwind 3 path.
+The package and Storybook use Tailwind CSS 4. The documentation migration
+remains in progress.
