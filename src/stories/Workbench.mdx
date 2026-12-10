@@ -16,11 +16,13 @@ or choose **light** to see the alternate palette.
 
 ## Install the theme and fonts
 
-Import the compiled component stylesheet, followed by the optional theme:
+Add these imports to your application's Tailwind CSS entry. Greda requires
+Tailwind CSS 4.3 or later within version 4.
 
-```tsx
-import "@darthcharles/greda/styles.css";
-import "@darthcharles/greda/themes/workbench.css";
+```css
+@import "tailwindcss";
+@import "@darthcharles/greda/tailwind.css";
+@import "@darthcharles/greda/themes/workbench.css";
 ```
 
 Set the theme on the document or a wrapper. Workbench defaults to dark:
@@ -45,15 +47,6 @@ screening. The first Card pairs an amber primary action with an outlined format
 Badge. The second uses a secondary Badge to show that the screening is sold
 out and a disabled Button to show the unavailable action. Screening times use
 the label typography role and tabular numerals.
-
-With Tailwind 4 configured, use these imports in your CSS entry point:
-
-```css
-@import "tailwindcss";
-@import "@darthcharles/greda/styles.css" layer(components);
-@import "@darthcharles/greda/tokens.css";
-@import "@darthcharles/greda/themes/workbench.css";
-```
 
 Copy the JSX into an application file scanned by Tailwind and import
 the Card parts, Badge, and Button from `@darthcharles/greda`.

@@ -27,8 +27,9 @@ export function SearchHint() {
 ```
 
 Use named imports so your bundler can remove unused icons. Standalone icons do
-not require Greda's stylesheet. Import `@darthcharles/greda/styles.css` once when
-using Greda components such as Button.
+not require Greda's stylesheet. For components such as Button, import
+`@darthcharles/greda/tailwind.css` after `@import "tailwindcss";` in your
+application's Tailwind CSS entry.
 
 ## Common icons
 

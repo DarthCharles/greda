@@ -38,7 +38,8 @@ Google Chrome; CI installs Playwright Chromium.
 | `npm run typecheck` | Check TypeScript types |
 | `npm test` | Run interaction and unit tests |
 | `npm run validate:stories` | Validate component story coverage |
-| `npm run build` | Build ESM, declarations, and compiled CSS into `dist/` |
+| `npm run build` | Build ESM, declarations, the Tailwind entry, and themes into `dist/` |
+| `npm run generate:theme` | Regenerate the Tailwind theme directives from the shared mapping |
 | `npm run validate:package` | Validate the built package |
 | `npm run build-storybook` | Build the catalog into `storybook-static/` |
 | `npm pack` | Build and create a local package archive |
@@ -46,7 +47,7 @@ Google Chrome; CI installs Playwright Chromium.
 ### Theme accessibility audit
 
 Run `npm run audit:themes` for fresh builds and the browser suite, including
-contrast checks for every theme in both schemes with package and Tailwind 4 CSS.
+contrast checks for every theme in both schemes.
 The [theme audit runbook](docs/theme-audit.md) explains coverage, report files,
 manual review, and the recorded findings. These checks also run in normal CI.
 
@@ -69,14 +70,15 @@ override corresponding Netlify UI settings.
 
 ### Upstream sources
 
-Greda maintains customized React 18-compatible copies of shadcn/ui New York
-components, built with Tailwind CSS 3.4. [components.json](components.json)
+Greda adapts shadcn/ui New York components for Tailwind CSS 4 and supports
+React 18 and 19. [components.json](components.json)
 records the aliases, stylesheet, style, and prefix configuration. Original
 registry responses, hashes, and the upstream license are preserved in
 [upstream/shadcn-ui](upstream/shadcn-ui/).
 
-The [new-york-v4 snapshots](upstream/shadcn-ui/new-york-v4/) are reference
-sources for the Tailwind 4 migration. Refresh them with
+The original `new-york` snapshots are Greda's historical base. The
+[new-york-v4 snapshots](upstream/shadcn-ui/new-york-v4/) are the current
+reference. Refresh them with
 `node scripts/fetch-shadcn.mjs --style new-york-v4 <component names>`.
 
 `node scripts/fetch-shadcn.mjs` refreshes the snapshots and manifest without

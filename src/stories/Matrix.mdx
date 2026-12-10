@@ -16,11 +16,13 @@ Choose **matrix** and **light / dark** in the toolbar to preview the theme.
 
 ## Install the theme and fonts
 
-Components work with Greda's compiled package CSS, without Tailwind:
+Add these imports to your application's Tailwind CSS entry. Greda requires
+Tailwind CSS 4.3 or later within version 4.
 
-```tsx
-import "@darthcharles/greda/styles.css";
-import "@darthcharles/greda/themes/matrix.css";
+```css
+@import "tailwindcss";
+@import "@darthcharles/greda/tailwind.css";
+@import "@darthcharles/greda/themes/matrix.css";
 ```
 
 Set the theme and scheme on the same boundary:
@@ -43,20 +45,8 @@ The theme uses installed system fonts and downloads nothing. Override
 
 ## Compose the page
 
-The recipe uses Tailwind layout utilities. With Tailwind 4 configured, use these
-imports in your application CSS entry point instead of the JavaScript CSS imports:
-
-```css
-@import "tailwindcss";
-@import "@darthcharles/greda/styles.css" layer(components);
-@import "@darthcharles/greda/tokens.css";
-@import "@darthcharles/greda/themes/matrix.css";
-```
-
-Import that entry point once. Your application Tailwind build must scan the copied
-JSX; recipe-only layout classes are not included in Greda's compiled CSS. The
-components layer lets application utilities override component defaults.
-Tailwind 3 consumers need corresponding token mappings in their configuration.
+Put the copied JSX in a file your Tailwind build scans to generate the recipe's
+layout utilities.
 
 Button, Badge, Tabs, Input, Label, and Select come from `@darthcharles/greda`.
 The console opens on its log. A Settings tab reveals a session-name field and

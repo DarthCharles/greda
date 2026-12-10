@@ -7,9 +7,10 @@ documentation as part of the change.
 ## Purpose and architecture
 
 `@darthcharles/greda` is a React and TypeScript library adapted from shadcn/ui
-New York and Radix primitives. It requires Tailwind CSS 4. Consumers import
-`@darthcharles/greda/tailwind.css` in their Tailwind entry, and their Tailwind
-build generates all of Greda's component utilities from `dist/index.js`.
+New York and Radix primitives. It requires Tailwind CSS `^4.3.0`. Consumers import
+`@darthcharles/greda/tailwind.css` after `@import "tailwindcss";` in their Tailwind
+entry and add any theme imports after Greda's entry. Their Tailwind build
+generates all of Greda's component utilities from `dist/index.js`.
 Greda ships ESM, type declarations, the Tailwind entry, and optional themes.
 Preserve the declared compatibility with React 18 and 19.
 
@@ -259,9 +260,3 @@ full suite.
 - Publishing requires an explicit request. `npm run release` publishes to npm;
   do not run it as a validation step. Run `version-packages` when preparing a
   requested release, not as part of routine editing.
-
-## Tailwind 4 migration (temporary)
-
-The rules above describe the target architecture. Follow them for new code.
-The package and Storybook use Tailwind CSS 4. The documentation migration
-remains in progress.

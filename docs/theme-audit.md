@@ -15,9 +15,9 @@ chromium`). From the repository root, run:
 npm run audit:themes
 ```
 
-This runs `npm run check` before the full Playwright suite. Package validation,
-compiled package CSS, and the static Storybook catalog therefore use current
-sources. Do not rebuild while browser tests are running: the build replaces the
+This runs `npm run check` before the full Playwright suite. The browser tests
+use the current package and static Storybook builds. Do not rebuild while
+browser tests are running because the build replaces the
 assets under test. No publishing or versioning command is involved.
 
 The command saves:
@@ -26,7 +26,7 @@ The command saves:
   with `npx playwright show-report`.
 - `test-results/theme-audit.json`: machine-readable Playwright results. Each
   contrast test attaches `contrast-measurements`, containing the theme, scheme,
-  CSS consumer, surface/control label, default/hover state, actual contrast ratio,
+  surface/control label, default/hover state, actual contrast ratio,
   and required minimum. Reports include passing measurements and failures.
 
 Both directories are generated artifacts and must remain uncommitted. Archive
@@ -43,9 +43,10 @@ complete audit again after source changes that affect other contracts.
 
 ## Automated coverage
 
-The contrast matrix has 28 cases: seven themes × two schemes × two CSS consumers
-(published package CSS and Tailwind 4 with component styles in a components
-layer). It checks real computed styles and composites translucent fills over
+The contrast matrix covers 14 cases across seven themes and two schemes. Each
+case uses the consumer harness to generate styles with Tailwind 4 from
+Greda's built Tailwind entry and the selected theme, if any. It checks real
+computed styles and composites translucent fills over
 their ancestors. Canvas resolves browser CSS colors, including the modern color
 formats emitted by Tailwind 4; an RGB-only string parser cannot measure those
 reliably. Assertions use unrounded ratios. A ghost Button also checks that its hover fill
@@ -157,8 +158,8 @@ with stronger interaction fills than its soft secondary controls; supporting
 text, errors, and borders were adjusted to retain contrast on that stronger fill.
 Base, Matrix, and La Viuda retain their existing distinct tonal steps.
 
-The current matrix includes ghost Button labels and hover states as well as
-its earlier checks: 20 cases and 2,540 contrast measurements. The preceding
+That refinement added ghost Button labels and hover states to the historical
+matrix of 20 cases, for a total of 2,540 contrast measurements. The preceding
 recorded minimums describe the earlier audit snapshot. Visual review remains
 necessary to judge emphasis and subtle differences that a color inequality
 assertion cannot establish.

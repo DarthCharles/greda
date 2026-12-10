@@ -1,8 +1,8 @@
 # Greda
 
 Composable React components with a neutral base theme and CSS tokens you control.
-Built from shadcn/ui New York and Radix primitives, with compiled styles and
-TypeScript declarations. Supports React 18 and 19; no Tailwind setup required.
+Built from shadcn/ui New York and Radix primitives. Requires Tailwind CSS 4.3 or
+later within version 4. Supports React 18 and 19.
 
 **[Explore Storybook](https://elegant-hotteok-cbb834.netlify.app/)** ·
 [Getting started](https://elegant-hotteok-cbb834.netlify.app/?path=/docs/introduction-overview--getting-started) ·
@@ -10,17 +10,23 @@ TypeScript declarations. Supports React 18 and 19; no Tailwind setup required.
 
 ## Quick start
 
+Upgrading from 3.x? See the [Greda 4 migration guide](docs/migrate-to-greda-4.md).
+
 Install into an existing React application with React and React DOM 18.2+ or 19:
 
 ```bash
 npm install @darthcharles/greda
 ```
 
-Import the stylesheet once at your application's entry point:
+Set up Tailwind CSS 4.3 or later within version 4 and add Greda to your
+application's Tailwind CSS entry:
 
-```tsx
-import "@darthcharles/greda/styles.css";
+```css
+@import "tailwindcss";
+@import "@darthcharles/greda/tailwind.css";
 ```
+
+Your application's Tailwind build generates Greda's component classes from the package.
 
 Then import the components you need:
 
@@ -32,8 +38,7 @@ export function Example() {
 }
 ```
 
-The stylesheet includes a ready-to-use base theme, CSS tokens, and scoped
-component styles. No custom theme or additional CSS is required to use Greda.
+Greda includes a neutral base theme. Brand themes are optional.
 Your application controls its own page layout, backgrounds, and fonts. React
 and React DOM remain peer dependencies outside the ESM bundle.
 
@@ -43,7 +48,7 @@ variants, interaction examples, and accessibility guidance.
 Greda and application markup share unprefixed utility classes such as
 `surface-primary`, `text-primary`, and `border-primary`. Pass them through
 `className` to override component defaults. See the introduction guide for supported
-utilities and migration from `ds-*` classes.
+utilities.
 
 ## Icons
 
@@ -211,7 +216,7 @@ surface. Existing border, validation, and focus styles are preserved.
 Use `Combobox` for filtering as you type and optional option creation. It uses
 existing Radix dependencies. `Select` remains available for simple selection.
 
-Import the same package stylesheet shown in Quick start, then compose the field:
+Use the Tailwind entry from Quick start, then compose the field:
 
 ```tsx
 import {
@@ -264,14 +269,15 @@ data. Pass a scoped theme element to menu or submenu content through `container`
 See the [Dropdown Menu reference](https://elegant-hotteok-cbb834.netlify.app/?path=/docs/components-dropdown-menu--docs)
 for keyboard interaction, checked items, and submenus.
 
-## With Tailwind 4
+## Tailwind setup
 
-Import Greda's tokens in your app's Tailwind CSS entry point. This registers the
-theme so Tailwind can generate utilities without a preset or manual mappings:
+Use Greda's single CSS entry in your application's Tailwind stylesheet. It
+provides tokens, utilities such as `surface-primary` and `text-display`,
+animations, and the scoped `.comal-ui` baseline.
 
 ```css
 @import "tailwindcss";
-@import "@darthcharles/greda/tokens.css";
+@import "@darthcharles/greda/tailwind.css";
 ```
 
 ```tsx
@@ -280,16 +286,39 @@ theme so Tailwind can generate utilities without a preset or manual mappings:
 </div>
 ```
 
-To use Greda components too, add
-`@import "@darthcharles/greda/styles.css" layer(components);` between those two
-imports, instead of importing `styles.css` again in JavaScript. The layer lets
-your generated utilities override component styles, including responsive variants.
-The import-only theme integration requires Tailwind 4; Greda's precompiled
-component styles also work without Tailwind.
+Keep Greda's CSS imports in the Tailwind stylesheet so the build processes
+them. Import Greda's components and helpers from JavaScript. Greda supports
+unprefixed Tailwind CSS builds in the `^4.3.0` peer range.
+Tailwind's `prefix()`, Tailwind 3, and apps without Tailwind are unsupported.
+The `dark:` variant follows `data-color-scheme="dark"`.
+
+## Overriding component styles
+
+`className` replaces the component's classes of the same kind and with the
+same variants through `cn`. State styles such as `data-[state=on]:…`,
+`aria-[invalid=true]:…`, and `hover:…` still take precedence in those states.
+Use the matching variant to override a state style.
+
+```tsx
+import { Toggle } from "@darthcharles/greda";
+
+export function FormattingToggles() {
+  return (
+    <>
+      <Toggle className="bg-secondary text-secondary-foreground">Bold</Toggle>
+      <Toggle className="data-[state=on]:bg-secondary data-[state=on]:text-secondary-foreground">
+        Italic
+      </Toggle>
+    </>
+  );
+}
+```
+
+The first toggle changes its resting colors. The second changes its pressed colors.
 
 ## Typography
 
-Shared typography roles work with compiled CSS and Tailwind 4:
+Use shared typography roles with Tailwind:
 
 ```tsx
 <h1 className="text-display text-primary">Take your time.</h1>
@@ -313,14 +342,17 @@ reference. Each style has a live preview and expandable token details.
 ## Theming
 
 The **Theming** section in Storybook documents the optional brand themes.
-For an optional ready-made identity, import Cobalto after the package stylesheet
-and select it on the document root:
+Import an optional theme after Greda's entry in the application's Tailwind
+stylesheet. For example, import Cobalto:
 
-```tsx
-import "@darthcharles/greda/styles.css";
-import "@darthcharles/greda/themes/cobalto.css";
-// <html data-theme="cobalto" data-color-scheme="light">
+```css
+@import "tailwindcss";
+@import "@darthcharles/greda/tailwind.css";
+@import "@darthcharles/greda/themes/cobalto.css";
 ```
+
+Select it on the document root with
+`<html data-theme="cobalto" data-color-scheme="light">`.
 
 Cobalto supplies blue/paper colors, Arial/Helvetica and square corners, with a
 complementary dark palette selected by `data-color-scheme="dark"` on the same
@@ -428,21 +460,18 @@ pale sage (`#ced8c4`) in Comal, with darker counterparts in dark mode.
 Override `--base-tertiary` to customize this surface independently of accent
 backgrounds and hover states.
 
-`styles.css` includes role utilities and hover/focus variants. Precompiled hover
-utilities apply when the primary pointer is fine and supports hover. Keyboard
-focus styles work independently. The Tailwind 4 import also generates
-responsive and opacity variants. Start with Storybook's
+Tailwind generates role utilities with responsive, hover, focus, and opacity
+modifiers. Hover utilities apply on devices that support hover. Keyboard focus
+styles work independently. Start with Storybook's
 **Design Tokens → Overview**. **Base colors** shows the palette you customize,
 with brand/state colors first and neutrals second. **Color roles** combines
 surface, text, and border assignments with live examples. Other foundations
 have separate pages.
 
-**Migration:** move color overrides to the generic base slots above. In particular,
-`--primary` becomes `--base-primary`. `text-primary`, `text-secondary`,
-`text-muted`, `border-primary`, and `border-secondary` use category roles
-rather than the matching action color. Use `text-action` / `border-action`
-for action colors. Existing component tokens remain as derived variables;
-Greda owns their assignments. Tooltip uses inverse surface/text roles.
+`text-primary`, `text-secondary`, `text-muted`, `border-primary`, and
+`border-secondary` use their category roles. Use `text-action` and
+`border-action` for action colors. Greda derives component tokens from the
+shared roles. Tooltip uses inverse surface and text roles.
 
 Set `data-color-scheme="dark"` on `<html>` for the base dark palette. Brand
 overrides need matching dark colors. Apply themes to `<html>` so portaled
@@ -451,22 +480,22 @@ content inherits them; scoped themes use the content component's `container` pro
 The [introduction guide](https://elegant-hotteok-cbb834.netlify.app/?path=/docs/introduction-overview--getting-started)
 covers fonts, dark mode, and scoped portals. Browse the
 [interactive token catalog](https://elegant-hotteok-cbb834.netlify.app/?path=/story/design-tokens--overview)
-or read the defaults in [tokens.css](src/styles/tokens.css).
+for token defaults.
 
 ## Spacing
 
 Use `3xs`, `2xs`, `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, and `3xl` for spacing,
-control and icon sizes, and offsets. The precompiled `styles.css` includes
-utilities such as `p-sm`, `mt-md`, `gap-sm`, `size-md`, `h-xl`, `min-w-xs`,
+control and icon sizes, and offsets. Tailwind generates utilities such as
+`p-sm`, `mt-md`, `gap-sm`, `size-md`, `h-xl`, `min-w-xs`,
 `top-xs`, and `-translate-y-xs`. The scale also covers flex basis, sibling
-spacing, scroll spacing, border spacing, and text indent. With the Tailwind 4
-token import, you can generate responsive variants such as `md:gap-lg`.
+spacing, scroll spacing, border spacing, and text indent. Use responsive
+variants such as `md:gap-lg` to change spacing at a breakpoint.
 
 ```tsx
 <div className="grid p-md gap-sm">Your content</div>
 ```
 
-Both CSS exports include the custom properties. In plain CSS, use
+The Tailwind entry includes the custom properties. In plain CSS, use
 `gap: var(--space-sm)` or override `--space-sm` on a wrapper to change that
 named step for its descendants. Use a named token for dimensions and offsets
 where it fits, such as `width: var(--space-xl)`. For a fixed measurement above
@@ -477,20 +506,9 @@ use `rem` and range from 2px to 64px at a 16px root font size.
 Use `max-w-lg` for a width cap of `--space-lg` (24px by default). Customize
 the maximum width of Dialog and Drawer through `--dialog-width`.
 
-**Migrating numeric spacing tokens.** Both CSS exports now use the named scale.
-Replace numeric variable references and overrides with the named step the
-component or utility uses. For example, use `--space-md` for Button’s horizontal
-padding and `--space-xl` for its 32px default height. Numeric classes such as
-`p-4` compiled with Greda’s Tailwind 4 token import still use `--spacing-unit`.
-Use `p-md` to apply an override of `--space-md`.
-
-| Former token suffix | Replacement |
-| --- | --- |
-| `0` | `0` in CSS or a zero utility such as `p-0` |
-| `0-5`, `1`, `2`, `3`, `4` | `3xs`, `2xs`, `xs`, `sm`, `md`, respectively |
-| `6`, `8`, `12`, `16` | `lg`, `xl`, `2xl`, `3xl`, respectively |
-| `1-5`, `2-5`, `3-5`, `5`, `9`, `10` | Choose the nearest named step for the layout |
-| `20`, `24`, `32` | Use explicit lengths such as `gap-[80px]`, `gap-[96px]`, or `gap-[128px]` |
+Button uses `--space-md` for horizontal padding and `--space-xl` for its 32px
+default height. Numeric utilities such as `p-4` use `--spacing-unit`. Use
+`p-md` to apply an override of `--space-md`.
 
 See the
 [spacing catalog](https://elegant-hotteok-cbb834.netlify.app/?path=/story/design-tokens--spacing)

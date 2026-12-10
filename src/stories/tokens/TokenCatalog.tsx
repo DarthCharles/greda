@@ -306,7 +306,7 @@ function TypographyGuide({ themeKey }: { themeKey: string }) {
       </section>
       <section className="tokens-section" id="typography-customize" aria-labelledby="typography-customize-title">
         <h2 id="typography-customize-title">Customize a style</h2>
-        <p className="tokens-section-description">For one element, add an ordinary utility such as <code>text-display font-medium</code>. With a Tailwind 4 build, <code>text-body md:text-title</code> switches roles at a breakpoint. The six unmodified roles also work with Greda’s compiled CSS.</p>
+        <p className="tokens-section-description">Tailwind generates these roles from Greda’s Tailwind entry. For one element, use <code>text-display font-medium</code> to adjust the weight or <code>text-body md:text-title</code> to switch roles at a breakpoint.</p>
         <p className="tokens-section-description">To change a role throughout a theme, override its tokens on the theme boundary. Each role has <code>family</code>, <code>size</code>, <code>weight</code>, <code>leading</code> and <code>tracking</code> properties.</p>
         <pre className="typography-code"><code>{`[data-theme="brand"] {
   --type-display-size: clamp(2rem, 6vw, 4rem);

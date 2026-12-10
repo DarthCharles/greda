@@ -173,7 +173,7 @@ export const SharedUtilities: Story = {
     docs: {
       description: {
         story:
-          "Components and application markup share unprefixed utilities and CSS tokens. Use className to replace component defaults. Standalone elements can opt into Greda's scoped baseline with comal-ui.",
+          "Your Tailwind build generates the unprefixed utilities shared by components and application markup. Use className to replace defaults of the same kind and variant. This example replaces the Button's resting and hover colors. Add comal-ui to application markup to apply Greda's scoped baseline.",
       },
     },
   },

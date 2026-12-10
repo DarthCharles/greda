@@ -20,9 +20,9 @@ More specific audience segments and application domains are not established.
 
 ## Operating Context
 
-Consumers install the npm package, import compiled CSS, and compose components
-through the public exports. Tailwind configuration is not required. Applications
-own page layout, font loading, and application content.
+Consumers install the npm package, import its Tailwind entry into their required
+Tailwind CSS 4.3+ build (`^4.3.0`), and compose components through the public
+exports. Applications own page layout, font loading, and application content.
 
 Storybook is the component documentation and demonstration catalog. Theme recipes
 are static page skeletons with representative sections and sample content.
@@ -32,7 +32,7 @@ interaction where it helps demonstrate a component or state.
 ## Capabilities and Constraints
 
 - Preserve React 18 and 19 compatibility, ESM exports, TypeScript declarations,
-  and compiled CSS.
+  and a Tailwind 4 entry stylesheet.
 - Follow the existing shadcn/ui New York and Radix composition model, retaining
   native semantics, props, refs, keyboard interaction, and focus behavior.
 - Support consumer customization through semantic CSS tokens and optional themes.

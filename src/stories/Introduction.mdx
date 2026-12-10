@@ -5,9 +5,9 @@ import * as OverviewStories from "./Overview.stories";
 
 # Getting started
 
-Greda provides composable React components, TypeScript declarations, and compiled
-styles. It supports React 18.2+ and 19. The default theme works immediately;
-Tailwind and a custom theme are optional.
+Greda provides composable React components, TypeScript declarations, and a
+neutral base theme. It supports React 18.2+ and 19 and requires Tailwind CSS
+4.3 or later within version 4.
 
 ## Install and use
 
@@ -15,11 +15,17 @@ Tailwind and a custom theme are optional.
 npm install @darthcharles/greda
 ```
 
-Import the stylesheet once at your application's entry point, then use the
-components:
+Add Greda to your application's Tailwind CSS entry:
+
+```css
+@import "tailwindcss";
+@import "@darthcharles/greda/tailwind.css";
+```
+
+Your Tailwind build scans the package and generates Greda's component classes
+alongside your application's utilities. Import components from the package:
 
 ```tsx
-import "@darthcharles/greda/styles.css";
 import { Button } from "@darthcharles/greda";
 
 export function App() {
@@ -27,9 +33,9 @@ export function App() {
 }
 ```
 
-The stylesheet includes the default colors, tokens, and component styles. Your
-application controls its page layout and typography. React and React DOM remain
-peer dependencies.
+The Tailwind entry provides default colors, design tokens, animations, and the
+scoped baseline. Your application controls its page layout and typography.
+React and React DOM are peer dependencies.
 
 ## Explore the components
 
@@ -62,8 +68,9 @@ shows the complete palette you can override, including neutrals and secondary
 colors. <a href="/?path=/story/design-tokens--roles" target="_top">Color roles</a> shows the assignments
 and utility classes. Typography, spacing, shape, and sizing have their own pages.
 Comal is available as `@darthcharles/greda/themes/comal.css`. Import it after
-Greda styles and set `data-theme="comal"` with `data-color-scheme="light"`
-or `"dark"` on the same element. Its source lives in `src/styles/themes/comal.css`.
+Greda's entry in the Tailwind stylesheet. Set `data-theme="comal"` and
+`data-color-scheme="light"` or `"dark"` on the same element. Its source lives
+in `src/styles/themes/comal.css`.
 
 Other token customizations are optional. For example, `--radius: 0.75rem` changes
 the default corner radius, and `--space-md: 1.25rem` changes one spacing step.
@@ -98,9 +105,8 @@ at root, theme, and scheme boundaries, so consumers do not redeclare them.
 
 ## Utilities and Tailwind
 
-Greda's precompiled CSS includes its color utilities and their `hover:`,
-`focus:`, and `focus-visible:` variants. Use them in application markup or pass
-them through a component's `className`:
+Your Tailwind build generates unprefixed Greda utilities and their variants.
+Use them in application markup or pass them through a component's `className`:
 
 ```tsx
 <div className="comal-ui surface-primary text-primary border border-primary">
@@ -112,39 +118,18 @@ them through a component's `className`:
 </Button>
 ```
 
-Components already apply `comal-ui`. Add it to standalone elements when you need
-the scoped baseline and solid borders. Other precompiled layout and state
-utilities are included only when a component uses them; use token variables for
-additional application styles, or generate utilities with Tailwind 4.
-
-<details>
-<summary>Tailwind 4 setup</summary>
-
-Import the package CSS through your application's Tailwind entry point:
-
-```css
-@import "tailwindcss";
-@import "@darthcharles/greda/styles.css" layer(components);
-@import "@darthcharles/greda/tokens.css";
-```
-
-Import that app stylesheet once. Do not also import Greda's `styles.css` in
-JavaScript: an unlayered duplicate would override layered app utilities.
-The component layer lets responsive, opacity, and other app utilities override
-component defaults. For example, `md:surface-secondary` uses the secondary
-surface at the medium breakpoint. The `dark:` variant follows
+Components apply `comal-ui`. Add it to standalone elements when you need the
+scoped baseline and solid borders. The Tailwind entry registers typography,
+spacing, radii, shadows, focus, opacity, and stacking tokens. Keep Greda's CSS
+imports in the Tailwind stylesheet so the build processes those directives.
+Use an unprefixed Tailwind build. The `dark:` variant follows
 `data-color-scheme="dark"`.
 
-If you only need tokens and generated utilities, omit the component stylesheet
-import. No preset or copied theme mapping is needed. The integration also maps
-typography, spacing, radii, shadows, focus, opacity, and stacking tokens.
-Tailwind theme directives must be processed by the app's CSS build; importing
-tokens only in JavaScript does not register utilities.
-
-Tailwind 3 consumers can use the compiled CSS, but must configure their own
-Tailwind mappings to generate additional utilities.
-
-</details>
+`className` replaces default classes of the same kind and with the same
+variants through `cn`. The example changes the Button's resting colors. To
+change its hover colors, pass matching variants such as `hover:bg-accent`
+and `hover:text-accent-foreground`. Responsive variants such as
+`md:surface-secondary` apply at their corresponding breakpoints.
 
 <details>
 <summary>Scoped themes and portaled content</summary>
@@ -194,8 +179,8 @@ Start with a complete style and add color independently:
 
 The six roles are `text-display`, `text-title`, `text-body`, `text-label`,
 `text-caption` and `text-eyebrow`. Each sets family, size, weight, line height
-and tracking. They work with compiled CSS and the Tailwind 4 imports above;
-margins, casing, italics and semantic HTML remain your choice.
+and tracking. Tailwind generates these roles from Greda's entry. Choose margins,
+casing, italics, and semantic HTML separately.
 
 The <a href="/?path=/story/design-tokens--typography" target="_top">Typography guide</a>
 organizes live style previews, per-role token details, theme customization and
@@ -227,31 +212,5 @@ h1, h2, h3 {
 
 The package applies the heading font to component headings. Your application
 owns its page rules, font loading, and layout.
-
-</details>
-
-<details>
-<summary>Migration from earlier token and utility names</summary>
-
-Move theme color overrides to the generic base palette: `--primary` becomes
-`--base-primary`, `--primary-hover` becomes `--base-primary-hover`, and secondary,
-accent, and destructive use the same `--base-` prefix. Use neutral base slots
-for surface, text, and border colors; Greda supplies their role assignments.
-
-`text-primary`, `text-secondary`, `text-muted`, `border-primary`, and
-`border-secondary` now refer to category roles. Use `text-action` and
-`border-action` for action colors. Tooltip uses inverse surface/text roles.
-
-Remove the old `ds-` utility prefix, including after state modifiers:
-
-```text
-ds-bg-primary             → bg-primary
-hover:ds-bg-primary-hover → hover:bg-primary-hover
--ds-mx-1                  → -mx-1
-```
-
-Update app Tailwind mappings and escaped CSS selectors as well. The exported
-`cn` helper merges unprefixed utilities, including surface/background conflicts.
-Old prefixed classes are no longer generated or merged.
 
 </details>

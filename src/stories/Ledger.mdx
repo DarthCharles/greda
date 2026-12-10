@@ -14,11 +14,13 @@ controls, and subtle dividers keep emphasis on the figures and the primary actio
 
 ## Install the theme and fonts
 
-Import the component stylesheet followed by Ledger.
+Add these imports to your application's Tailwind CSS entry. Greda requires
+Tailwind CSS 4.3 or later within version 4.
 
-```tsx
-import "@darthcharles/greda/styles.css";
-import "@darthcharles/greda/themes/ledger.css";
+```css
+@import "tailwindcss";
+@import "@darthcharles/greda/tailwind.css";
+@import "@darthcharles/greda/themes/ledger.css";
 ```
 
 Set `data-theme="ledger"` and `data-color-scheme="light"` or `"dark"` on the
@@ -34,15 +36,6 @@ An account list sits beside a statement review Card with an outlined Badge.
 The activity section uses a Button rendered as a link to the spending table.
 The arrow points toward the table. Amounts show the currency and use tabular
 numerals for comparison.
-
-With Tailwind 4, use these imports in your CSS entry point.
-
-```css
-@import "tailwindcss";
-@import "@darthcharles/greda/styles.css" layer(components);
-@import "@darthcharles/greda/tokens.css";
-@import "@darthcharles/greda/themes/ledger.css";
-```
 
 Copy the JSX into a file scanned by Tailwind. Import Badge, Button, and Card from
 `@darthcharles/greda` and ArrowDown from `@darthcharles/greda/icons`.
