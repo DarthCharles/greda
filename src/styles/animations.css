@@ -1,0 +1,15 @@
+@utility slide-in-from-top-xs {
+  --tw-enter-translate-y: calc(-1 * var(--space-xs));
+}
+
+@utility slide-in-from-bottom-xs {
+  --tw-enter-translate-y: var(--space-xs);
+}
+
+@utility slide-in-from-left-xs {
+  --tw-enter-translate-x: calc(-1 * var(--space-xs));
+}
+
+@utility slide-in-from-right-xs {
+  --tw-enter-translate-x: var(--space-xs);
+}

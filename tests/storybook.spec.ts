@@ -6,7 +6,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { build } from "vite";
 import { Button } from "../src";
-import { buildConsumerCss } from "./tailwind-consumer";
+import { buildConsumerCss, buildPackageConsumerCss } from "./tailwind-consumer";
 
 const index = JSON.parse(readFileSync("storybook-static/index.json", "utf8"));
 const stories = Object.values(index.entries) as { id: string; type: string }[];
@@ -803,6 +803,155 @@ test("Tailwind 4 app variants override Greda components through CSS layers", asy
     /0\.5\)$/
   );
 });
+
+for (const consumer of ["layered 3.x", "package source"]) {
+  test(`component state styles survive app-generated resting utilities with ${consumer} CSS`, async ({ page }) => {
+    const api = await import(new URL("../dist/index.js", import.meta.url).href);
+    const candidates = [
+      "bg-transparent", "surface-primary", "surface-raised",
+      "border-transparent", "border-primary", "border-action",
+      "bg-primary", "bg-secondary", "bg-destructive",
+      "surface-secondary", "border-destructive",
+    ];
+    const css = consumer === "layered 3.x"
+      ? await buildConsumerCss(candidates, true)
+      : await buildPackageConsumerCss({ candidates });
+    const toggles = ["default", "outline"].map((variant) => createElement("div", { key: variant },
+      createElement(api.Toggle, { variant, pressed: true }, `${variant} toggle pressed`),
+      createElement(api.Toggle, { variant, pressed: false }, `${variant} toggle unpressed`),
+      createElement(api.ToggleGroup, { type: "multiple", variant, defaultValue: ["pressed"], "aria-label": `${variant} group` },
+        createElement(api.ToggleGroupItem, { value: "pressed" }, `${variant} group item pressed`),
+        createElement(api.ToggleGroupItem, { value: "unpressed" }, `${variant} group item unpressed`)
+      )
+    ));
+    const buttons = createElement("div", null,
+      createElement(api.Button, { variant: "outline" }, "Outline action"),
+      createElement(api.Button, { variant: "outline", className: "surface-secondary" }, "Custom outline action"),
+      createElement(api.Button, null, "Primary action"),
+      createElement(api.Button, { variant: "secondary" }, "Secondary action"),
+      createElement(api.Button, { variant: "destructive" }, "Destructive action")
+    );
+    const checkboxes = createElement("div", { style: { display: "flex", gap: 12 } },
+      createElement(api.Checkbox, { "aria-label": "Checked", checked: true }),
+      createElement(api.Checkbox, { "aria-label": "Indeterminate", checked: "indeterminate" }),
+      createElement(api.Checkbox, { "aria-label": "Unchecked", checked: false }),
+      createElement(api.Checkbox, { "aria-label": "Custom unchecked", className: "surface-secondary" })
+    );
+    const dates = createElement("div", { style: { width: 320 } },
+      createElement(api.DateStrip, { "aria-label": "Choose a date", defaultValue: "2026-06-09", locale: "en-US" },
+        createElement(api.DateStripItem, { date: "2026-06-09" }),
+        createElement(api.DateStripItem, { date: "2026-06-10", today: true }),
+        createElement(api.DateStripItem, { date: "2026-06-11" })
+      ),
+      createElement(api.DateStrip, { "aria-label": "Browse dates", mode: "navigate", locale: "en-US" },
+        createElement(api.DateStripItem, { date: "2026-06-10", today: true }),
+        createElement(api.DateStripItem, { date: "2026-06-11", className: "border-destructive" })
+      )
+    );
+    const invalidFields = createElement("div", null,
+      createElement(api.Input, { "aria-label": "Invalid input", "aria-invalid": true }),
+      createElement(api.Textarea, { "aria-label": "Invalid textarea", "aria-invalid": true }),
+      createElement(api.Select, null,
+        createElement(api.SelectTrigger, { "aria-label": "Invalid select", "aria-invalid": true }, "Choose an option")
+      ),
+      createElement(api.Checkbox, { "aria-label": "Invalid checkbox", "aria-invalid": true }),
+      createElement(api.RadioGroup, { "aria-label": "Radio choices" },
+        createElement(api.RadioGroupItem, { "aria-label": "Invalid radio", "aria-invalid": true, value: "invalid" })
+      )
+    );
+    await page.setContent("<!doctype html>" + renderToStaticMarkup(
+      createElement("main", { style: { display: "grid", gap: 12, padding: 16 } },
+        toggles, buttons, checkboxes, dates, invalidFields
+      )
+    ));
+    await page.addStyleTag({ content: css });
+    const colors = await page.evaluate(() => {
+      const probe = document.createElement("span");
+      document.body.append(probe);
+      const color = (value: string) => {
+        probe.style.color = value;
+        return getComputedStyle(probe).color;
+      };
+      const result = {
+        primary: color("hsl(var(--primary))"),
+        primaryHover: color("hsl(var(--primary-hover))"),
+        primaryForeground: color("hsl(var(--primary-foreground))"),
+        accent: color("hsl(var(--accent))"),
+        accentForeground: color("hsl(var(--accent-foreground))"),
+        surfacePrimary: color("hsl(var(--surface-primary))"),
+        surfaceSecondary: color("hsl(var(--surface-secondary))"),
+        surfaceRaised: color("hsl(var(--surface-raised))"),
+        actionBorder: color("hsl(var(--border-action))"),
+        destructive: color("hsl(var(--destructive))"),
+        secondaryHover: color("hsl(var(--secondary) / 80%)"),
+        destructiveHover: color("color-mix(in oklab, hsl(var(--destructive)) 90%, transparent)"),
+      };
+      probe.remove();
+      return result;
+    });
+
+    // Greda 3.x layered CSS lets app utilities hide state styles; removed in P2
+    test.fail(consumer === "layered 3.x");
+    const button = (name: string) => page.getByRole("button", { name, exact: true });
+    for (const variant of ["default", "outline"]) {
+      const rest = variant === "default" ? "rgba(0, 0, 0, 0)" : colors.surfacePrimary;
+      for (const component of ["toggle", "group item"]) {
+        const pressed = button(`${variant} ${component} pressed`);
+        const unpressed = button(`${variant} ${component} unpressed`);
+        await page.mouse.move(0, 0);
+        await expect(pressed).toHaveCSS("background-color", colors.primary);
+        await expect(pressed).toHaveCSS("color", colors.primaryForeground);
+        await expect(unpressed).toHaveCSS("background-color", rest);
+        await pressed.hover();
+        await expect(pressed).toHaveCSS("background-color", colors.primary);
+        await expect(pressed).toHaveCSS("color", colors.primaryForeground);
+        await unpressed.hover();
+        await expect(unpressed).toHaveCSS("background-color", colors.accent);
+        await expect(unpressed).toHaveCSS("color", colors.accentForeground);
+      }
+    }
+
+    const outline = button("Outline action");
+    await expect(outline).toHaveCSS("background-color", colors.surfacePrimary);
+    await outline.hover();
+    await expect(outline).toHaveCSS("background-color", colors.accent);
+    await expect(button("Custom outline action")).toHaveCSS("background-color", colors.surfaceSecondary);
+
+    const checkbox = (name: string) => page.getByRole("checkbox", { name, exact: true });
+    await expect(checkbox("Checked")).toHaveCSS("background-color", colors.primary);
+    await expect(checkbox("Indeterminate")).toHaveCSS("background-color", colors.primary);
+    await expect(checkbox("Unchecked")).toHaveCSS("background-color", colors.surfaceRaised);
+    await expect(checkbox("Custom unchecked")).toHaveCSS("background-color", colors.surfaceSecondary);
+
+    const selected = page.getByRole("radio", { name: "Tuesday, June 9", exact: true });
+    await expect(selected).toHaveCSS("background-color", colors.primary);
+    await expect(selected).toHaveCSS("color", colors.primaryForeground);
+    await expect(page.getByRole("radio", { name: "Wednesday, June 10", exact: true })).toHaveCSS("border-top-color", colors.actionBorder);
+    await expect(page.getByRole("radio", { name: "Thursday, June 11", exact: true })).toHaveCSS("border-top-color", "rgba(0, 0, 0, 0)");
+    await expect(button("Wednesday, June 10")).toHaveCSS("border-top-color", colors.actionBorder);
+    await expect(button("Thursday, June 11")).toHaveCSS("border-top-color", colors.destructive);
+
+    for (const field of [
+      page.getByRole("textbox", { name: "Invalid input" }),
+      page.getByRole("textbox", { name: "Invalid textarea" }),
+      page.getByRole("combobox", { name: "Invalid select" }),
+      checkbox("Invalid checkbox"),
+      page.getByRole("radio", { name: "Invalid radio" }),
+    ]) {
+      await expect(field).toHaveCSS("border-top-color", colors.destructive);
+    }
+
+    for (const [name, color] of [
+      ["Primary action", colors.primaryHover],
+      ["Secondary action", colors.secondaryHover],
+      ["Destructive action", colors.destructiveHover],
+    ]) {
+      const action = button(name);
+      await action.hover();
+      await expect(action).toHaveCSS("background-color", color);
+    }
+  });
+}
 
 test("tokens.css still supplies ordinary CSS variables without Tailwind", async ({
   page,

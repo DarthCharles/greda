@@ -29,7 +29,7 @@ const DropdownMenuTrigger = React.forwardRef<
 DropdownMenuTrigger.displayName = DropdownMenuPrimitive.Trigger.displayName;
 
 const contentClasses =
-  "comal-ui relative z-popover max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[128px] overflow-y-auto overflow-x-hidden rounded-md border surface-raised p-2xs text-primary shadow-md data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-xs data-[side=left]:slide-in-from-right-xs data-[side=right]:slide-in-from-left-xs data-[side=top]:slide-in-from-bottom-xs origin-[--radix-dropdown-menu-content-transform-origin]";
+  "comal-ui relative z-popover max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[128px] overflow-y-auto overflow-x-hidden rounded-md border surface-raised p-2xs text-primary shadow-md data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-xs data-[side=left]:slide-in-from-right-xs data-[side=right]:slide-in-from-left-xs data-[side=top]:slide-in-from-bottom-xs origin-[var(--radix-dropdown-menu-content-transform-origin)]";
 
 export type DropdownMenuContentProps =
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Content> & {
