@@ -679,21 +679,20 @@ test("named spacing utilities work", async ({ page }) => {
 });
 
 test("the Greda entry adds no styles outside Greda's classes", async ({ page }) => {
-  async function nativeStyles(css: string) {
-    await page.setContent("<!doctype html><p>Plain</p><button>Native</button>");
-    await page.addStyleTag({ content: css });
+  const markup = "<!doctype html><p>Plain</p><button>Native</button>";
+
+  function nativeStyles() {
     return page.locator("p, button").evaluateAll((elements) => elements.map((element) => {
       const style = getComputedStyle(element);
       const properties = Array.from(style).filter((property) =>
-        !property.startsWith("--") && property !== "color-scheme" && property !== "font-family"
+        !property.startsWith("--") && property !== "color-scheme"
       );
       return Object.fromEntries(properties.map((property) => [property, style.getPropertyValue(property)]));
     }));
   }
 
-  const baseline = await nativeStyles(await buildTailwindCss());
-  expect(await nativeStyles(await buildConsumerCss())).toEqual(baseline);
-
+  await page.setContent(markup);
+  await page.addStyleTag({ content: await buildConsumerCss() });
   const { token, fontFamily } = await page.evaluate(() => {
     const token = getComputedStyle(document.documentElement).getPropertyValue("--font-sans").trim();
     const probe = document.createElement("span");
@@ -708,6 +707,15 @@ test("the Greda entry adds no styles outside Greda's classes", async ({ page }) 
     await expect(element).toHaveCSS("color-scheme", "light");
     await expect(element).toHaveCSS("font-family", fontFamily);
   }
+  const consumer = await nativeStyles();
+
+  // Use the same font so that its metrics do not affect the style comparison.
+  await page.setContent(markup);
+  await page.addStyleTag({ content: await buildTailwindCss() });
+  await page.locator("html").evaluate((element, font) => {
+    element.style.setProperty("--font-sans", font);
+  }, token);
+  expect(consumer).toEqual(await nativeStyles());
 });
 
 test("consumer className overrides component colors and hover states", async ({
