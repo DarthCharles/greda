@@ -1,5 +1,4 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { buildConsumerCss } from "./tailwind-consumer";
@@ -50,74 +49,70 @@ async function measureColors(locator: Locator) {
 }
 
 for (const theme of ["base", "comal", "cobalto", "matrix", "la-viuda", "workbench", "ledger"] as const) {
-  for (const consumer of ["package", "tailwind4"] as const) {
-    for (const scheme of ["light", "dark"] as const) {
-      test(`theme contrast: ${theme} ${scheme} with ${consumer}`, async ({ page }) => {
-        const { Badge, Button, Input, Textarea }: typeof import("../src/index") = await import(
-          new URL("../dist/index.js", import.meta.url).href
-        );
-        const surfaces = ["surface-primary", "surface-secondary", "surface-raised", "surface-tertiary", "bg-accent", "bg-secondary"];
-        const textRoles = ["text-primary", "text-secondary", "text-muted", "text-action", "text-destructive"];
-        const fieldAttributes = { "data-contrast": "border" };
-        const textAttributes = { "data-contrast": "text" };
-        const hoverAttributes = { ...textAttributes, "data-hover": "" };
-        const variants = ["default", "destructive", "secondary", "outline"] as const;
-        const badgeVariants = [...variants, "warning", "info", "success"] as const;
-        const controls = renderToStaticMarkup(createElement("div", null,
-          createElement(Input, { "aria-label": "Name", ...fieldAttributes }),
-          createElement(Textarea, { "aria-label": "Notes", ...fieldAttributes }),
-          ...variants.map((variant) =>
-            createElement(Button, { key: `button-${variant}`, variant, ...hoverAttributes }, `${variant} button`),
-          ),
-          ...badgeVariants.map((variant) =>
-            createElement(Badge, { key: `badge-${variant}`, variant, ...textAttributes }, `${variant} badge`),
-          ),
-          createElement(Button, {
-            variant: "ghost", ...hoverAttributes, ...{ "data-feedback": "" },
-          }, "Context action")
-        ));
-        const markup = surfaces.map((surface) => `<section class="comal-ui ${surface} text-primary" style="padding: 16px">
-          ${textRoles.map((role) => `<p class="${role}" data-contrast="text">${role}</p>`).join("")}
-          ${controls}
-        </section>`).join("");
-        const schemeAttribute = theme === "workbench" && scheme === "dark" ? "" : ` data-color-scheme="${scheme}"`;
-        await page.setContent(`<!doctype html><html lang="en" data-theme="${theme}"${schemeAttribute}><body>${markup}<section class="comal-ui surface-inverse text-inverse" data-contrast="text">Inverse text</section></body></html>`);
-        const candidates = await page.locator("body").evaluate((body) =>
-          [...new Set([...body.querySelectorAll("*")].flatMap((element) => [...element.classList]))]
-        );
-        await page.addStyleTag({ content: consumer === "tailwind4"
-          ? await buildConsumerCss(candidates, true, theme === "base" ? undefined : theme)
-          : `${readFileSync("dist/styles.css", "utf8")}\n${theme === "base" ? "" : readFileSync(`dist/themes/${theme}.css`, "utf8")}` });
-        await expect(page.locator("html")).toHaveCSS("color-scheme", scheme);
-        // Assert settled default/hover states without sampling transition frames.
-        await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important; }" });
-        await page.mouse.move(0, 0);
-        const measurements = (await measureColors(page.locator("[data-contrast]"))).map((sample) => ({ ...sample, state: "default" }));
-        for (const control of await page.locator("[data-hover]").all()) {
-          await control.hover();
-          measurements.push(...(await measureColors(control)).map((sample) => ({ ...sample, state: "hover" })));
-          if (await control.getAttribute("data-feedback") !== null) {
-            const feedback = await control.evaluate((element) => {
-              const surface = element.closest("section");
-              return {
-                check: surface?.classList.contains("surface-tertiary") || surface?.classList.contains("bg-secondary"),
-                background: getComputedStyle(element).backgroundColor,
-                surrounding: surface ? getComputedStyle(surface).backgroundColor : "",
-              };
-            });
-            if (feedback.check) {
-              expect.soft(feedback.background, `${theme} ${scheme}: context action hover must remain visible on its supporting surface`).not.toBe(feedback.surrounding);
-            }
+  for (const scheme of ["light", "dark"] as const) {
+    test(`theme contrast: ${theme} ${scheme}`, async ({ page }) => {
+      const { Badge, Button, Input, Textarea }: typeof import("../src/index") = await import(
+        new URL("../dist/index.js", import.meta.url).href
+      );
+      const surfaces = ["surface-primary", "surface-secondary", "surface-raised", "surface-tertiary", "bg-accent", "bg-secondary"];
+      const textRoles = ["text-primary", "text-secondary", "text-muted", "text-action", "text-destructive"];
+      const fieldAttributes = { "data-contrast": "border" };
+      const textAttributes = { "data-contrast": "text" };
+      const hoverAttributes = { ...textAttributes, "data-hover": "" };
+      const variants = ["default", "destructive", "secondary", "outline"] as const;
+      const badgeVariants = [...variants, "warning", "info", "success"] as const;
+      const controls = renderToStaticMarkup(createElement("div", null,
+        createElement(Input, { "aria-label": "Name", ...fieldAttributes }),
+        createElement(Textarea, { "aria-label": "Notes", ...fieldAttributes }),
+        ...variants.map((variant) =>
+          createElement(Button, { key: `button-${variant}`, variant, ...hoverAttributes }, `${variant} button`),
+        ),
+        ...badgeVariants.map((variant) =>
+          createElement(Badge, { key: `badge-${variant}`, variant, ...textAttributes }, `${variant} badge`),
+        ),
+        createElement(Button, {
+          variant: "ghost", ...hoverAttributes, ...{ "data-feedback": "" },
+        }, "Context action")
+      ));
+      const markup = surfaces.map((surface) => `<section class="comal-ui ${surface} text-primary" style="padding: 16px">
+        ${textRoles.map((role) => `<p class="${role}" data-contrast="text">${role}</p>`).join("")}
+        ${controls}
+      </section>`).join("");
+      const schemeAttribute = theme === "workbench" && scheme === "dark" ? "" : ` data-color-scheme="${scheme}"`;
+      await page.setContent(`<!doctype html><html lang="en" data-theme="${theme}"${schemeAttribute}><body>${markup}<section class="comal-ui surface-inverse text-inverse" data-contrast="text">Inverse text</section></body></html>`);
+      const candidates = await page.locator("body").evaluate((body) =>
+        [...new Set([...body.querySelectorAll("*")].flatMap((element) => [...element.classList]))]
+      );
+      await page.addStyleTag({ content: await buildConsumerCss({ candidates, theme: theme === "base" ? undefined : theme }) });
+      await expect(page.locator("html")).toHaveCSS("color-scheme", scheme);
+      // Assert settled default/hover states without sampling transition frames.
+      await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important; }" });
+      await page.mouse.move(0, 0);
+      const measurements = (await measureColors(page.locator("[data-contrast]"))).map((sample) => ({ ...sample, state: "default" }));
+      for (const control of await page.locator("[data-hover]").all()) {
+        await control.hover();
+        measurements.push(...(await measureColors(control)).map((sample) => ({ ...sample, state: "hover" })));
+        if (await control.getAttribute("data-feedback") !== null) {
+          const feedback = await control.evaluate((element) => {
+            const surface = element.closest("section");
+            return {
+              check: surface?.classList.contains("surface-tertiary") || surface?.classList.contains("bg-secondary"),
+              background: getComputedStyle(element).backgroundColor,
+              surrounding: surface ? getComputedStyle(surface).backgroundColor : "",
+            };
+          });
+          if (feedback.check) {
+            expect.soft(feedback.background, `${theme} ${scheme}: context action hover must remain visible on its supporting surface`).not.toBe(feedback.surrounding);
           }
         }
-        await test.info().attach("contrast-measurements", {
-          body: JSON.stringify({ theme, scheme, consumer, measurements }, null, 2),
-          contentType: "application/json",
-        });
-        const failures = measurements.filter((sample) => sample.ratio < sample.minimum);
-        expect(failures, `${theme} ${scheme} ${consumer} contrast failures`).toEqual([]);
+      }
+      await test.info().attach("contrast-measurements", {
+        body: JSON.stringify({ theme, scheme, measurements }, null, 2),
+        contentType: "application/json",
       });
-    }
+      const failures = measurements.filter((sample) => sample.ratio < sample.minimum);
+      expect(failures, `${theme} ${scheme} contrast failures`).toEqual([]);
+    });
   }
 }
 

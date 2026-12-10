@@ -9,17 +9,10 @@ import {
   Title,
   useOf,
 } from "@storybook/addon-docs/blocks";
-import "../src/styles/tokens.css";
 import "./styles.css";
 import "@fontsource-variable/dm-sans";
 import "@fontsource-variable/fraunces";
 import "@fontsource-variable/geist";
-import "../src/styles/themes/comal.css";
-import "../src/styles/themes/cobalto.css";
-import "../src/styles/themes/matrix.css";
-import "../src/styles/themes/la-viuda.css";
-import "../src/styles/themes/workbench.css";
-import "../src/styles/themes/ledger.css";
 import "./preview.css";
 
 function Theme({

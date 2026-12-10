@@ -83,7 +83,7 @@ const DropdownMenuSubContent = React.forwardRef<
 DropdownMenuSubContent.displayName = DropdownMenuPrimitive.SubContent.displayName;
 
 const itemClasses =
-  "comal-ui relative flex min-h-xl w-full cursor-default select-none items-center gap-xs rounded-sm px-xs py-xs text-body outline-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50";
+  "comal-ui relative flex min-h-xl w-full cursor-default select-none items-center gap-xs rounded-sm px-xs py-xs text-body outline-hidden focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50";
 
 const dropdownMenuItemVariants = cva(itemClasses, {
   variants: {

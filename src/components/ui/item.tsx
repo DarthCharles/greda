@@ -90,7 +90,7 @@ const ItemSeparator = React.forwardRef<
 ItemSeparator.displayName = "ItemSeparator";
 
 const itemVariants = cva(
-  "comal-ui group/item flex flex-wrap items-center rounded-md border border-transparent text-body [&:is(a,button)]:min-h-2xl [&:is(a,button)]:transition-colors [&:is(a,button)]:hover:bg-accent [&:is(a,button)]:hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+  "comal-ui group/item flex flex-wrap items-center rounded-md border border-transparent text-body [&:is(a,button)]:min-h-2xl [&:is(a,button)]:transition-colors [&:is(a,button)]:hover:bg-accent [&:is(a,button)]:hover:text-accent-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring",
   {
     variants: {
       variant: {

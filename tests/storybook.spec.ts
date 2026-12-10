@@ -6,7 +6,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { build } from "vite";
 import { Button } from "../src";
-import { buildConsumerCss, buildPackageConsumerCss } from "./tailwind-consumer";
+import { buildConsumerCss, buildTailwindCss } from "./tailwind-consumer";
 
 const index = JSON.parse(readFileSync("storybook-static/index.json", "utf8"));
 const stories = Object.values(index.entries) as { id: string; type: string }[];
@@ -29,7 +29,7 @@ async function mountScopedPortals(page: Page) {
   const script = bundle[0]?.output.find((output) => output.type === "chunk");
   if (!script) throw new Error("Missing browser fixture script.");
   await page.setContent("<!doctype html><html lang='en'><title>Scoped portals</title><body></body></html>");
-  await page.addStyleTag({ content: readFileSync("dist/styles.css", "utf8") });
+  await page.addStyleTag({ content: await buildConsumerCss() });
   await page.addStyleTag({ content: readFileSync("dist/themes/comal.css", "utf8") });
   await page.addScriptTag({ content: script.code });
 }
@@ -443,7 +443,7 @@ test.describe("touch-only input", () => {
 
   test("a hovered ghost button keeps its default color while keyboard focus is visible", async ({ page }) => {
     await page.setContent(renderToStaticMarkup(createElement(Button, { variant: "ghost" }, "My meal")));
-    await page.addStyleTag({ content: readFileSync("dist/styles.css", "utf8") });
+    await page.addStyleTag({ content: await buildConsumerCss() });
     const row = page.getByRole("button", { name: "My meal" });
     expect(await page.evaluate(() => matchMedia("(hover: none)").matches)).toBe(true);
 
@@ -472,94 +472,144 @@ test("button moves down on press, excludes popup triggers, and respects reduced 
   const button = page.getByRole("button", { name: "Press and hold" });
   await button.hover();
   await page.mouse.down();
-  await expect(button).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, 1)");
+  await expect(button).toHaveCSS("translate", "0px 1px");
   await page.mouse.up();
-  await expect(button).toHaveCSS("transform", "none");
+  await expect(button).toHaveCSS("translate", "none");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.mouse.down();
-  await expect(button).toHaveCSS("transform", "none");
+  await expect(button).toHaveCSS("translate", "none");
   await page.mouse.up();
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/iframe.html?id=components-dialog--default&viewMode=story");
   const trigger = page.getByRole("button", { name: "Edit profile" });
   await trigger.hover();
   await page.mouse.down();
-  await expect(trigger).toHaveCSS("transform", "none");
+  await expect(trigger).toHaveCSS("translate", "none");
   await page.mouse.up();
 });
 
-for (const consumer of ["package", "tailwind4"] as const) {
-  test(`toggle buttons keep geometry and stay still with ${consumer} CSS`, async ({ page }) => {
-    const { Button, buttonVariants }: typeof import("../src/index") = await import(
-      new URL("../dist/index.js", import.meta.url).href
-    );
-    const examples = ["component", "helper"].map((kind) => ({
-      id: `${kind}-toggle`,
-      markup: [false, true].map((selected) => {
-        const variant = selected ? "secondary" : "outline";
-        return renderToStaticMarkup(kind === "component"
-          ? createElement(Button, {
-              id: `${kind}-toggle`, variant, "aria-pressed": selected,
-            }, "Weekend")
-          : createElement("button", {
-              id: `${kind}-toggle`, type: "button", "aria-pressed": selected,
-              className: buttonVariants({ variant }),
-            }, "Weekend"));
-      }),
-    }));
-    await page.setViewportSize({ width: 375, height: 667 });
-    await page.setContent(`<!doctype html>${examples.map(({ id, markup }) =>
-      `<div id="${id}-row" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px">${markup[0]}<span>Following content</span></div>`
-    ).join("")}`);
-    await page.addStyleTag({ content: consumer === "tailwind4"
-      ? await buildConsumerCss([], true)
-      : readFileSync("dist/styles.css", "utf8") });
-    await page.evaluate((examples) => {
-      for (const { id, markup } of examples) {
-        const button = document.getElementById(id)!;
-        const classes = markup.map((html) => {
-          const template = document.createElement("template");
-          template.innerHTML = html;
-          return template.content.firstElementChild!.getAttribute("class")!;
-        });
-        button.addEventListener("click", () => {
-          const selected = button.getAttribute("aria-pressed") !== "true";
-          button.setAttribute("aria-pressed", String(selected));
-          button.setAttribute("class", classes[Number(selected)]);
-        });
-      }
-    }, examples);
-    for (const { id } of examples) {
-      const toggle = page.locator(`#${id}`);
-      const row = page.locator(`#${id}-row`);
-      const geometry = () => row.evaluate((element) => Array.from(element.children, (child) => {
-        const { x, y, width, height } = child.getBoundingClientRect();
-        return { x, y, width, height };
-      }));
-      const before = await geometry();
-      await expect(toggle).toHaveCSS("border-width", "1px");
-      for (const pressed of [false, true]) {
-        await expect(toggle).toHaveAttribute("aria-pressed", String(pressed));
-        await expect(toggle).toHaveCSS("transition-duration", "0s");
-        await toggle.hover();
-        await page.mouse.down();
-        await expect(toggle).toHaveCSS("transform", "none");
-        expect(await geometry()).toEqual(before);
-        await page.mouse.up();
-        await expect(toggle).toHaveAttribute("aria-pressed", String(!pressed));
-        expect(await geometry()).toEqual(before);
-        expect(await toggle.evaluate((element) => element.getAnimations().length)).toBe(0);
-      }
-      await toggle.focus();
-      await page.keyboard.press("Space");
-      await expect(toggle).toHaveAttribute("aria-pressed", "true");
-      expect(await geometry()).toEqual(before);
-      await page.keyboard.press("Enter");
-      await expect(toggle).toHaveAttribute("aria-pressed", "false");
-      expect(await geometry()).toEqual(before);
-    }
+test("dialog content stays centered while opening and when open", async ({ page }) => {
+  const css = await buildConsumerCss();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/iframe.html?id=components-dialog--default&viewMode=story");
+  const trigger = page.getByRole("button", { name: "Edit profile" });
+  await expect(trigger).toBeVisible();
+  await page.evaluate(() => {
+    for (const stylesheet of document.styleSheets) stylesheet.disabled = true;
   });
-}
+  await page.addStyleTag({ content: css });
+  await trigger.click();
+  const dialog = page.getByRole("dialog", { name: "Edit profile" });
+  const offsets = await dialog.evaluate(async (element) => {
+    const animation = element.getAnimations()[0];
+    if (!animation) throw new Error("Expected the opening animation");
+    const centerOffset = () => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return [Math.abs(x + width / 2 - innerWidth / 2), Math.abs(y + height / 2 - innerHeight / 2)];
+    };
+    animation.pause();
+    animation.currentTime = 0;
+    const first = centerOffset();
+    animation.play();
+    await animation.finished;
+    return [first, centerOffset()];
+  });
+  for (const [x, y] of offsets) {
+    expect(x).toBeLessThanOrEqual(2);
+    expect(y).toBeLessThanOrEqual(2);
+  }
+});
+
+test("focus stays visible in forced colors", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  const { Button, Checkbox, Input }: typeof import("../src/index") = await import(
+    new URL("../dist/index.js", import.meta.url).href
+  );
+  await page.setContent("<!doctype html>" + renderToStaticMarkup(createElement("main", null,
+    createElement(Button, null, "Continue"),
+    createElement(Input, { "aria-label": "Name" }),
+    createElement(Checkbox, { "aria-label": "Include updates" }),
+  )));
+  await page.addStyleTag({ content: await buildConsumerCss() });
+  for (const control of [
+    page.getByRole("button", { name: "Continue" }),
+    page.getByRole("textbox", { name: "Name" }),
+    page.getByRole("checkbox", { name: "Include updates" }),
+  ]) {
+    await page.keyboard.press("Tab");
+    await expect(control).toBeFocused();
+    await expect(control).not.toHaveCSS("outline-style", "none");
+  }
+});
+
+test("toggle buttons keep geometry and stay still", async ({ page }) => {
+  const { Button, buttonVariants }: typeof import("../src/index") = await import(
+    new URL("../dist/index.js", import.meta.url).href
+  );
+  const examples = ["component", "helper"].map((kind) => ({
+    id: `${kind}-toggle`,
+    markup: [false, true].map((selected) => {
+      const variant = selected ? "secondary" : "outline";
+      return renderToStaticMarkup(kind === "component"
+        ? createElement(Button, {
+            id: `${kind}-toggle`, variant, "aria-pressed": selected,
+          }, "Weekend")
+        : createElement("button", {
+            id: `${kind}-toggle`, type: "button", "aria-pressed": selected,
+            className: buttonVariants({ variant }),
+          }, "Weekend"));
+    }),
+  }));
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.setContent(`<!doctype html>${examples.map(({ id, markup }) =>
+    `<div id="${id}-row" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px">${markup[0]}<span>Following content</span></div>`
+  ).join("")}`);
+  await page.addStyleTag({ content: await buildConsumerCss() });
+  await page.evaluate((examples) => {
+    for (const { id, markup } of examples) {
+      const button = document.getElementById(id)!;
+      const classes = markup.map((html) => {
+        const template = document.createElement("template");
+        template.innerHTML = html;
+        return template.content.firstElementChild!.getAttribute("class")!;
+      });
+      button.addEventListener("click", () => {
+        const selected = button.getAttribute("aria-pressed") !== "true";
+        button.setAttribute("aria-pressed", String(selected));
+        button.setAttribute("class", classes[Number(selected)]);
+      });
+    }
+  }, examples);
+  for (const { id } of examples) {
+    const toggle = page.locator(`#${id}`);
+    const row = page.locator(`#${id}-row`);
+    const geometry = () => row.evaluate((element) => Array.from(element.children, (child) => {
+      const { x, y, width, height } = child.getBoundingClientRect();
+      return { x, y, width, height };
+    }));
+    const before = await geometry();
+    await expect(toggle).toHaveCSS("border-width", "1px");
+    for (const pressed of [false, true]) {
+      await expect(toggle).toHaveAttribute("aria-pressed", String(pressed));
+      await expect(toggle).toHaveCSS("transition-duration", "0s");
+      await toggle.hover();
+      await page.mouse.down();
+      await expect(toggle).toHaveCSS("transform", "none");
+      expect(await geometry()).toEqual(before);
+      await page.mouse.up();
+      await expect(toggle).toHaveAttribute("aria-pressed", String(!pressed));
+      expect(await geometry()).toEqual(before);
+      expect(await toggle.evaluate((element) => element.getAnimations().length)).toBe(0);
+    }
+    await toggle.focus();
+    await page.keyboard.press("Space");
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    expect(await geometry()).toEqual(before);
+    await page.keyboard.press("Enter");
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    expect(await geometry()).toEqual(before);
+  }
+});
 
 test("named spacing overrides update component padding", async ({ page }) => {
   await page.goto("/iframe.html?id=components-button--default&viewMode=story");
@@ -571,90 +621,93 @@ test("named spacing overrides update component padding", async ({ page }) => {
   await expect(button).toHaveCSS("padding-left", "28px");
 });
 
-for (const source of ["precompiled CSS", "Tailwind 4"] as const) {
-  test(`named spacing utilities work with ${source}`, async ({ page }) => {
-    const { Button } = await import(new URL("../dist/index.js", import.meta.url).href);
-    const button = renderToStaticMarkup(
-      createElement(Button, { className: "p-3xs" }, "Continue")
-    );
-    await page.setViewportSize({ width: 640, height: 800 });
-    await page.setContent(`<!doctype html><div id="scope">
-      <div id="layout" class="p-md -mt-xs gap-sm md:gap-lg">${button}</div>
-      <div id="square" class="size-md"></div>
-      <div id="sized" class="w-3xl h-xl max-w-lg"></div>
-      <div id="offset-row"><div id="offset" style="position: relative" class="-top-xs -translate-y-xs"></div></div>
-      <div id="siblings" class="space-y-sm"><div>First</div><div>Second</div></div>
-      <table class="border-spacing-x-md"><tbody><tr><td>Cell</td></tr></tbody></table>
-    </div>`);
-    await page.addStyleTag({
-      content: source === "Tailwind 4"
-        ? await buildConsumerCss([
-            "p-md", "-mt-xs", "gap-sm", "md:gap-lg", "p-3xs",
-            "size-md", "w-3xl", "h-xl", "max-w-lg", "-top-xs", "-translate-y-xs", "space-y-sm",
-            "border-spacing-x-md",
-          ], true)
-        : readFileSync("dist/styles.css", "utf8"),
-    });
-
-    const layout = page.locator("#layout");
-    await expect(layout).toHaveCSS("padding", "16px");
-    await expect(layout).toHaveCSS("margin-top", "-8px");
-    await expect(layout).toHaveCSS("gap", "12px");
-    await expect(page.getByRole("button", { name: "Continue" })).toHaveCSS("padding", "2px");
-    const square = page.locator("#square");
-    await expect(square).toHaveCSS("width", "16px");
-    await expect(square).toHaveCSS("height", "16px");
-    await expect(page.locator("#sized")).toHaveCSS("width", "24px");
-    await expect(page.locator("#sized")).toHaveCSS("height", "32px");
-    await expect(page.locator("#offset")).toHaveCSS("top", "-8px");
-    const offset = await page.locator("#offset").evaluate((element) =>
-      element.getBoundingClientRect().top - element.parentElement!.getBoundingClientRect().top
-    );
-    expect(offset).toBe(-16);
-    const siblingGap = await page.locator("#siblings").evaluate((element) =>
-      element.lastElementChild!.getBoundingClientRect().top -
-      element.firstElementChild!.getBoundingClientRect().bottom
-    );
-    expect(siblingGap).toBe(12);
-    await expect(page.getByRole("table")).toHaveCSS("border-spacing", "16px 0px");
-
-    await page.locator("#scope").evaluate((element) => {
-      element.style.setProperty("--space-md", "20px");
-      element.style.setProperty("--space-sm", "10px");
-    });
-    await expect(layout).toHaveCSS("padding", "20px");
-    await expect(layout).toHaveCSS("gap", "10px");
-    await expect(square).toHaveCSS("width", "20px");
-
-    if (source === "Tailwind 4") {
-      await page.setViewportSize({ width: 900, height: 800 });
-      await expect(layout).toHaveCSS("gap", "24px");
-    }
-  });
-}
-
-test("package CSS preserves unrelated layered consumer utilities", async ({
-  page,
-}) => {
-  const css = readFileSync("dist/styles.css", "utf8");
-  await page.setContent(`<!doctype html>
-    <style>@layer consumer {
-      .consumer-box {
-        --tw-translate-x: 32px;
-        --tw-shadow: 0px 4px 8px rgb(255, 0, 0);
-        transform: translateX(var(--tw-translate-x));
-        box-shadow: var(--tw-shadow);
-      }
-    }</style>
-    <div class="consumer-box">Consumer content</div>`);
-  const consumer = page.locator(".consumer-box");
-  const before = await consumer.evaluate((element) => {
-    const style = getComputedStyle(element);
-    return { transform: style.transform, shadow: style.boxShadow };
+test("named spacing utilities work", async ({ page }) => {
+  const { Button } = await import(new URL("../dist/index.js", import.meta.url).href);
+  const button = renderToStaticMarkup(
+    createElement(Button, { className: "p-3xs" }, "Continue")
+  );
+  await page.setViewportSize({ width: 640, height: 800 });
+  await page.setContent(`<!doctype html><div id="scope">
+    <div id="layout" class="p-md -mt-xs gap-sm md:gap-lg">${button}</div>
+    <div id="square" class="size-md"></div>
+    <div id="sized" class="w-3xl h-xl max-w-lg"></div>
+    <div id="offset-row"><div id="offset" style="position: relative" class="-top-xs -translate-y-xs"></div></div>
+    <div id="siblings" class="space-y-sm"><div>First</div><div>Second</div></div>
+    <table class="border-spacing-x-md"><tbody><tr><td>Cell</td></tr></tbody></table>
+  </div>`);
+  const css = await buildConsumerCss({
+    candidates: [
+      "p-md", "-mt-xs", "gap-sm", "md:gap-lg", "p-3xs",
+      "size-md", "w-3xl", "h-xl", "max-w-lg", "-top-xs", "-translate-y-xs", "space-y-sm",
+      "border-spacing-x-md",
+    ],
   });
   await page.addStyleTag({ content: css });
-  await expect(consumer).toHaveCSS("transform", before.transform);
-  await expect(consumer).toHaveCSS("box-shadow", before.shadow);
+
+  const layout = page.locator("#layout");
+  await expect(layout).toHaveCSS("padding", "16px");
+  await expect(layout).toHaveCSS("margin-top", "-8px");
+  await expect(layout).toHaveCSS("gap", "12px");
+  await expect(page.getByRole("button", { name: "Continue" })).toHaveCSS("padding", "2px");
+  const square = page.locator("#square");
+  await expect(square).toHaveCSS("width", "16px");
+  await expect(square).toHaveCSS("height", "16px");
+  await expect(page.locator("#sized")).toHaveCSS("width", "24px");
+  await expect(page.locator("#sized")).toHaveCSS("height", "32px");
+  await expect(page.locator("#offset")).toHaveCSS("top", "-8px");
+  const offset = await page.locator("#offset").evaluate((element) =>
+    element.getBoundingClientRect().top - element.parentElement!.getBoundingClientRect().top
+  );
+  expect(offset).toBe(-16);
+  const siblingGap = await page.locator("#siblings").evaluate((element) =>
+    element.lastElementChild!.getBoundingClientRect().top -
+    element.firstElementChild!.getBoundingClientRect().bottom
+  );
+  expect(siblingGap).toBe(12);
+  await expect(page.getByRole("table")).toHaveCSS("border-spacing", "16px 0px");
+
+  await page.locator("#scope").evaluate((element) => {
+    element.style.setProperty("--space-md", "20px");
+    element.style.setProperty("--space-sm", "10px");
+  });
+  await expect(layout).toHaveCSS("padding", "20px");
+  await expect(layout).toHaveCSS("gap", "10px");
+  await expect(square).toHaveCSS("width", "20px");
+
+  await page.setViewportSize({ width: 900, height: 800 });
+  await expect(layout).toHaveCSS("gap", "24px");
+});
+
+test("the Greda entry adds no styles outside Greda's classes", async ({ page }) => {
+  async function nativeStyles(css: string) {
+    await page.setContent("<!doctype html><p>Plain</p><button>Native</button>");
+    await page.addStyleTag({ content: css });
+    return page.locator("p, button").evaluateAll((elements) => elements.map((element) => {
+      const style = getComputedStyle(element);
+      const properties = Array.from(style).filter((property) =>
+        !property.startsWith("--") && property !== "color-scheme" && property !== "font-family"
+      );
+      return Object.fromEntries(properties.map((property) => [property, style.getPropertyValue(property)]));
+    }));
+  }
+
+  const baseline = await nativeStyles(await buildTailwindCss());
+  expect(await nativeStyles(await buildConsumerCss())).toEqual(baseline);
+
+  const { token, fontFamily } = await page.evaluate(() => {
+    const token = getComputedStyle(document.documentElement).getPropertyValue("--font-sans").trim();
+    const probe = document.createElement("span");
+    probe.style.fontFamily = token;
+    document.body.append(probe);
+    const fontFamily = getComputedStyle(probe).fontFamily;
+    probe.remove();
+    return { token, fontFamily };
+  });
+  expect(token).not.toBe("");
+  for (const element of [page.getByText("Plain", { exact: true }), page.getByRole("button", { name: "Native" })]) {
+    await expect(element).toHaveCSS("color-scheme", "light");
+    await expect(element).toHaveCSS("font-family", fontFamily);
+  }
 });
 
 test("consumer className overrides component colors and hover states", async ({
@@ -681,7 +734,7 @@ test("consumer className overrides component colors and hover states", async ({
 test("Tailwind 4 consumers get token utilities from one CSS import", async ({
   page,
 }) => {
-  const css = await buildConsumerCss([
+  const css = await buildConsumerCss({ candidates: [
     "bg-primary",
     "text-primary-foreground",
     "border",
@@ -706,7 +759,7 @@ test("Tailwind 4 consumers get token utilities from one CSS import", async ({
     "hover:bg-accent",
     "focus:text-accent-foreground",
     "dark:bg-muted",
-  ]);
+  ] });
   await page.setContent(`<!doctype html>
     <div id="scope">
       <section id="panel" class="bg-primary text-primary-foreground border border-primary grid p-4 m-4 gap-4 rounded-md font-sans text-sm font-medium shadow">
@@ -777,11 +830,11 @@ test("Tailwind 4 consumers get token utilities from one CSS import", async ({
   await expect(page.locator("#dynamic")).toHaveCSS("padding", "42px");
 });
 
-test("Tailwind 4 app variants override Greda components through CSS layers", async ({
+test("app variants and opacity utilities override Greda components", async ({
   page,
 }) => {
   const api = await import(new URL("../dist/index.js", import.meta.url).href);
-  const css = await buildConsumerCss(["md:bg-secondary", "bg-primary/50"], true);
+  const css = await buildConsumerCss({ candidates: ["md:bg-secondary", "bg-primary/50"] });
   await page.setContent(
     "<!doctype html>" +
       renderToStaticMarkup(
@@ -804,202 +857,176 @@ test("Tailwind 4 app variants override Greda components through CSS layers", asy
   );
 });
 
-for (const consumer of ["layered 3.x", "package source"]) {
-  test(`component state styles survive app-generated resting utilities with ${consumer} CSS`, async ({ page }) => {
-    const api = await import(new URL("../dist/index.js", import.meta.url).href);
-    const candidates = [
-      "bg-transparent", "surface-primary", "surface-raised",
-      "border-transparent", "border-primary", "border-action",
-      "bg-primary", "bg-secondary", "bg-destructive",
-      "surface-secondary", "border-destructive",
-    ];
-    const css = consumer === "layered 3.x"
-      ? await buildConsumerCss(candidates, true)
-      : await buildPackageConsumerCss({ candidates });
-    const toggles = ["default", "outline"].map((variant) => createElement("div", { key: variant },
-      createElement(api.Toggle, { variant, pressed: true }, `${variant} toggle pressed`),
-      createElement(api.Toggle, { variant, pressed: false }, `${variant} toggle unpressed`),
-      createElement(api.ToggleGroup, { type: "multiple", variant, defaultValue: ["pressed"], "aria-label": `${variant} group` },
-        createElement(api.ToggleGroupItem, { value: "pressed" }, `${variant} group item pressed`),
-        createElement(api.ToggleGroupItem, { value: "unpressed" }, `${variant} group item unpressed`)
-      )
-    ));
-    const buttons = createElement("div", null,
-      createElement(api.Button, { variant: "outline" }, "Outline action"),
-      createElement(api.Button, { variant: "outline", className: "surface-secondary" }, "Custom outline action"),
-      createElement(api.Button, null, "Primary action"),
-      createElement(api.Button, { variant: "secondary" }, "Secondary action"),
-      createElement(api.Button, { variant: "destructive" }, "Destructive action")
-    );
-    const checkboxes = createElement("div", { style: { display: "flex", gap: 12 } },
-      createElement(api.Checkbox, { "aria-label": "Checked", checked: true }),
-      createElement(api.Checkbox, { "aria-label": "Indeterminate", checked: "indeterminate" }),
-      createElement(api.Checkbox, { "aria-label": "Unchecked", checked: false }),
-      createElement(api.Checkbox, { "aria-label": "Custom unchecked", className: "surface-secondary" })
-    );
-    const dates = createElement("div", { style: { width: 320 } },
-      createElement(api.DateStrip, { "aria-label": "Choose a date", defaultValue: "2026-06-09", locale: "en-US" },
-        createElement(api.DateStripItem, { date: "2026-06-09" }),
-        createElement(api.DateStripItem, { date: "2026-06-10", today: true }),
-        createElement(api.DateStripItem, { date: "2026-06-11" })
-      ),
-      createElement(api.DateStrip, { "aria-label": "Browse dates", mode: "navigate", locale: "en-US" },
-        createElement(api.DateStripItem, { date: "2026-06-10", today: true }),
-        createElement(api.DateStripItem, { date: "2026-06-11", className: "border-destructive" })
-      )
-    );
-    const invalidFields = createElement("div", null,
-      createElement(api.Input, { "aria-label": "Invalid input", "aria-invalid": true }),
-      createElement(api.Textarea, { "aria-label": "Invalid textarea", "aria-invalid": true }),
-      createElement(api.Select, null,
-        createElement(api.SelectTrigger, { "aria-label": "Invalid select", "aria-invalid": true }, "Choose an option")
-      ),
-      createElement(api.Checkbox, { "aria-label": "Invalid checkbox", "aria-invalid": true }),
-      createElement(api.RadioGroup, { "aria-label": "Radio choices" },
-        createElement(api.RadioGroupItem, { "aria-label": "Invalid radio", "aria-invalid": true, value: "invalid" })
-      )
-    );
-    await page.setContent("<!doctype html>" + renderToStaticMarkup(
-      createElement("main", { style: { display: "grid", gap: 12, padding: 16 } },
-        toggles, buttons, checkboxes, dates, invalidFields
-      )
-    ));
-    await page.addStyleTag({ content: css });
-    const colors = await page.evaluate(() => {
-      const probe = document.createElement("span");
-      document.body.append(probe);
-      const color = (value: string) => {
-        probe.style.color = value;
-        return getComputedStyle(probe).color;
-      };
-      const result = {
-        primary: color("hsl(var(--primary))"),
-        primaryHover: color("hsl(var(--primary-hover))"),
-        primaryForeground: color("hsl(var(--primary-foreground))"),
-        accent: color("hsl(var(--accent))"),
-        accentForeground: color("hsl(var(--accent-foreground))"),
-        surfacePrimary: color("hsl(var(--surface-primary))"),
-        surfaceSecondary: color("hsl(var(--surface-secondary))"),
-        surfaceRaised: color("hsl(var(--surface-raised))"),
-        actionBorder: color("hsl(var(--border-action))"),
-        destructive: color("hsl(var(--destructive))"),
-        secondaryHover: color("hsl(var(--secondary) / 80%)"),
-        destructiveHover: color("color-mix(in oklab, hsl(var(--destructive)) 90%, transparent)"),
-      };
-      probe.remove();
-      return result;
-    });
-
-    // Greda 3.x layered CSS lets app utilities hide state styles; removed in P2
-    test.fail(consumer === "layered 3.x");
-    const button = (name: string) => page.getByRole("button", { name, exact: true });
-    for (const variant of ["default", "outline"]) {
-      const rest = variant === "default" ? "rgba(0, 0, 0, 0)" : colors.surfacePrimary;
-      for (const component of ["toggle", "group item"]) {
-        const pressed = button(`${variant} ${component} pressed`);
-        const unpressed = button(`${variant} ${component} unpressed`);
-        await page.mouse.move(0, 0);
-        await expect(pressed).toHaveCSS("background-color", colors.primary);
-        await expect(pressed).toHaveCSS("color", colors.primaryForeground);
-        await expect(unpressed).toHaveCSS("background-color", rest);
-        await pressed.hover();
-        await expect(pressed).toHaveCSS("background-color", colors.primary);
-        await expect(pressed).toHaveCSS("color", colors.primaryForeground);
-        await unpressed.hover();
-        await expect(unpressed).toHaveCSS("background-color", colors.accent);
-        await expect(unpressed).toHaveCSS("color", colors.accentForeground);
-      }
-    }
-
-    const outline = button("Outline action");
-    await expect(outline).toHaveCSS("background-color", colors.surfacePrimary);
-    await outline.hover();
-    await expect(outline).toHaveCSS("background-color", colors.accent);
-    await expect(button("Custom outline action")).toHaveCSS("background-color", colors.surfaceSecondary);
-
-    const checkbox = (name: string) => page.getByRole("checkbox", { name, exact: true });
-    await expect(checkbox("Checked")).toHaveCSS("background-color", colors.primary);
-    await expect(checkbox("Indeterminate")).toHaveCSS("background-color", colors.primary);
-    await expect(checkbox("Unchecked")).toHaveCSS("background-color", colors.surfaceRaised);
-    await expect(checkbox("Custom unchecked")).toHaveCSS("background-color", colors.surfaceSecondary);
-
-    const selected = page.getByRole("radio", { name: "Tuesday, June 9", exact: true });
-    await expect(selected).toHaveCSS("background-color", colors.primary);
-    await expect(selected).toHaveCSS("color", colors.primaryForeground);
-    await expect(page.getByRole("radio", { name: "Wednesday, June 10", exact: true })).toHaveCSS("border-top-color", colors.actionBorder);
-    await expect(page.getByRole("radio", { name: "Thursday, June 11", exact: true })).toHaveCSS("border-top-color", "rgba(0, 0, 0, 0)");
-    await expect(button("Wednesday, June 10")).toHaveCSS("border-top-color", colors.actionBorder);
-    await expect(button("Thursday, June 11")).toHaveCSS("border-top-color", colors.destructive);
-
-    for (const field of [
-      page.getByRole("textbox", { name: "Invalid input" }),
-      page.getByRole("textbox", { name: "Invalid textarea" }),
-      page.getByRole("combobox", { name: "Invalid select" }),
-      checkbox("Invalid checkbox"),
-      page.getByRole("radio", { name: "Invalid radio" }),
-    ]) {
-      await expect(field).toHaveCSS("border-top-color", colors.destructive);
-    }
-
-    for (const [name, color] of [
-      ["Primary action", colors.primaryHover],
-      ["Secondary action", colors.secondaryHover],
-      ["Destructive action", colors.destructiveHover],
-    ]) {
-      const action = button(name);
-      await action.hover();
-      await expect(action).toHaveCSS("background-color", color);
-    }
-  });
-}
-
-test("tokens.css still supplies ordinary CSS variables without Tailwind", async ({
-  page,
-}) => {
-  await page.setContent(
-    '<!doctype html><div id="plain" style="color: hsl(var(--primary)); padding: var(--space-md); font-family: var(--font-sans)">Plain CSS tokens</div>'
+test("component state styles survive app-generated resting utilities", async ({ page }) => {
+  const api = await import(new URL("../dist/index.js", import.meta.url).href);
+  const candidates = [
+    "bg-transparent", "surface-primary", "surface-raised",
+    "border-transparent", "border-primary", "border-action",
+    "bg-primary", "bg-secondary", "bg-destructive",
+    "surface-secondary", "border-destructive",
+  ];
+  const css = await buildConsumerCss({ candidates });
+  const toggles = ["default", "outline"].map((variant) => createElement("div", { key: variant },
+    createElement(api.Toggle, { variant, pressed: true }, `${variant} toggle pressed`),
+    createElement(api.Toggle, { variant, pressed: false }, `${variant} toggle unpressed`),
+    createElement(api.ToggleGroup, { type: "multiple", variant, defaultValue: ["pressed"], "aria-label": `${variant} group` },
+      createElement(api.ToggleGroupItem, { value: "pressed" }, `${variant} group item pressed`),
+      createElement(api.ToggleGroupItem, { value: "unpressed" }, `${variant} group item unpressed`)
+    )
+  ));
+  const buttons = createElement("div", null,
+    createElement(api.Button, { variant: "outline" }, "Outline action"),
+    createElement(api.Button, { variant: "outline", className: "surface-secondary" }, "Custom outline action"),
+    createElement(api.Button, null, "Primary action"),
+    createElement(api.Button, { variant: "secondary" }, "Secondary action"),
+    createElement(api.Button, { variant: "destructive" }, "Destructive action")
   );
-  await page.addStyleTag({ content: readFileSync("dist/tokens.css", "utf8") });
-  await expect(page.locator("#plain")).toHaveCSS("color", "rgb(23, 84, 207)");
-  await expect(page.locator("#plain")).toHaveCSS("padding", "16px");
-  await expect(page.locator("#plain")).toHaveCSS("font-family", /system-ui/);
+  const checkboxes = createElement("div", { style: { display: "flex", gap: 12 } },
+    createElement(api.Checkbox, { "aria-label": "Checked", checked: true }),
+    createElement(api.Checkbox, { "aria-label": "Indeterminate", checked: "indeterminate" }),
+    createElement(api.Checkbox, { "aria-label": "Unchecked", checked: false }),
+    createElement(api.Checkbox, { "aria-label": "Custom unchecked", className: "surface-secondary" })
+  );
+  const dates = createElement("div", { style: { width: 320 } },
+    createElement(api.DateStrip, { "aria-label": "Choose a date", defaultValue: "2026-06-09", locale: "en-US" },
+      createElement(api.DateStripItem, { date: "2026-06-09" }),
+      createElement(api.DateStripItem, { date: "2026-06-10", today: true }),
+      createElement(api.DateStripItem, { date: "2026-06-11" })
+    ),
+    createElement(api.DateStrip, { "aria-label": "Browse dates", mode: "navigate", locale: "en-US" },
+      createElement(api.DateStripItem, { date: "2026-06-10", today: true }),
+      createElement(api.DateStripItem, { date: "2026-06-11", className: "border-destructive" })
+    )
+  );
+  const invalidFields = createElement("div", null,
+    createElement(api.Input, { "aria-label": "Invalid input", "aria-invalid": true }),
+    createElement(api.Textarea, { "aria-label": "Invalid textarea", "aria-invalid": true }),
+    createElement(api.Select, null,
+      createElement(api.SelectTrigger, { "aria-label": "Invalid select", "aria-invalid": true }, "Choose an option")
+    ),
+    createElement(api.Checkbox, { "aria-label": "Invalid checkbox", "aria-invalid": true }),
+    createElement(api.RadioGroup, { "aria-label": "Radio choices" },
+      createElement(api.RadioGroupItem, { "aria-label": "Invalid radio", "aria-invalid": true, value: "invalid" })
+    )
+  );
+  await page.setContent("<!doctype html>" + renderToStaticMarkup(
+    createElement("main", { style: { display: "grid", gap: 12, padding: 16 } },
+      toggles, buttons, checkboxes, dates, invalidFields
+    )
+  ));
+  await page.addStyleTag({ content: css });
+  const colors = await page.evaluate(() => {
+    const probe = document.createElement("span");
+    document.body.append(probe);
+    const color = (value: string) => {
+      probe.style.color = value;
+      return getComputedStyle(probe).color;
+    };
+    const result = {
+      primary: color("hsl(var(--primary))"),
+      primaryHover: color("hsl(var(--primary-hover))"),
+      primaryForeground: color("hsl(var(--primary-foreground))"),
+      accent: color("hsl(var(--accent))"),
+      accentForeground: color("hsl(var(--accent-foreground))"),
+      surfacePrimary: color("hsl(var(--surface-primary))"),
+      surfaceSecondary: color("hsl(var(--surface-secondary))"),
+      surfaceRaised: color("hsl(var(--surface-raised))"),
+      actionBorder: color("hsl(var(--border-action))"),
+      destructive: color("hsl(var(--destructive))"),
+      secondaryHover: color("hsl(var(--secondary) / 80%)"),
+      destructiveHover: color("color-mix(in oklab, hsl(var(--destructive)) 90%, transparent)"),
+    };
+    probe.remove();
+    return result;
+  });
+
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  for (const variant of ["default", "outline"]) {
+    const rest = variant === "default" ? "rgba(0, 0, 0, 0)" : colors.surfacePrimary;
+    for (const component of ["toggle", "group item"]) {
+      const pressed = button(`${variant} ${component} pressed`);
+      const unpressed = button(`${variant} ${component} unpressed`);
+      await page.mouse.move(0, 0);
+      await expect(pressed).toHaveCSS("background-color", colors.primary);
+      await expect(pressed).toHaveCSS("color", colors.primaryForeground);
+      await expect(unpressed).toHaveCSS("background-color", rest);
+      await pressed.hover();
+      await expect(pressed).toHaveCSS("background-color", colors.primary);
+      await expect(pressed).toHaveCSS("color", colors.primaryForeground);
+      await unpressed.hover();
+      await expect(unpressed).toHaveCSS("background-color", colors.accent);
+      await expect(unpressed).toHaveCSS("color", colors.accentForeground);
+    }
+  }
+
+  const outline = button("Outline action");
+  await expect(outline).toHaveCSS("background-color", colors.surfacePrimary);
+  await outline.hover();
+  await expect(outline).toHaveCSS("background-color", colors.accent);
+  await expect(button("Custom outline action")).toHaveCSS("background-color", colors.surfaceSecondary);
+
+  const checkbox = (name: string) => page.getByRole("checkbox", { name, exact: true });
+  await expect(checkbox("Checked")).toHaveCSS("background-color", colors.primary);
+  await expect(checkbox("Indeterminate")).toHaveCSS("background-color", colors.primary);
+  await expect(checkbox("Unchecked")).toHaveCSS("background-color", colors.surfaceRaised);
+  await expect(checkbox("Custom unchecked")).toHaveCSS("background-color", colors.surfaceSecondary);
+
+  const selected = page.getByRole("radio", { name: "Tuesday, June 9", exact: true });
+  await expect(selected).toHaveCSS("background-color", colors.primary);
+  await expect(selected).toHaveCSS("color", colors.primaryForeground);
+  await expect(page.getByRole("radio", { name: "Wednesday, June 10", exact: true })).toHaveCSS("border-top-color", colors.actionBorder);
+  await expect(page.getByRole("radio", { name: "Thursday, June 11", exact: true })).toHaveCSS("border-top-color", "rgba(0, 0, 0, 0)");
+  await expect(button("Wednesday, June 10")).toHaveCSS("border-top-color", colors.actionBorder);
+  await expect(button("Thursday, June 11")).toHaveCSS("border-top-color", colors.destructive);
+
+  for (const field of [
+    page.getByRole("textbox", { name: "Invalid input" }),
+    page.getByRole("textbox", { name: "Invalid textarea" }),
+    page.getByRole("combobox", { name: "Invalid select" }),
+    checkbox("Invalid checkbox"),
+    page.getByRole("radio", { name: "Invalid radio" }),
+  ]) {
+    await expect(field).toHaveCSS("border-top-color", colors.destructive);
+  }
+
+  for (const [name, color] of [
+    ["Primary action", colors.primaryHover],
+    ["Secondary action", colors.secondaryHover],
+    ["Destructive action", colors.destructiveHover],
+  ]) {
+    const action = button(name);
+    await action.hover();
+    await expect(action).toHaveCSS("background-color", color);
+  }
 });
 
-for (const consumer of ["package", "tailwind4"] as const) {
-  test(`status badges use scoped base colors with ${consumer} CSS`, async ({ page }) => {
-    const { Badge }: typeof import("../src/index") = await import(
-      new URL("../dist/index.js", import.meta.url).href
-    );
-    const statuses = [
-      { variant: "warning", label: "Payment due", channels: "48 100% 70%", background: "rgb(255, 224, 102)", foreground: "rgb(15, 23, 41)" },
-      { variant: "info", label: "Update available", channels: "240 100% 20%", background: "rgb(0, 0, 102)", foreground: "rgb(255, 255, 255)" },
-      { variant: "success", label: "Verified", channels: "120 100% 20%", background: "rgb(0, 102, 0)", foreground: "rgb(255, 255, 255)" },
-    ] as const;
-    const overrides = statuses.map(({ variant, channels }) => `--base-${variant}: ${channels}`).join("; ");
-    const badges = statuses.map(({ variant, label }) => renderToStaticMarkup(
-      createElement(Badge, { variant }, label)
-    )).join("");
-    await page.setContent(`<!doctype html><html data-color-scheme="dark"><body>
-      <section data-theme="custom" data-color-scheme="light" style="${overrides}">${badges}</section>
-    </body></html>`);
-    const candidates = statuses.flatMap(({ variant }) => [`bg-${variant}`, `text-${variant}-foreground`]);
-    await page.addStyleTag({ content: consumer === "tailwind4"
-      ? await buildConsumerCss(candidates)
-      : readFileSync("dist/styles.css", "utf8") });
-    for (const { label, background, foreground } of statuses) {
-      const badge = page.getByText(label, { exact: true });
-      await expect(badge).toHaveCSS("background-color", background);
-      await expect(badge).toHaveCSS("color", foreground);
-    }
-  });
-}
+test("status badges use scoped base colors", async ({ page }) => {
+  const { Badge }: typeof import("../src/index") = await import(
+    new URL("../dist/index.js", import.meta.url).href
+  );
+  const statuses = [
+    { variant: "warning", label: "Payment due", channels: "48 100% 70%", background: "rgb(255, 224, 102)", foreground: "rgb(15, 23, 41)" },
+    { variant: "info", label: "Update available", channels: "240 100% 20%", background: "rgb(0, 0, 102)", foreground: "rgb(255, 255, 255)" },
+    { variant: "success", label: "Verified", channels: "120 100% 20%", background: "rgb(0, 102, 0)", foreground: "rgb(255, 255, 255)" },
+  ] as const;
+  const overrides = statuses.map(({ variant, channels }) => `--base-${variant}: ${channels}`).join("; ");
+  const badges = statuses.map(({ variant, label }) => renderToStaticMarkup(
+    createElement(Badge, { variant }, label)
+  )).join("");
+  await page.setContent(`<!doctype html><html data-color-scheme="dark"><body>
+    <section data-theme="custom" data-color-scheme="light" style="${overrides}">${badges}</section>
+  </body></html>`);
+  const candidates = statuses.flatMap(({ variant }) => [`bg-${variant}`, `text-${variant}-foreground`]);
+  await page.addStyleTag({ content: await buildConsumerCss({ candidates }) });
+  for (const { label, background, foreground } of statuses) {
+    const badge = page.getByText(label, { exact: true });
+    await expect(badge).toHaveCSS("background-color", background);
+    await expect(badge).toHaveCSS("color", foreground);
+  }
+});
 
 test("base-only overrides update controls and scoped roles across CSS imports", async ({ page }) => {
-  const stylesheets = [
-    readFileSync("dist/tokens.css", "utf8"),
-    readFileSync("dist/styles.css", "utf8"),
-    await buildConsumerCss(["bg-primary", "text-primary-foreground"]),
-  ];
+  const css = await buildConsumerCss({ candidates: ["bg-primary", "text-primary-foreground"] });
   const overrides = `:root {
     --base-primary: 120 100% 25%;
     --base-gray-200: 120 100% 25%;
@@ -1011,31 +1038,29 @@ test("base-only overrides update controls and scoped roles across CSS imports", 
     --base-black: 240 100% 25%;
     --base-gray-200: 120 100% 25%;
   }`;
-  for (const css of stylesheets) {
-    for (const overridesFirst of [true, false]) {
-      await page.setContent(`<!doctype html>
-        <button id="root" style="background-color: hsl(var(--primary)); color: hsl(var(--primary-foreground)); border: 1px solid hsl(var(--border-primary))">Root</button>
-        <div id="scoped" data-theme="custom" data-color-scheme="light">
-          <span id="child" style="background-color: hsl(var(--surface-primary)); color: hsl(var(--text-primary)); border: 1px solid hsl(var(--border-primary))">Scoped</span>
-          <button id="scoped-action" style="background-color: hsl(var(--primary)); color: hsl(var(--primary-foreground))">Action</button>
-        </div>`);
-      for (const content of overridesFirst ? [overrides, css] : [css, overrides]) {
-        await page.addStyleTag({ content });
-      }
-      await expect(page.locator("#root")).toHaveCSS("background-color", "rgb(0, 128, 0)");
-      await expect(page.locator("#root")).toHaveCSS("color", "rgb(255, 255, 255)");
-      await expect(page.locator("#root")).toHaveCSS("border-color", "rgb(0, 128, 0)");
-      await expect(page.locator("#child")).toHaveCSS("background-color", "rgb(255, 255, 128)");
-      await expect(page.locator("#child")).toHaveCSS("color", "rgb(0, 0, 128)");
-      await expect(page.locator("#child")).toHaveCSS("border-color", "rgb(0, 128, 0)");
-      await expect(page.locator("#scoped-action")).toHaveCSS("background-color", "rgb(0, 0, 255)");
-      await page.evaluate(() => { document.documentElement.dataset.colorScheme = "dark"; });
-      await expect(page.locator("#root")).toHaveCSS("background-color", "rgb(128, 255, 128)");
-      await expect(page.locator("#root")).toHaveCSS("color", "rgb(15, 23, 41)");
-      await expect(page.locator("#child")).toHaveCSS("background-color", "rgb(255, 255, 128)");
-      await expect(page.locator("#child")).toHaveCSS("color", "rgb(0, 0, 128)");
-      await expect(page.locator("#scoped-action")).toHaveCSS("background-color", "rgb(0, 0, 255)");
+  for (const overridesFirst of [true, false]) {
+    await page.setContent(`<!doctype html>
+      <button id="root" style="background-color: hsl(var(--primary)); color: hsl(var(--primary-foreground)); border: 1px solid hsl(var(--border-primary))">Root</button>
+      <div id="scoped" data-theme="custom" data-color-scheme="light">
+        <span id="child" style="background-color: hsl(var(--surface-primary)); color: hsl(var(--text-primary)); border: 1px solid hsl(var(--border-primary))">Scoped</span>
+        <button id="scoped-action" style="background-color: hsl(var(--primary)); color: hsl(var(--primary-foreground))">Action</button>
+      </div>`);
+    for (const content of overridesFirst ? [overrides, css] : [css, overrides]) {
+      await page.addStyleTag({ content });
     }
+    await expect(page.locator("#root")).toHaveCSS("background-color", "rgb(0, 128, 0)");
+    await expect(page.locator("#root")).toHaveCSS("color", "rgb(255, 255, 255)");
+    await expect(page.locator("#root")).toHaveCSS("border-color", "rgb(0, 128, 0)");
+    await expect(page.locator("#child")).toHaveCSS("background-color", "rgb(255, 255, 128)");
+    await expect(page.locator("#child")).toHaveCSS("color", "rgb(0, 0, 128)");
+    await expect(page.locator("#child")).toHaveCSS("border-color", "rgb(0, 128, 0)");
+    await expect(page.locator("#scoped-action")).toHaveCSS("background-color", "rgb(0, 0, 255)");
+    await page.evaluate(() => { document.documentElement.dataset.colorScheme = "dark"; });
+    await expect(page.locator("#root")).toHaveCSS("background-color", "rgb(128, 255, 128)");
+    await expect(page.locator("#root")).toHaveCSS("color", "rgb(15, 23, 41)");
+    await expect(page.locator("#child")).toHaveCSS("background-color", "rgb(255, 255, 128)");
+    await expect(page.locator("#child")).toHaveCSS("color", "rgb(0, 0, 128)");
+    await expect(page.locator("#scoped-action")).toHaveCSS("background-color", "rgb(0, 0, 255)");
   }
 });
 
@@ -1073,7 +1098,7 @@ test("exported variant helpers include the standalone component baseline", async
   await page.locator("#badge-helper").evaluate((element, classes) => {
     element.setAttribute("class", classes);
   }, api.badgeVariants({ variant: "outline" }));
-  await page.addStyleTag({ content: readFileSync("dist/styles.css", "utf8") });
+  await page.addStyleTag({ content: await buildConsumerCss() });
   for (const selector of ["#button-helper", "#badge-helper"]) {
     const helper = page.locator(selector);
     await expect(helper).toHaveCSS("border-style", "solid");
@@ -1083,7 +1108,7 @@ test("exported variant helpers include the standalone component baseline", async
   }
 });
 
-for (const theme of ["comal", "workbench"]) {
+for (const theme of ["comal", "workbench"] as const) {
   test(`scoped ${theme} palettes set the native color scheme independently of the document`, async ({ page }) => {
     for (const [outer, inner] of [
       ["dark", "light"],
@@ -1096,12 +1121,7 @@ for (const theme of ["comal", "workbench"]) {
       await page.evaluate((scheme) => {
         document.documentElement.dataset.colorScheme = scheme;
       }, outer);
-      await page.addStyleTag({
-        content: readFileSync("dist/styles.css", "utf8"),
-      });
-      await page.addStyleTag({
-        content: readFileSync(`dist/themes/${theme}.css`, "utf8"),
-      });
+      await page.addStyleTag({ content: await buildConsumerCss({ theme }) });
       await expect(page.locator("html")).toHaveCSS("color-scheme", outer);
       await expect(page.locator("#scoped-theme")).toHaveCSS("color-scheme", inner);
       await expect(page.getByRole("textbox", { name: "Native field" })).toHaveCSS("color-scheme", inner);
@@ -1109,111 +1129,103 @@ for (const theme of ["comal", "workbench"]) {
   });
 }
 
-for (const layered of [false, true]) {
-  test(`category color roles stay independent in ${layered ? "layered components" : "standalone utilities"}`, async ({ page }) => {
-    const api = await import(new URL("../dist/index.js", import.meta.url).href);
-    const candidates = [
-      "bg-primary", "bg-secondary", "bg-accent", "text-primary-foreground",
-      "text-secondary-foreground", "hover:bg-accent", "hover:text-accent-foreground",
-      "surface-primary", "surface-tertiary", "surface-inverse", "text-primary", "text-inverse",
-      "border-primary",
-    ];
-    const cssImports = layered
-      ? [await buildConsumerCss(candidates, true)]
-      : [readFileSync("dist/styles.css", "utf8"), await buildConsumerCss(candidates)];
-    const comal = readFileSync("dist/themes/comal.css", "utf8");
-    for (const css of cssImports) {
-      for (const theme of ["base", "comal"]) {
-        for (const scheme of ["light", "dark"]) {
-          await page.setContent(`<!doctype html>
-            <html data-theme="${theme}" data-color-scheme="${scheme}"><body>
-              <div id="roles" class="comal-ui surface-primary text-primary border border-primary">Primary roles</div>
-              <div id="tertiary" class="surface-tertiary text-primary">Tertiary surface</div>
-              <div id="accent" class="bg-accent">Accent background</div>
-              <div id="inverse" class="surface-inverse text-inverse">Inverse roles</div>
-              <div id="brand" class="bg-primary">Brand action</div>
-              ${renderToStaticMarkup(createElement(api.Button, { id: "component" }, "Component action"))}
-              ${renderToStaticMarkup(createElement(api.Button, { id: "secondary-component", variant: "secondary" }, "Secondary action"))}
-              ${renderToStaticMarkup(createElement(api.Button, { id: "accent-component", variant: "outline" }, "Context action"))}
-              <div id="scope" data-theme="custom" data-color-scheme="light" style="--base-white: 240 100% 25%; --base-black: 60 100% 75%; --base-gray-200: 120 100% 25%; --base-tertiary: 120 100% 25%">
-                <div id="scoped" class="surface-primary text-primary border-primary">Scoped roles</div>
-                <div id="scoped-tertiary" class="surface-tertiary">Scoped accent surface</div>
-              </div>
-            </body></html>`);
-          await page.addStyleTag({ content: css });
-          await page.addStyleTag({ content: comal });
-          const dark = scheme === "dark";
-          const surface = theme === "comal"
-            ? dark ? "rgb(39, 32, 27)" : "rgb(245, 240, 235)"
-            : dark ? "rgb(16, 20, 30)" : "rgb(255, 255, 255)";
-          const text = theme === "comal"
-            ? dark ? "rgb(245, 240, 235)" : "rgb(49, 40, 33)"
-            : dark ? "rgb(255, 255, 255)" : "rgb(15, 23, 41)";
-          const border = theme === "comal"
-            ? dark ? "rgb(138, 122, 106)" : "rgb(113, 99, 86)"
-            : dark ? "rgb(135, 145, 166)" : "rgb(108, 121, 147)";
-          const roles = page.locator("#roles");
-          await expect(roles).toHaveCSS("background-color", surface);
-          await expect(roles).toHaveCSS("color", text);
-          await expect(roles).toHaveCSS("border-color", border);
-          const tertiary = theme === "comal"
-            ? dark ? "rgb(69, 83, 55)" : "rgb(206, 216, 196)"
-            : dark ? "rgb(28, 41, 64)" : "rgb(239, 246, 255)";
-          await expect(page.locator("#tertiary")).toHaveCSS("background-color", tertiary);
-          await expect(page.locator("#tertiary")).toHaveCSS("color", text);
-          const accent = await page.locator("#accent").evaluate((element) =>
-            getComputedStyle(element).backgroundColor
-          );
-          await page.mouse.move(0, 0);
-          const secondary = await page.getByRole("button", { name: "Secondary action", exact: true }).evaluate(
-            async (element) => {
-              await Promise.all(element.getAnimations().map((animation) => animation.finished));
-              return getComputedStyle(element).backgroundColor;
-            }
-          );
-          const contextAction = page.getByRole("button", { name: "Context action", exact: true });
-          await contextAction.hover();
-          await expect(contextAction).toHaveCSS("background-color", accent);
-          expect(accent).not.toBe(secondary);
-          await expect(page.locator("#scoped-tertiary")).toHaveCSS("background-color", "rgb(0, 128, 0)");
-          const action = theme === "comal"
-            ? dark ? "rgb(236, 156, 121)" : "rgb(133, 58, 25)"
-            : dark ? "rgb(131, 176, 248)" : "rgb(23, 84, 207)";
-          await expect(page.locator("#brand")).toHaveCSS("background-color", action);
-          await expect(page.locator("#component")).toHaveCSS("background-color", action);
-          const actionForeground = dark
-            ? theme === "comal" ? "rgb(49, 40, 33)" : "rgb(15, 23, 41)"
-            : theme === "comal" ? "rgb(245, 240, 235)" : "rgb(255, 255, 255)";
-          await expect(page.locator("#component")).toHaveCSS("color", actionForeground);
-          await expect(page.locator("#inverse")).toHaveCSS("background-color", text);
-          await expect(page.locator("#inverse")).toHaveCSS("color", actionForeground);
-          await expect(page.locator("#scoped")).toHaveCSS("background-color", "rgb(0, 0, 128)");
-          await expect(page.locator("#scoped")).toHaveCSS("color", "rgb(255, 255, 128)");
-          await expect(page.locator("#scoped")).toHaveCSS("border-color", "rgb(0, 128, 0)");
-          await page.evaluate(() => {
-            document.documentElement.style.setProperty("--base-primary", "120 100% 25%");
-            document.documentElement.style.setProperty("--base-tertiary", "240 100% 50%");
-          });
-          await expect(page.locator("#brand")).toHaveCSS("background-color", "rgb(0, 128, 0)");
-          await expect(page.locator("#component")).toHaveCSS("background-color", "rgb(0, 128, 0)");
-          await expect(page.locator("#tertiary")).toHaveCSS("background-color", "rgb(0, 0, 255)");
-          await expect(page.locator("#accent")).toHaveCSS("background-color", accent);
-          await expect(page.locator("#scoped-tertiary")).toHaveCSS("background-color", "rgb(0, 128, 0)");
-          await expect(roles).toHaveCSS("background-color", surface);
-          await expect(roles).toHaveCSS("color", text);
-          await expect(roles).toHaveCSS("border-color", border);
+test("category color roles stay independent", async ({ page }) => {
+  const api = await import(new URL("../dist/index.js", import.meta.url).href);
+  const candidates = [
+    "bg-primary", "bg-secondary", "bg-accent", "text-primary-foreground",
+    "text-secondary-foreground", "hover:bg-accent", "hover:text-accent-foreground",
+    "surface-primary", "surface-tertiary", "surface-inverse", "text-primary", "text-inverse",
+    "border-primary",
+  ];
+  for (const theme of ["base", "comal"] as const) {
+    const css = await buildConsumerCss({ candidates, theme: theme === "base" ? undefined : theme });
+    for (const scheme of ["light", "dark"]) {
+      await page.setContent(`<!doctype html>
+        <html data-theme="${theme}" data-color-scheme="${scheme}"><body>
+          <div id="roles" class="comal-ui surface-primary text-primary border border-primary">Primary roles</div>
+          <div id="tertiary" class="surface-tertiary text-primary">Tertiary surface</div>
+          <div id="accent" class="bg-accent">Accent background</div>
+          <div id="inverse" class="surface-inverse text-inverse">Inverse roles</div>
+          <div id="brand" class="bg-primary">Brand action</div>
+          ${renderToStaticMarkup(createElement(api.Button, { id: "component" }, "Component action"))}
+          ${renderToStaticMarkup(createElement(api.Button, { id: "secondary-component", variant: "secondary" }, "Secondary action"))}
+          ${renderToStaticMarkup(createElement(api.Button, { id: "accent-component", variant: "outline" }, "Context action"))}
+          <div id="scope" data-theme="custom" data-color-scheme="light" style="--base-white: 240 100% 25%; --base-black: 60 100% 75%; --base-gray-200: 120 100% 25%; --base-tertiary: 120 100% 25%">
+            <div id="scoped" class="surface-primary text-primary border-primary">Scoped roles</div>
+            <div id="scoped-tertiary" class="surface-tertiary">Scoped accent surface</div>
+          </div>
+        </body></html>`);
+      await page.addStyleTag({ content: css });
+      const dark = scheme === "dark";
+      const surface = theme === "comal"
+        ? dark ? "rgb(39, 32, 27)" : "rgb(245, 240, 235)"
+        : dark ? "rgb(16, 20, 30)" : "rgb(255, 255, 255)";
+      const text = theme === "comal"
+        ? dark ? "rgb(245, 240, 235)" : "rgb(49, 40, 33)"
+        : dark ? "rgb(255, 255, 255)" : "rgb(15, 23, 41)";
+      const border = theme === "comal"
+        ? dark ? "rgb(138, 122, 106)" : "rgb(113, 99, 86)"
+        : dark ? "rgb(135, 145, 166)" : "rgb(108, 121, 147)";
+      const roles = page.locator("#roles");
+      await expect(roles).toHaveCSS("background-color", surface);
+      await expect(roles).toHaveCSS("color", text);
+      await expect(roles).toHaveCSS("border-color", border);
+      const tertiary = theme === "comal"
+        ? dark ? "rgb(69, 83, 55)" : "rgb(206, 216, 196)"
+        : dark ? "rgb(28, 41, 64)" : "rgb(239, 246, 255)";
+      await expect(page.locator("#tertiary")).toHaveCSS("background-color", tertiary);
+      await expect(page.locator("#tertiary")).toHaveCSS("color", text);
+      const accent = await page.locator("#accent").evaluate((element) =>
+        getComputedStyle(element).backgroundColor
+      );
+      await page.mouse.move(0, 0);
+      const secondary = await page.getByRole("button", { name: "Secondary action", exact: true }).evaluate(
+        async (element) => {
+          await Promise.all(element.getAnimations().map((animation) => animation.finished));
+          return getComputedStyle(element).backgroundColor;
         }
-      }
+      );
+      const contextAction = page.getByRole("button", { name: "Context action", exact: true });
+      await contextAction.hover();
+      await expect(contextAction).toHaveCSS("background-color", accent);
+      expect(accent).not.toBe(secondary);
+      await expect(page.locator("#scoped-tertiary")).toHaveCSS("background-color", "rgb(0, 128, 0)");
+      const action = theme === "comal"
+        ? dark ? "rgb(236, 156, 121)" : "rgb(133, 58, 25)"
+        : dark ? "rgb(131, 176, 248)" : "rgb(23, 84, 207)";
+      await expect(page.locator("#brand")).toHaveCSS("background-color", action);
+      await expect(page.locator("#component")).toHaveCSS("background-color", action);
+      const actionForeground = dark
+        ? theme === "comal" ? "rgb(49, 40, 33)" : "rgb(15, 23, 41)"
+        : theme === "comal" ? "rgb(245, 240, 235)" : "rgb(255, 255, 255)";
+      await expect(page.locator("#component")).toHaveCSS("color", actionForeground);
+      await expect(page.locator("#inverse")).toHaveCSS("background-color", text);
+      await expect(page.locator("#inverse")).toHaveCSS("color", actionForeground);
+      await expect(page.locator("#scoped")).toHaveCSS("background-color", "rgb(0, 0, 128)");
+      await expect(page.locator("#scoped")).toHaveCSS("color", "rgb(255, 255, 128)");
+      await expect(page.locator("#scoped")).toHaveCSS("border-color", "rgb(0, 128, 0)");
+      await page.evaluate(() => {
+        document.documentElement.style.setProperty("--base-primary", "120 100% 25%");
+        document.documentElement.style.setProperty("--base-tertiary", "240 100% 50%");
+      });
+      await expect(page.locator("#brand")).toHaveCSS("background-color", "rgb(0, 128, 0)");
+      await expect(page.locator("#component")).toHaveCSS("background-color", "rgb(0, 128, 0)");
+      await expect(page.locator("#tertiary")).toHaveCSS("background-color", "rgb(0, 0, 255)");
+      await expect(page.locator("#accent")).toHaveCSS("background-color", accent);
+      await expect(page.locator("#scoped-tertiary")).toHaveCSS("background-color", "rgb(0, 128, 0)");
+      await expect(roles).toHaveCSS("background-color", surface);
+      await expect(roles).toHaveCSS("color", text);
+      await expect(roles).toHaveCSS("border-color", border);
     }
-  });
-}
+  }
+});
 
 test("Tailwind 4 category roles support opacity, interaction, and responsive variants", async ({ page }) => {
-  const css = await buildConsumerCss([
+  const css = await buildConsumerCss({ candidates: [
     "surface-primary/50", "text-primary/50", "border-primary/50",
     "surface-primary/[0.25]",
     "surface-primary", "hover:surface-secondary", "focus:text-inverse", "md:surface-inverse",
-  ], true);
+  ] });
   await page.setContent(`<!doctype html>
     <div id="alpha" class="surface-primary/50 text-primary/50 border-primary/50">Transparent roles</div>
     <div id="arbitrary-alpha" class="surface-primary/[0.25]">Arbitrary opacity</div>
@@ -1234,70 +1246,61 @@ test("Tailwind 4 category roles support opacity, interaction, and responsive var
   await expect(page.locator("#responsive")).toHaveCSS("background-color", "rgb(15, 23, 41)");
 });
 
-// The published theme must work through both supported consumer CSS paths,
-// without recoloring siblings or preventing ordinary application overrides.
-for (const consumer of ["compiled", "tailwind4"]) {
-  test(`Cobalto scopes the published palette with ${consumer} CSS`, async ({ page }) => {
-    const css = consumer === "tailwind4"
-      ? await buildConsumerCss(["surface-primary", "text-primary", "text-secondary", "border-primary"], true, "cobalto")
-      : readFileSync("dist/styles.css", "utf8") + readFileSync("dist/themes/cobalto.css", "utf8");
-    await page.goto("/iframe.html");
-    await page.setContent(`
-      <div id="neutral" class="comal-ui surface-primary text-primary">Neutral</div>
-      <section id="cobalto" data-theme="cobalto" data-color-scheme="light">
-        <div id="paper" class="comal-ui surface-primary text-primary">Paper</div>
-        <p id="ink" class="text-secondary">Secondary ink</p>
-        <button class="comal-ui rounded-md border border-primary">Control</button>
-      </section>`);
-    await page.addStyleTag({ content: css });
-    await expect(page.locator("#neutral")).toHaveCSS("background-color", "rgb(255, 255, 255)");
-    await expect(page.locator("#paper")).toHaveCSS("background-color", "rgb(249, 248, 242)");
-    await expect(page.locator("#paper")).toHaveCSS("color", "rgb(7, 61, 181)");
-    await expect(page.locator("#ink")).toHaveCSS("color", "rgb(60, 84, 129)");
-    await expect(page.getByRole("button", { name: "Control" })).toHaveCSS("border-radius", "0px");
-    await expect(page.locator("#paper")).toHaveCSS("font-family", "Arial, Helvetica, sans-serif");
-    await page.locator("#cobalto").evaluate((element) => { element.dataset.colorScheme = "dark"; });
-    await expect(page.locator("#paper")).toHaveCSS("background-color", "rgb(9, 21, 44)");
-    await expect(page.locator("#paper")).toHaveCSS("color", "rgb(249, 248, 242)");
-    await expect(page.locator("#neutral")).toHaveCSS("background-color", "rgb(255, 255, 255)");
-    await page.addStyleTag({ content: '[data-theme="cobalto"] { --base-white: 0 0% 100%; }' });
-    await expect(page.locator("#paper")).toHaveCSS("color", "rgb(255, 255, 255)");
-  });
-}
+// The published theme must preserve sibling colors and ordinary application overrides.
+test("Cobalto scopes the published palette", async ({ page }) => {
+  const css = await buildConsumerCss({ candidates: ["surface-primary", "text-primary", "text-secondary", "border-primary"], theme: "cobalto" });
+  await page.goto("/iframe.html");
+  await page.setContent(`
+    <div id="neutral" class="comal-ui surface-primary text-primary">Neutral</div>
+    <section id="cobalto" data-theme="cobalto" data-color-scheme="light">
+      <div id="paper" class="comal-ui surface-primary text-primary">Paper</div>
+      <p id="ink" class="text-secondary">Secondary ink</p>
+      <button class="comal-ui rounded-md border border-primary">Control</button>
+    </section>`);
+  await page.addStyleTag({ content: css });
+  await expect(page.locator("#neutral")).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(page.locator("#paper")).toHaveCSS("background-color", "rgb(249, 248, 242)");
+  await expect(page.locator("#paper")).toHaveCSS("color", "rgb(7, 61, 181)");
+  await expect(page.locator("#ink")).toHaveCSS("color", "rgb(60, 84, 129)");
+  await expect(page.getByRole("button", { name: "Control" })).toHaveCSS("border-radius", "0px");
+  await expect(page.locator("#paper")).toHaveCSS("font-family", "Arial, Helvetica, sans-serif");
+  await page.locator("#cobalto").evaluate((element) => { element.dataset.colorScheme = "dark"; });
+  await expect(page.locator("#paper")).toHaveCSS("background-color", "rgb(9, 21, 44)");
+  await expect(page.locator("#paper")).toHaveCSS("color", "rgb(249, 248, 242)");
+  await expect(page.locator("#neutral")).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await page.addStyleTag({ content: '[data-theme="cobalto"] { --base-white: 0 0% 100%; }' });
+  await expect(page.locator("#paper")).toHaveCSS("color", "rgb(255, 255, 255)");
+});
 
-for (const consumer of ["compiled", "tailwind4"]) {
-  test(`Matrix scopes its palette and native color scheme with ${consumer} CSS`, async ({ page }) => {
-    const css = consumer === "tailwind4"
-      ? await buildConsumerCss(["surface-primary", "text-primary", "bg-primary", "text-primary-foreground"], true, "matrix")
-      : readFileSync("dist/styles.css", "utf8") + readFileSync("dist/themes/matrix.css", "utf8");
-    await page.goto("/iframe.html");
-    await page.setContent(`
-      <div id="neutral" class="comal-ui surface-primary text-primary">Neutral</div>
-      <section id="matrix" data-theme="matrix" data-color-scheme="dark">
-        <div id="terminal" class="comal-ui surface-primary text-primary">Terminal</div>
-        <button class="comal-ui bg-primary text-primary-foreground">Continue</button>
-        <input aria-label="Native field" />
-      </section>`);
-    await page.addStyleTag({ content: css });
-    const terminal = page.locator("#terminal");
-    const action = page.getByRole("button", { name: "Continue" });
-    await expect(terminal).toHaveCSS("background-color", "rgb(6, 14, 10)");
-    await expect(terminal).toHaveCSS("font-family", /monospace/);
-    await expect(action).toHaveCSS("background-color", "rgb(77, 255, 121)");
-    await expect(action).toHaveCSS("color", "rgb(6, 14, 10)");
-    await expect(page.getByRole("textbox")).toHaveCSS("color-scheme", "dark");
-    await page.locator("#matrix").evaluate((element) => { element.dataset.colorScheme = "light"; });
-    await expect(terminal).toHaveCSS("background-color", "rgb(241, 248, 243)");
-    await expect(action).toHaveCSS("background-color", "rgb(9, 113, 44)");
-    await expect(page.getByRole("textbox")).toHaveCSS("color-scheme", "light");
-    await expect(page.locator("#neutral")).toHaveCSS("background-color", "rgb(255, 255, 255)");
-    await page.addStyleTag({ content: '[data-theme="matrix"] { --base-primary: 0 0% 0%; }' });
-    await expect(action).toHaveCSS("background-color", "rgb(0, 0, 0)");
-  });
-}
+test("Matrix scopes its palette and native color scheme", async ({ page }) => {
+  const css = await buildConsumerCss({ candidates: ["surface-primary", "text-primary", "bg-primary", "text-primary-foreground"], theme: "matrix" });
+  await page.goto("/iframe.html");
+  await page.setContent(`
+    <div id="neutral" class="comal-ui surface-primary text-primary">Neutral</div>
+    <section id="matrix" data-theme="matrix" data-color-scheme="dark">
+      <div id="terminal" class="comal-ui surface-primary text-primary">Terminal</div>
+      <button class="comal-ui bg-primary text-primary-foreground">Continue</button>
+      <input aria-label="Native field" />
+    </section>`);
+  await page.addStyleTag({ content: css });
+  const terminal = page.locator("#terminal");
+  const action = page.getByRole("button", { name: "Continue" });
+  await expect(terminal).toHaveCSS("background-color", "rgb(6, 14, 10)");
+  await expect(terminal).toHaveCSS("font-family", /monospace/);
+  await expect(action).toHaveCSS("background-color", "rgb(77, 255, 121)");
+  await expect(action).toHaveCSS("color", "rgb(6, 14, 10)");
+  await expect(page.getByRole("textbox")).toHaveCSS("color-scheme", "dark");
+  await page.locator("#matrix").evaluate((element) => { element.dataset.colorScheme = "light"; });
+  await expect(terminal).toHaveCSS("background-color", "rgb(241, 248, 243)");
+  await expect(action).toHaveCSS("background-color", "rgb(9, 113, 44)");
+  await expect(page.getByRole("textbox")).toHaveCSS("color-scheme", "light");
+  await expect(page.locator("#neutral")).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await page.addStyleTag({ content: '[data-theme="matrix"] { --base-primary: 0 0% 0%; }' });
+  await expect(action).toHaveCSS("background-color", "rgb(0, 0, 0)");
+});
 
 test("Comal's public CSS import preserves readable primary and hover states with Tailwind 4", async ({ page }) => {
-  const css = await buildConsumerCss(["bg-primary", "text-primary-foreground", "hover:bg-primary-hover"], true, "comal");
+  const css = await buildConsumerCss({ candidates: ["bg-primary", "text-primary-foreground", "hover:bg-primary-hover"], theme: "comal" });
   await page.goto("/iframe.html");
   await page.setContent('<section data-theme="comal" data-color-scheme="light"><button class="comal-ui bg-primary text-primary-foreground hover:bg-primary-hover">Continue</button></section>');
   await page.addStyleTag({ content: css });
@@ -1339,7 +1342,7 @@ for (const recipe of [
             candidates: [...new Set([article, ...article.querySelectorAll("*")]
               .flatMap((element) => [...element.classList]))],
           }));
-          const css = await buildConsumerCss(candidates, true, recipe.theme);
+          const css = await buildConsumerCss({ candidates, theme: recipe.theme });
           await page.setContent(`<!doctype html><html data-theme="${recipe.theme}" data-color-scheme="${scheme}"><body>${markup}</body></html>`);
           await page.addStyleTag({ content: css });
         }
@@ -1380,55 +1383,49 @@ for (const recipe of [
   }
 }
 
-for (const consumer of ["compiled", "tailwind4"]) {
-  test(`shared typography roles compose and inherit scoped tokens with ${consumer} CSS`, async ({ page }) => {
-    // Load generated output at runtime so type checking works before the build.
-    const { cn, Button }: typeof import("../src/index") = await import(
-      new URL("../dist/index.js", import.meta.url).href
-    );
-    const roles = ["display", "title", "body", "label", "caption", "eyebrow"];
-    const candidates = [...roles.map((role) => `text-${role}`), "text-secondary", "font-medium", "md:text-title"];
-    const css = consumer === "tailwind4"
-      ? await buildConsumerCss(candidates, true)
-      : readFileSync("dist/styles.css", "utf8");
-    const button = renderToStaticMarkup(createElement(Button, {
-      variant: "ghost", className: "text-label text-secondary",
-    }, "Typography control"));
-    await page.setContent(`<!doctype html>
-      <section data-theme="custom" data-color-scheme="light" style="--font-sans: Arial; --font-heading: Georgia; --font-size-xs: 1rem; --type-display-size: 2.5rem; --type-display-weight: 800; --type-title-size: 2rem; --base-gray-600: 120 100% 25%">
-        ${roles.map((role) => `<p id="type-${role}" class="${cn(`text-${role}`, "text-secondary")}">Shared typography</p>`).join("")}
-        <p id="type-override" class="text-display font-medium">Local weight</p>
-        <p id="type-responsive" class="text-body md:text-title">Responsive role</p>
-        ${button}
-      </section>`);
-    await page.addStyleTag({ content: css });
-    const display = page.locator("#type-display");
-    await expect(display).toHaveCSS("font-size", "40px");
-    await expect(display).toHaveCSS("font-family", "Georgia");
-    await expect(display).toHaveCSS("font-weight", "800");
-    await expect(display).toHaveCSS("line-height", "44px");
-    await expect(display).toHaveCSS("letter-spacing", "-1.6px");
-    await expect(display).toHaveCSS("color", "rgb(0, 128, 0)");
-    await expect(page.locator("#type-title")).toHaveCSS("font-size", "32px");
-    await expect(page.locator("#type-body")).toHaveCSS("font-size", "16px");
-    await expect(page.locator("#type-body")).toHaveCSS("line-height", "24px");
-    await expect(page.locator("#type-label")).toHaveCSS("font-size", "13px");
-    await expect(page.locator("#type-caption")).toHaveCSS("font-size", "16px");
-    await expect(page.locator("#type-caption")).toHaveCSS("font-family", "Arial");
-    await expect(page.locator("#type-eyebrow")).toHaveCSS("letter-spacing", "1.6px");
-    await expect(page.locator("#type-eyebrow")).toHaveCSS("text-transform", "none");
-    await expect(page.locator("#type-override")).toHaveCSS("font-weight", "500");
-    await expect(page.locator("#type-override")).toHaveCSS("font-size", "40px");
-    await expect(page.getByRole("button", { name: "Typography control" })).toHaveCSS("font-size", "13px");
-    await expect(page.getByRole("button", { name: "Typography control" })).toHaveCSS("color", "rgb(0, 128, 0)");
-    if (consumer === "tailwind4") {
-      await page.setViewportSize({ width: 600, height: 800 });
-      await expect(page.locator("#type-responsive")).toHaveCSS("font-size", "16px");
-      await page.setViewportSize({ width: 1100, height: 800 });
-      await expect(page.locator("#type-responsive")).toHaveCSS("font-size", "32px");
-    }
-  });
-}
+test("shared typography roles compose and inherit scoped tokens", async ({ page }) => {
+  // Load generated output at runtime so type checking works before the build.
+  const { cn, Button }: typeof import("../src/index") = await import(
+    new URL("../dist/index.js", import.meta.url).href
+  );
+  const roles = ["display", "title", "body", "label", "caption", "eyebrow"];
+  const candidates = [...roles.map((role) => `text-${role}`), "text-secondary", "font-medium", "md:text-title"];
+  const css = await buildConsumerCss({ candidates });
+  const button = renderToStaticMarkup(createElement(Button, {
+    variant: "ghost", className: "text-label text-secondary",
+  }, "Typography control"));
+  await page.setContent(`<!doctype html>
+    <section data-theme="custom" data-color-scheme="light" style="--font-sans: Arial; --font-heading: Georgia; --font-size-xs: 1rem; --type-display-size: 2.5rem; --type-display-weight: 800; --type-title-size: 2rem; --base-gray-600: 120 100% 25%">
+      ${roles.map((role) => `<p id="type-${role}" class="${cn(`text-${role}`, "text-secondary")}">Shared typography</p>`).join("")}
+      <p id="type-override" class="text-display font-medium">Local weight</p>
+      <p id="type-responsive" class="text-body md:text-title">Responsive role</p>
+      ${button}
+    </section>`);
+  await page.addStyleTag({ content: css });
+  const display = page.locator("#type-display");
+  await expect(display).toHaveCSS("font-size", "40px");
+  await expect(display).toHaveCSS("font-family", "Georgia");
+  await expect(display).toHaveCSS("font-weight", "800");
+  await expect(display).toHaveCSS("line-height", "44px");
+  await expect(display).toHaveCSS("letter-spacing", "-1.6px");
+  await expect(display).toHaveCSS("color", "rgb(0, 128, 0)");
+  await expect(page.locator("#type-title")).toHaveCSS("font-size", "32px");
+  await expect(page.locator("#type-body")).toHaveCSS("font-size", "16px");
+  await expect(page.locator("#type-body")).toHaveCSS("line-height", "24px");
+  await expect(page.locator("#type-label")).toHaveCSS("font-size", "13px");
+  await expect(page.locator("#type-caption")).toHaveCSS("font-size", "16px");
+  await expect(page.locator("#type-caption")).toHaveCSS("font-family", "Arial");
+  await expect(page.locator("#type-eyebrow")).toHaveCSS("letter-spacing", "1.6px");
+  await expect(page.locator("#type-eyebrow")).toHaveCSS("text-transform", "none");
+  await expect(page.locator("#type-override")).toHaveCSS("font-weight", "500");
+  await expect(page.locator("#type-override")).toHaveCSS("font-size", "40px");
+  await expect(page.getByRole("button", { name: "Typography control" })).toHaveCSS("font-size", "13px");
+  await expect(page.getByRole("button", { name: "Typography control" })).toHaveCSS("color", "rgb(0, 128, 0)");
+  await page.setViewportSize({ width: 600, height: 800 });
+  await expect(page.locator("#type-responsive")).toHaveCSS("font-size", "16px");
+  await page.setViewportSize({ width: 1100, height: 800 });
+  await expect(page.locator("#type-responsive")).toHaveCSS("font-size", "32px");
+});
 
 test("popover cycles focus and allows outside interaction only in non-modal mode", async ({ page }) => {
   await page.goto("/iframe.html?id=components-popover--default&viewMode=story");
@@ -1652,60 +1649,59 @@ for (const environment of ["iOS browser tab", "iOS standalone", "iPadOS standalo
   });
 }
 
-for (const consumer of ["compiled", "tailwind4"]) {
-  test(`La Viuda keeps scoped surfaces and actions readable with ${consumer} CSS`, async ({ page }) => {
-    const api = await import(new URL("../dist/index.js", import.meta.url).href);
-    const css = consumer === "tailwind4"
-      ? await buildConsumerCss([
-        "surface-primary", "text-primary", "bg-primary", "text-primary-foreground",
-        "bg-secondary", "text-secondary-foreground", "bg-accent", "text-accent-foreground",
-        "hover:bg-accent", "hover:text-accent-foreground",
-      ], true, "la-viuda")
-      : readFileSync("dist/styles.css", "utf8") + readFileSync("dist/themes/la-viuda.css", "utf8");
-    await page.goto("/iframe.html");
-    await page.setContent(`
-      <div id="neutral" class="comal-ui surface-primary text-primary">Neutral</div>
-      <section id="brand" data-theme="la-viuda" data-color-scheme="light">
-        <div id="paper" class="comal-ui surface-primary text-primary">Paper</div>
-        <button class="comal-ui bg-primary text-primary-foreground">Continue</button>
-        ${renderToStaticMarkup(createElement(api.Button, { variant: "secondary" }, "Secondary action"))}
-        ${renderToStaticMarkup(createElement(api.Button, { variant: "outline" }, "Context action"))}
-        <div id="accent" class="bg-accent text-accent-foreground">Accent background</div>
-        <input aria-label="Native field" />
-      </section>`);
-    await page.addStyleTag({ content: css });
-    const paper = page.locator("#paper");
-    const action = page.getByRole("button", { name: "Continue" });
-    await expect(paper).toHaveCSS("background-color", "rgb(255, 244, 230)");
-    await expect(paper).toHaveCSS("color", "rgb(41, 37, 31)");
-    await expect(action).toHaveCSS("background-color", "rgb(169, 47, 25)");
-    await expect(action).toHaveCSS("color", "rgb(255, 244, 230)");
-    await page.locator("#brand").evaluate((element) => { element.dataset.colorScheme = "dark"; });
-    await expect(paper).toHaveCSS("background-color", "rgb(37, 31, 24)");
-    await expect(paper).toHaveCSS("color", "rgb(255, 244, 230)");
-    await expect(action).toHaveCSS("background-color", "rgb(243, 173, 155)");
-    await expect(action).toHaveCSS("color", "rgb(41, 37, 31)");
-    await expect(page.getByRole("textbox")).toHaveCSS("color-scheme", "dark");
-    await expect(page.locator("#neutral")).toHaveCSS("background-color", "rgb(255, 255, 255)");
-    for (const scheme of ["light", "dark"]) {
-      await page.locator("#brand").evaluate((element, value) => { element.dataset.colorScheme = value; }, scheme);
-      await page.mouse.move(0, 0);
-      const secondary = await page.getByRole("button", { name: "Secondary action", exact: true }).evaluate(
-        async (element) => {
-          await Promise.all(element.getAnimations().map((animation) => animation.finished));
-          return getComputedStyle(element).backgroundColor;
-        }
-      );
-      const accent = await page.locator("#accent").evaluate((element) => getComputedStyle(element).backgroundColor);
-      const contextAction = page.getByRole("button", { name: "Context action", exact: true });
-      await contextAction.hover();
-      await expect(contextAction).toHaveCSS("background-color", accent);
-      expect(accent).not.toBe(secondary);
-    }
-    await page.addStyleTag({ content: '[data-theme="la-viuda"] { --base-primary: 0 0% 100%; }' });
-    await expect(action).toHaveCSS("background-color", "rgb(255, 255, 255)");
+test("La Viuda keeps scoped surfaces and actions readable", async ({ page }) => {
+  const api = await import(new URL("../dist/index.js", import.meta.url).href);
+  const css = await buildConsumerCss({
+    candidates: [
+      "surface-primary", "text-primary", "bg-primary", "text-primary-foreground",
+      "bg-secondary", "text-secondary-foreground", "bg-accent", "text-accent-foreground",
+      "hover:bg-accent", "hover:text-accent-foreground",
+    ],
+    theme: "la-viuda",
   });
-}
+  await page.goto("/iframe.html");
+  await page.setContent(`
+    <div id="neutral" class="comal-ui surface-primary text-primary">Neutral</div>
+    <section id="brand" data-theme="la-viuda" data-color-scheme="light">
+      <div id="paper" class="comal-ui surface-primary text-primary">Paper</div>
+      <button class="comal-ui bg-primary text-primary-foreground">Continue</button>
+      ${renderToStaticMarkup(createElement(api.Button, { variant: "secondary" }, "Secondary action"))}
+      ${renderToStaticMarkup(createElement(api.Button, { variant: "outline" }, "Context action"))}
+      <div id="accent" class="bg-accent text-accent-foreground">Accent background</div>
+      <input aria-label="Native field" />
+    </section>`);
+  await page.addStyleTag({ content: css });
+  const paper = page.locator("#paper");
+  const action = page.getByRole("button", { name: "Continue" });
+  await expect(paper).toHaveCSS("background-color", "rgb(255, 244, 230)");
+  await expect(paper).toHaveCSS("color", "rgb(41, 37, 31)");
+  await expect(action).toHaveCSS("background-color", "rgb(169, 47, 25)");
+  await expect(action).toHaveCSS("color", "rgb(255, 244, 230)");
+  await page.locator("#brand").evaluate((element) => { element.dataset.colorScheme = "dark"; });
+  await expect(paper).toHaveCSS("background-color", "rgb(37, 31, 24)");
+  await expect(paper).toHaveCSS("color", "rgb(255, 244, 230)");
+  await expect(action).toHaveCSS("background-color", "rgb(243, 173, 155)");
+  await expect(action).toHaveCSS("color", "rgb(41, 37, 31)");
+  await expect(page.getByRole("textbox")).toHaveCSS("color-scheme", "dark");
+  await expect(page.locator("#neutral")).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  for (const scheme of ["light", "dark"]) {
+    await page.locator("#brand").evaluate((element, value) => { element.dataset.colorScheme = value; }, scheme);
+    await page.mouse.move(0, 0);
+    const secondary = await page.getByRole("button", { name: "Secondary action", exact: true }).evaluate(
+      async (element) => {
+        await Promise.all(element.getAnimations().map((animation) => animation.finished));
+        return getComputedStyle(element).backgroundColor;
+      }
+    );
+    const accent = await page.locator("#accent").evaluate((element) => getComputedStyle(element).backgroundColor);
+    const contextAction = page.getByRole("button", { name: "Context action", exact: true });
+    await contextAction.hover();
+    await expect(contextAction).toHaveCSS("background-color", accent);
+    expect(accent).not.toBe(secondary);
+  }
+  await page.addStyleTag({ content: '[data-theme="la-viuda"] { --base-primary: 0 0% 100%; }' });
+  await expect(action).toHaveCSS("background-color", "rgb(255, 255, 255)");
+});
 
 test("Comal workshop preferences use keyboard selection and native checkbox state", async ({ page }) => {
   await page.goto("/iframe.html?id=recipes-comal--default&viewMode=story");

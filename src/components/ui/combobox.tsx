@@ -442,7 +442,7 @@ const ComboboxContent = React.forwardRef<HTMLDivElement, ComboboxContentProps>(
                 aria-selected={context.selected?.value === option.value}
                 aria-disabled={option.disabled || display.creating || undefined}
                 data-highlighted={display.activeId === id ? "" : undefined}
-                className="comal-ui relative flex w-full cursor-default select-none items-center rounded-sm py-xs pl-xs pr-xl text-sm outline-none data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground aria-disabled:opacity-disabled"
+                className="comal-ui relative flex w-full cursor-default select-none items-center rounded-sm py-xs pl-xs pr-xl text-sm outline-hidden data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground aria-disabled:opacity-disabled"
                 onPointerMove={() => {
                   if (!option.disabled && !context.creating) context.setActiveId(id);
                 }}
@@ -458,7 +458,7 @@ const ComboboxContent = React.forwardRef<HTMLDivElement, ComboboxContentProps>(
           {display.createId && (
             <div id={display.createId} role="option" aria-selected="false"
               data-highlighted={display.activeId === display.createId ? "" : undefined}
-              className="comal-ui cursor-default select-none rounded-sm px-xs py-xs text-sm outline-none data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground"
+              className="comal-ui cursor-default select-none rounded-sm px-xs py-xs text-sm outline-hidden data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground"
               onPointerMove={() => context.setActiveId(display.createId)}
               onClick={() => context.select({ id: display.createId! })}
             >

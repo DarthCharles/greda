@@ -1,53 +1,27 @@
-import { readFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
+import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { compile as compilePackage } from "@tailwindcss/node";
+import { compile } from "@tailwindcss/node";
 import { Scanner } from "@tailwindcss/oxide";
-import { compile } from "tailwindcss-v4";
 
-// Resolve the real public CSS exports as a consumer's Tailwind build would.
-export async function buildConsumerCss(
-  candidates: string[],
-  components = false,
-  theme?: "cobalto" | "comal" | "matrix" | "la-viuda" | "workbench" | "ledger"
-) {
-  const compiler = await compile(
-    `@import "tailwindcss";
-${components ? '@import "@darthcharles/greda/styles.css" layer(components);' : ""}
-@import "@darthcharles/greda/tokens.css";
-${theme ? `@import "@darthcharles/greda/themes/${theme}.css";` : ""}`,
-    {
-      base: process.cwd(),
-      loadStylesheet: async (id, base) => {
-        const path =
-          id === "tailwindcss"
-            ? fileURLToPath(import.meta.resolve("tailwindcss-v4/index.css"))
-            : id.startsWith("@darthcharles/greda/")
-            ? fileURLToPath(import.meta.resolve(id))
-            : resolve(base, id);
-        return {
-          path,
-          base: dirname(path),
-          content: await readFile(path, "utf8"),
-        };
-      },
-    }
-  );
-  return compiler.build(candidates);
+// The bare package name still resolves to the legacy Tailwind 3 CLI.
+const tailwindCss = fileURLToPath(import.meta.resolve("tailwindcss-v4/index.css"));
+const tailwindImport = `@import "${tailwindCss}" source(none);`;
+
+export async function buildTailwindCss() {
+  const compiler = await compile(tailwindImport, { base: process.cwd(), onDependency() {} });
+  return compiler.build([]);
 }
 
-export async function buildPackageConsumerCss({
+export async function buildConsumerCss({
   candidates = [],
   theme,
 }: {
   candidates?: string[];
-  theme?: Parameters<typeof buildConsumerCss>[2];
+  theme?: "cobalto" | "comal" | "matrix" | "la-viuda" | "workbench" | "ledger";
 } = {}) {
   const base = process.cwd();
-  // In P1 the bare package name still resolves to the legacy Tailwind 3 CLI.
-  const tailwindCss = fileURLToPath(import.meta.resolve("tailwindcss-v4/index.css"));
-  const compiler = await compilePackage(
-    `@import "${tailwindCss}" source(none);
+  const compiler = await compile(
+    `${tailwindImport}
 @import "${resolve(base, "dist/tailwind.css")}";
 ${theme ? `@import "${resolve(base, "dist/themes", `${theme}.css`)}";` : ""}`,
     { base, onDependency() {} }

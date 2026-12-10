@@ -1,4 +1,15 @@
-/* Select the catalog's utility sources in the stylesheet itself so development
-   and static builds use the same configuration, including during hot reload. */
-@import "../src/styles/styles.css";
-@config "./tailwind.config.ts";
+@import "tailwindcss-v4/index.css";
+@import "../src/styles/tailwind.css";
+@import "../src/styles/themes/comal.css";
+@import "../src/styles/themes/cobalto.css";
+@import "../src/styles/themes/matrix.css";
+@import "../src/styles/themes/la-viuda.css";
+@import "../src/styles/themes/workbench.css";
+@import "../src/styles/themes/ledger.css";
+
+@source "../src/stories/Comal.stories.tsx";
+@source "../src/stories/Cobalto.stories.tsx";
+@source "../src/stories/Matrix.stories.tsx";
+@source "../src/stories/LaViuda.stories.tsx";
+@source "../src/stories/Workbench.stories.tsx";
+@source "../src/stories/Ledger.stories.tsx";

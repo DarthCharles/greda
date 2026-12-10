@@ -22,7 +22,7 @@ const SelectTrigger = React.forwardRef<
     ref={ref}
     className={cn(
       "comal-ui",
-      "flex h-xl w-full items-center justify-between whitespace-nowrap rounded-md border border-primary surface-raised px-sm py-xs text-sm shadow-sm ring-offset-background data-[placeholder]:text-muted focus:outline-none focus:ring-1 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-disabled aria-[invalid=true]:border-destructive [&>span]:line-clamp-1",
+      "flex h-xl w-full items-center justify-between whitespace-nowrap rounded-md border border-primary surface-raised px-sm py-xs text-sm shadow-sm ring-offset-background data-[placeholder]:text-muted focus:outline-hidden focus:ring-1 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-disabled aria-[invalid=true]:border-destructive [&>span]:line-clamp-1",
       className
     )}
     {...props}
@@ -142,7 +142,7 @@ const SelectItem = React.forwardRef<
     ref={ref}
     className={cn(
       "comal-ui",
-      "relative flex w-full cursor-default select-none items-center rounded-sm py-xs pl-xs pr-xl text-sm outline-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      "relative flex w-full cursor-default select-none items-center rounded-sm py-xs pl-xs pr-xl text-sm outline-hidden focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       className
     )}
     {...props}

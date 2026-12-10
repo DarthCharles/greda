@@ -79,7 +79,7 @@ const DateStrip = React.forwardRef<HTMLElement, DateStripProps>(
 DateStrip.displayName = "DateStrip";
 
 export const dateStripItemVariants = cva(
-  "comal-ui flex min-h-2xl flex-col items-center justify-center rounded-md border border-transparent py-2xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-disabled aria-disabled:opacity-disabled",
+  "comal-ui flex min-h-2xl flex-col items-center justify-center rounded-md border border-transparent py-2xs focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-disabled aria-disabled:opacity-disabled",
   {
     variants: {
       mode: {
