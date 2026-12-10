@@ -1,6 +1,6 @@
 {
   "name": "@darthcharles/greda",
-  "version": "3.4.0",
+  "version": "4.0.0",
   "description": "Generic React components with a complete, overridable base theme.",
   "type": "module",
   "license": "MIT",
