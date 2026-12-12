@@ -26,27 +26,30 @@
   --radius-lg: 1.5rem;
 }
 
-/* Warm charcoal and peach clay palette. Set both attributes on one boundary. */
+/* Warm charcoal and soft clay palette. Set both attributes on one boundary.
+   Neutrals share one warm hue. Brand and status colors are muted pastels at
+   similar lightness, so fills carry dark text and stay readable as text on
+   every dark surface without the glare of saturated color. */
 :where([data-theme="comal"][data-color-scheme="dark"]) {
   --base-white: 32 32% 94%;
   --base-black: 26 20% 16%;
   --base-gray-50: 32 38% 97%;
   --base-gray-100: 32 26% 88%;
   --base-gray-200: 30 14% 39%;
-  --base-gray-300: 32 19% 74%;
-  --base-gray-500: 30 16% 61%;
-  --base-gray-600: 30 13% 48%;
-  --base-gray-800: 26 16% 18%;
-  --base-gray-900: 26 18% 13%;
-  --base-primary: 18 75% 70%;
-  --base-primary-hover: 18 77% 78%;
-  --base-secondary: 27 18% 25%;
-  --base-tertiary: 90 20% 27%;
-  --base-accent: 20 28% 23%;
-  --base-destructive: 7 76% 83%;
-  --base-warning: 37 76% 67%;
-  --base-info: 198 48% 68%;
-  --base-success: 87 34% 64%;
+  --base-gray-300: 28 18% 74%;
+  --base-gray-500: 28 14% 61%;
+  --base-gray-600: 28 12% 48%;
+  --base-gray-800: 28 15% 18%;
+  --base-gray-900: 28 17% 12%;
+  --base-primary: 16 42% 72%;
+  --base-primary-hover: 16 42% 78%;
+  --base-secondary: 28 15% 23%;
+  --base-tertiary: 90 20% 25%;
+  --base-accent: 18 28% 30%;
+  --base-destructive: 5 62% 80%;
+  --base-warning: 38 58% 70%;
+  --base-info: 200 38% 72%;
+  --base-success: 88 28% 68%;
 
   /* The lighter clay meets text contrast on the olive tertiary surface. */
   --text-action: var(--base-primary-hover);
