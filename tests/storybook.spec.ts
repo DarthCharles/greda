@@ -276,8 +276,8 @@ for (const theme of ["base", "comal", "cobalto", "matrix", "la-viuda", "ledger"]
           ? scheme === "dark" ? "rgb(143, 179, 255)" : "rgb(7, 61, 181)"
           : theme === "comal"
           ? scheme === "dark"
-            ? "rgb(214, 170, 154)"
-            : "rgb(133, 58, 25)"
+            ? "rgb(219, 149, 128)"
+            : "rgb(155, 60, 34)"
           : scheme === "dark"
           ? "rgb(131, 176, 248)"
           : "rgb(23, 84, 207)"
@@ -344,8 +344,8 @@ test("drawer scrolls on a short viewport and themes its native backdrop with pub
   await expect(drawer).toBeVisible();
   expect(await drawer.evaluate((element) =>
     getComputedStyle(element, "::backdrop").backgroundColor
-  )).toBe("rgba(49, 40, 33, 0.7)");
-  await expect(panel).toHaveCSS("background-color", "rgb(36, 30, 25)");
+  )).toBe("rgba(36, 32, 30, 0.7)");
+  await expect(panel).toHaveCSS("background-color", "rgb(29, 27, 25)");
   await expect(panel).toHaveCSS("border-top-left-radius", "24px");
   await expect(panel).toHaveCSS("animation-name", "none");
   const bounds = await panel.boundingBox();
@@ -1166,20 +1166,20 @@ test("category color roles stay independent", async ({ page }) => {
       await page.addStyleTag({ content: css });
       const dark = scheme === "dark";
       const surface = theme === "comal"
-        ? dark ? "rgb(36, 30, 25)" : "rgb(245, 240, 235)"
+        ? dark ? "rgb(29, 27, 25)" : "rgb(246, 244, 238)"
         : dark ? "rgb(16, 20, 30)" : "rgb(255, 255, 255)";
       const text = theme === "comal"
-        ? dark ? "rgb(245, 240, 235)" : "rgb(49, 40, 33)"
+        ? dark ? "rgb(246, 244, 238)" : "rgb(36, 32, 30)"
         : dark ? "rgb(255, 255, 255)" : "rgb(15, 23, 41)";
       const border = theme === "comal"
-        ? dark ? "rgb(137, 121, 108)" : "rgb(113, 99, 86)"
+        ? dark ? "rgb(127, 120, 113)" : "rgb(115, 108, 100)"
         : dark ? "rgb(135, 145, 166)" : "rgb(108, 121, 147)";
       const roles = page.locator("#roles");
       await expect(roles).toHaveCSS("background-color", surface);
       await expect(roles).toHaveCSS("color", text);
       await expect(roles).toHaveCSS("border-color", border);
       const tertiary = theme === "comal"
-        ? dark ? "rgb(64, 77, 51)" : "rgb(206, 216, 196)"
+        ? dark ? "rgb(61, 73, 49)" : "rgb(206, 217, 196)"
         : dark ? "rgb(28, 41, 64)" : "rgb(239, 246, 255)";
       await expect(page.locator("#tertiary")).toHaveCSS("background-color", tertiary);
       await expect(page.locator("#tertiary")).toHaveCSS("color", text);
@@ -1199,13 +1199,13 @@ test("category color roles stay independent", async ({ page }) => {
       expect(accent).not.toBe(secondary);
       await expect(page.locator("#scoped-tertiary")).toHaveCSS("background-color", "rgb(0, 128, 0)");
       const action = theme === "comal"
-        ? dark ? "rgb(214, 170, 154)" : "rgb(133, 58, 25)"
+        ? dark ? "rgb(219, 149, 128)" : "rgb(155, 60, 34)"
         : dark ? "rgb(131, 176, 248)" : "rgb(23, 84, 207)";
       await expect(page.locator("#brand")).toHaveCSS("background-color", action);
       await expect(page.locator("#component")).toHaveCSS("background-color", action);
       const actionForeground = dark
-        ? theme === "comal" ? "rgb(49, 40, 33)" : "rgb(15, 23, 41)"
-        : theme === "comal" ? "rgb(245, 240, 235)" : "rgb(255, 255, 255)";
+        ? theme === "comal" ? "rgb(36, 32, 30)" : "rgb(15, 23, 41)"
+        : theme === "comal" ? "rgb(246, 244, 238)" : "rgb(255, 255, 255)";
       await expect(page.locator("#component")).toHaveCSS("color", actionForeground);
       await expect(page.locator("#inverse")).toHaveCSS("background-color", text);
       await expect(page.locator("#inverse")).toHaveCSS("color", actionForeground);
@@ -1316,9 +1316,9 @@ test("Comal's public CSS import preserves readable primary and hover states with
   for (const scheme of ["light", "dark"]) {
     await page.mouse.move(1000, 700);
     await page.locator("section").evaluate((element, value) => { element.dataset.colorScheme = value; }, scheme);
-    await expect(button).toHaveCSS("background-color", scheme === "light" ? "rgb(133, 58, 25)" : "rgb(214, 170, 154)");
+    await expect(button).toHaveCSS("background-color", scheme === "light" ? "rgb(155, 60, 34)" : "rgb(219, 149, 128)");
     await button.hover();
-    await expect(button).toHaveCSS("background-color", scheme === "light" ? "rgb(120, 52, 23)" : "rgb(222, 188, 175)");
+    await expect(button).toHaveCSS("background-color", scheme === "light" ? "rgb(134, 52, 29)" : "rgb(227, 172, 156)");
     const results = await new AxeBuilder({ page })
       .include("section")
       .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
@@ -1517,7 +1517,7 @@ test("popover and dropdown menu inherit scoped portal tokens using published CSS
   });
   await trigger.click();
   const content = page.getByRole("dialog", { name: "Scoped details" });
-  await expect(content).toHaveCSS("background-color", "rgb(53, 45, 39)");
+  await expect(content).toHaveCSS("background-color", "rgb(46, 43, 41)");
   await expect(content).toHaveCSS("z-index", "60");
   await expect(content).toHaveAttribute("data-side", "top");
   await expect(content).toBeVisible();
@@ -1534,7 +1534,7 @@ test("popover and dropdown menu inherit scoped portal tokens using published CSS
   await page.getByRole("button", { name: "Scoped actions" }).click();
   const menu = page.getByRole("menu", { name: "Scoped actions" });
   await expect(menu).toBeVisible();
-  await expect(menu).toHaveCSS("background-color", "rgb(53, 45, 39)");
+  await expect(menu).toHaveCSS("background-color", "rgb(46, 43, 41)");
   await expect(menu).toHaveCSS("border-top-left-radius", "12px");
 });
 
