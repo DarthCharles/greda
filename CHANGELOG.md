@@ -1,5 +1,22 @@
 # @darthcharles/greda
 
+## 5.1.0
+
+### Minor Changes
+
+- 1b41d04: Add `sticky` to `ItemGroupHeader`. The header stays at the top of its scroll area
+  until its group ends. It uses the page background by default; pass a `bg-*` class
+  when the list sits on another surface.
+
+### Patch Changes
+
+- 1b41d04: Give `IndexRail` marks one size and the theme's small radius, so the active mark
+  no longer changes shape with each letter. Available marks use the text color with
+  an accent hover, and only the active mark uses the primary color pair.
+
+  Marks have more space between them. A 26-letter rail is 520px tall instead of
+  about 390px at default spacing, so check rails in short containers.
+
 ## 5.0.0
 
 ### Major Changes
