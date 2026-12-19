@@ -13,16 +13,15 @@ const meta = {
   title: "Components/Collapsible",
   component: Collapsible,
   subcomponents: { CollapsibleTrigger, CollapsibleContent },
-  tags: ["autodocs"],
   args: { disabled: false },
   argTypes: {
     open: {
       description: "Whether the panel is expanded in controlled mode. Update it in onOpenChange.",
-      control: "boolean",
+      control: false,
     },
     defaultOpen: {
       description: "Initial expanded state in uncontrolled mode.",
-      control: "boolean",
+      control: false,
       table: { defaultValue: { summary: "false" } },
     },
     onOpenChange: {
@@ -49,6 +48,7 @@ Use CollapsibleTrigger asChild with Button for its variants and sizes. All parts
     },
   },
 } satisfies Meta<typeof Collapsible>;
+
 export default meta;
 type Story = StoryObj<typeof meta>;
 
@@ -60,8 +60,8 @@ export const Default: Story = {
       </CollapsibleTrigger>
       <CollapsibleContent>
         <div className="catalog-field">
-          <Label htmlFor="delivery-note">Where should we leave your order?</Label>
-          <Input id="delivery-note" placeholder="For example, by the side door" />
+          <Label htmlFor="collapsible-delivery-note">Where should we leave your order?</Label>
+          <Input id="collapsible-delivery-note" placeholder="For example, by the side door" />
         </div>
       </CollapsibleContent>
       <Button variant="secondary">Continue</Button>
@@ -71,6 +71,7 @@ export const Default: Story = {
 
 export const DefaultOpen: Story = {
   parameters: {
+    controls: { disable: true },
     docs: {
       description: {
         story: `Set defaultOpen to show the panel initially. A bare CollapsibleTrigger is a non-submit button with focus and disabled styles. With asChild, the supplied element keeps its native semantics.
@@ -91,6 +92,7 @@ Content stays in document flow, inherits the surrounding theme, and adds no fixe
 
 export const Controlled: Story = {
   parameters: {
+    controls: { disable: true },
     docs: { description: { story: "Use open and onOpenChange to keep expanded state in your application. Toggle Gift options to update the status below." } },
   },
   render: function ControlledExample() {
@@ -103,8 +105,8 @@ export const Controlled: Story = {
         <CollapsibleContent>
           <div className="catalog-stack">
             <div className="catalog-field">
-              <Label htmlFor="gift-message">Gift message</Label>
-              <Input id="gift-message" />
+              <Label htmlFor="collapsible-gift-message">Gift message</Label>
+              <Input id="collapsible-gift-message" />
             </div>
             <p>Gift messages are included on a separate card.</p>
           </div>
@@ -117,6 +119,7 @@ export const Controlled: Story = {
 
 export const Disabled: Story = {
   parameters: {
+    controls: { disable: true },
     docs: { description: { story: "Set disabled on Collapsible to prevent trigger activation, including when composed with Button. Explain unavailable options outside the closed panel." } },
   },
   render: () => (
@@ -132,6 +135,7 @@ export const Disabled: Story = {
 
 export const DisabledOpen: Story = {
   parameters: {
+    controls: { disable: true },
     docs: { description: { story: "Disabling an expanded disclosure preserves its state. Details stay visible while the trigger is unavailable." } },
   },
   render: () => (

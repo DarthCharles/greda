@@ -15,7 +15,6 @@ import { ChevronRight } from "../icons";
 const meta = {
   title: "Components/Item",
   component: Item,
-  tags: ["autodocs"],
   args: { variant: "default", size: "default" },
   argTypes: {
     variant: {
@@ -57,6 +56,9 @@ export const Default: Story = {
 };
 
 export const LinkWithChevron: Story = {
+  parameters: {
+    docs: { description: { story: "Tab to the row and press Enter to follow the link. The chevron is decorative." } },
+  },
   render: (args) => (
     <Item {...args} asChild>
       <a href="#">
@@ -67,9 +69,6 @@ export const LinkWithChevron: Story = {
       </a>
     </Item>
   ),
-  parameters: {
-    docs: { description: { story: "Tab to the row and press Enter to follow the link. The chevron is decorative." } },
-  },
 };
 
 const statusBadges = (
@@ -102,6 +101,14 @@ const groups = [
 ];
 
 export const GroupedList: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story: "Use one ItemGroupHeader per group. Its title labels the group automatically. The count appears beside the heading, and a consumer-supplied accessible name takes precedence. In a scrolling list, set sticky on the header to keep it in view until its group ends. It uses the page background, so pass a bg-* class on another surface, and set scroll-margin-top on the rows so keyboard focus stays visible below it.",
+      },
+    },
+  },
   render: () => (
     <div className="catalog-stack">
       {groups.map(({ title, links }) => (
@@ -119,13 +126,6 @@ export const GroupedList: Story = {
       ))}
     </div>
   ),
-  parameters: {
-    docs: {
-      description: {
-        story: "Use one ItemGroupHeader per group. Its title labels the group automatically. The count appears beside the heading, and a consumer-supplied accessible name takes precedence. In a scrolling list, set sticky on the header to keep it in view until its group ends. It uses the page background, so pass a bg-* class on another surface, and set scroll-margin-top on the rows so keyboard focus stays visible below it.",
-      },
-    },
-  },
 };
 
 export const LongTitle: Story = {

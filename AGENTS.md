@@ -160,6 +160,71 @@ Preserve the declared compatibility with React 18 and 19.
 - Update stories and README when changing public usage. Preserve story IDs used
   by Playwright or update their references in the same change.
 
+### Story file conventions
+
+These apply to every `Components/*` story. `Input.stories.tsx` is the reference
+for a single element, `Dialog.stories.tsx` for a composed component, and
+`Toggle.stories.tsx` for stories that need only args. When you edit a story that
+does not follow these conventions, bring the whole file in line.
+
+```tsx
+const meta = {
+  title: "Components/Input",
+  component: Input,
+  args: { disabled: false },
+  argTypes: { /* one entry per prop readers need */ },
+  parameters: { docs: { description: { component: "…" } } },
+} satisfies Meta<typeof Input>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Disabled: Story = {
+  args: { disabled: true },
+  parameters: {
+    docs: { description: { story: "…" } },
+  },
+  render: (args) => ( /* … */ ),
+};
+```
+
+- **Order:** write meta keys as `title`, `component`, `subcomponents`, `args`,
+  `argTypes`, `parameters`, and story keys as `name`, `args`, `parameters`,
+  `render`. Omit keys you do not need. Do not add `tags: ["autodocs"]`; the
+  preview sets it. Only theme recipes and catalog pages opt out with
+  `!autodocs`.
+- **Args:** put the state a story demonstrates in `args`, then spread `args` onto
+  the documented component in `render`. Skip `render` when args are enough.
+  If a story cannot use args, such as a variant comparison, set
+  `controls: { disable: true }` in its `parameters`. Never leave a control that
+  does nothing.
+- **Props table:** Storybook omits props inherited from Radix and native
+  elements, so the table can be empty. Add those props to `argTypes` with a
+  description, a control, and the default. Cover the props readers need and
+  leave out the rest of the native API.
+- **State props:** set `control: false` on controlled and initial state
+  (`value`, `defaultValue`, `open`, `defaultOpen`, `checked`) because changing
+  them after mount has no effect or freezes the example. `Drawer` remounts with
+  `key` to support its `defaultOpen` control.
+- **Names:** start with `Default`, then use the shared names that apply:
+  `Variants`, `Sizes`, `Controlled`, `Disabled`, `Loading`, `Invalid`. Name
+  other stories after what they show. Do not rename an existing export to fit;
+  that changes its story ID.
+- **Descriptions:** give every story except `Default` a
+  `docs.description.story`.
+- **Element IDs:** prefix form control and message IDs with the component name,
+  as in `input-error`. The docs page renders every story together, so a
+  repeated ID connects a label to the wrong field. Pass an `id` to example
+  components that render in more than one story.
+- **Example components:** name them `SomethingExample`, declare them between
+  `type Story` and the first story that uses them, and accept the component's
+  props. For state used by one story, use a named function in `render`, such as
+  `render: function ControlledExample(args)`.
+
+After editing a story, open its docs page. Check that the props table has rows,
+each control changes the default example, and clicking each label focuses its
+own field.
+
 ### Component documentation patterns
 
 - Keep scoped-theme usage in the shared introduction and theme recipe guides.
@@ -168,9 +233,11 @@ Preserve the declared compatibility with React 18 and 19.
 - Use the shared autodocs page in `.storybook/preview.tsx`: introduction, default
   example, component props, then named examples. Do not introduce a component-specific
   docs layout when the shared page covers the component.
-- Follow `Input.stories.tsx`, `Select.stories.tsx`, and `Button.stories.tsx`:
-  keep the component introduction focused on purpose, essential composition,
-  labeling, and keyboard behavior. Avoid a single paragraph listing the entire API.
+- Keep the component introduction focused on purpose, essential composition,
+  labeling, and keyboard behavior. Use a second paragraph for keyboard behavior
+  when the first covers composition. Leave out implementation history, token
+  names, and theme details unless readers must act on them. Avoid a single
+  paragraph listing the entire API.
 - Put prop-specific contracts, defaults, and composition caveats in `argTypes`,
   as Button does. Describe the prop on the component that owns it; do not present
   child props as root props. Supply explicit controls and defaults where useful.

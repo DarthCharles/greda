@@ -5,7 +5,6 @@ import { ToggleGroup, ToggleGroupItem } from "../index";
 const meta = {
   title: "Components/Toggle Group",
   component: ToggleGroup,
-  tags: ["autodocs"],
   argTypes: {
     type: {
       description: "Use single to allow one pressed item or multiple to allow several.",
@@ -25,7 +24,11 @@ const meta = {
     defaultValue: { description: "Initial selection for an uncontrolled group.", control: false },
     onValueChange: { description: "Receives the current selection when it changes." },
     disabled: { description: "Disables the entire group. Set disabled on ToggleGroupItem to disable one choice." },
-    asChild: { control: false },
+    asChild: {
+      description: "Applies the group's props and ref to one child element.",
+      control: false,
+      table: { defaultValue: { summary: "false" } },
+    },
   },
   parameters: {
     docs: {
@@ -98,6 +101,9 @@ export const MultipleSelection: Story = {
 
 export const WrappingChips: Story = {
   args: { type: "multiple", variant: "outline", size: "sm" },
+  parameters: {
+    docs: { description: { story: "Chips wrap within the available width and keep their full hit areas on each row." } },
+  },
   render: ({ variant, size, disabled }) => (
     <div className="catalog-field" style={{ maxWidth: "16rem" }}>
       <ToggleGroup type="multiple" aria-label="Topics" variant={variant} size={size} disabled={disabled} defaultValue={["Design"]}>
@@ -107,9 +113,6 @@ export const WrappingChips: Story = {
       </ToggleGroup>
     </div>
   ),
-  parameters: {
-    docs: { description: { story: "Chips wrap within the available width and keep their full hit areas on each row." } },
-  },
 };
 
 export const Disabled: Story = {

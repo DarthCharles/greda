@@ -6,8 +6,7 @@ import { Plus } from "../icons";
 const meta = {
   title: "Components/Button",
   component: Button,
-  tags: ["autodocs"],
-  args: { variant: "default", size: "default", loading: false, asChild: false },
+  args: { variant: "default", size: "default", loading: false },
   argTypes: {
     variant: {
       description: "Visual emphasis. Choose a variant by the action's role, as described above.",
@@ -33,6 +32,7 @@ const meta = {
     },
     asChild: {
       description: "Compose styles and props onto one child element. The child keeps its semantics; disabled and loading do not prevent link navigation.",
+      control: false,
       table: { defaultValue: { summary: "false" } },
     },
   },
@@ -40,7 +40,7 @@ const meta = {
     docs: {
       description: {
         component:
-          `Use Button for actions. Enter or Space activates a focused native button. Use the toolbar to compare themes and color schemes.
+          `Use Button for actions. Press Enter or Space to activate a focused native button.
 
 ### Choose a variant
 
@@ -51,21 +51,24 @@ const meta = {
 - **destructive:** an action that removes data or has a destructive consequence. Explain the consequence and provide confirmation or undo when appropriate.
 - **link:** an inline action with link-like styling. This variant changes appearance, not HTML semantics; use an anchor with asChild for navigation.
 
-### Forms, loading, and links
+### Forms and links
 
-Button defaults to type="button", variant="default", and size="default". Set type="submit" explicitly to submit a form. Native button props, events, aria-* attributes, data-* attributes, and refs are supported.
-
-Loading sets aria-busy and disables native buttons to prevent repeated activation. Provide a useful label such as Saving…; loading does not insert a spinner. Use disabled for unavailable native actions.
-
-Use asChild with a single anchor for navigation. The anchor keeps link semantics: disabled and loading do not prevent navigation or guarantee a disabled link. Use buttonVariants to style a standalone element while retaining its semantics.`,
+Set type="submit" explicitly to submit a form. Use asChild with a single anchor for navigation, or buttonVariants to style a standalone element while keeping its semantics.`,
       },
     },
   },
 } satisfies Meta<typeof Button>;
+
 export default meta;
 type Story = StoryObj<typeof meta>;
+
 export const Default: Story = { args: { children: "Continue" } };
+
 export const Variants: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: { description: { story: "Compare the emphasis of each variant. Use one default button for the main action in a group." } },
+  },
   render: () => (
     <div className="catalog-row">
       {(
@@ -85,7 +88,12 @@ export const Variants: Story = {
     </div>
   ),
 };
+
 export const Sizes: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: { description: { story: "Use icon for a square button and give it an aria-label." } },
+  },
   render: () => (
     <div className="catalog-row">
       <Button size="sm">Small</Button>
@@ -97,8 +105,10 @@ export const Sizes: Story = {
     </div>
   ),
 };
+
 export const ActionHierarchy: Story = {
   parameters: {
+    controls: { disable: true },
     docs: {
       description: {
         story:
@@ -136,11 +146,26 @@ export const ActionHierarchy: Story = {
     );
   },
 };
+
 export const Disabled: Story = {
   args: { children: "Unavailable", disabled: true },
+  parameters: {
+    docs: { description: { story: "A disabled button cannot be focused or activated." } },
+  },
 };
-export const Loading: Story = { args: { children: "Saving…", loading: true } };
+
+export const Loading: Story = {
+  args: { children: "Saving…", loading: true },
+  parameters: {
+    docs: { description: { story: "Loading sets aria-busy and prevents repeated activation. Change the label to describe the work in progress." } },
+  },
+};
+
 export const Link: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: { description: { story: "Use asChild with one anchor for navigation. The anchor keeps its link semantics." } },
+  },
   render: () => (
     <Button asChild>
       <a href="#example">Read more</a>
@@ -149,6 +174,7 @@ export const Link: Story = {
 };
 
 export const PressFeedback: Story = {
+  args: { children: "Press and hold" },
   parameters: {
     docs: {
       description: {
@@ -157,10 +183,13 @@ export const PressFeedback: Story = {
       },
     },
   },
-  args: { children: "Press and hold" },
 };
 
 export const VariantHelper: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: { description: { story: "Use buttonVariants to style an element without rendering Button." } },
+  },
   render: () => (
     <a href="#example" className={buttonVariants({ variant: "outline" })}>
       Link styled with buttonVariants
@@ -170,6 +199,7 @@ export const VariantHelper: Story = {
 
 export const SharedUtilities: Story = {
   parameters: {
+    controls: { disable: true },
     docs: {
       description: {
         story:
@@ -194,6 +224,7 @@ export const SharedUtilities: Story = {
 
 export const ToggleSelection: Story = {
   parameters: {
+    controls: { disable: true },
     docs: {
       description: {
         story:

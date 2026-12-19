@@ -1,28 +1,74 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Popover, PopoverTrigger, PopoverContent, PopoverClose, PopoverAnchor, Button, Input, Label } from "../index";
+import {
+  Button,
+  Input,
+  Label,
+  Popover,
+  PopoverAnchor,
+  PopoverClose,
+  PopoverContent,
+  PopoverTrigger,
+} from "../index";
 
 const meta = {
   title: "Components/Popover",
   component: Popover,
-  args: { children: undefined },
-  tags: ["autodocs"],
+  args: { placement: "bottom", sideOffset: 4, modal: false, children: undefined },
+  argTypes: {
+    children: { control: false },
+    open: {
+      description: "Controlled visibility. Update it in onOpenChange.",
+      control: false,
+    },
+    defaultOpen: {
+      description: "Initial visibility in uncontrolled mode.",
+      control: false,
+      table: { defaultValue: { summary: "false" } },
+    },
+    onOpenChange: { description: "Called with the next visibility state when the popover opens or dismisses." },
+    modal: {
+      description: "Traps focus and blocks outside interaction. Include a PopoverClose control when true.",
+      control: "boolean",
+      table: { defaultValue: { summary: "false" } },
+    },
+    placement: {
+      description: "Preferred side, with optional -start or -end alignment. The popover moves to another side when space runs out.",
+      control: "select",
+      options: [
+        "top", "top-start", "top-end",
+        "right", "right-start", "right-end",
+        "bottom", "bottom-start", "bottom-end",
+        "left", "left-start", "left-end",
+      ],
+      table: { defaultValue: { summary: "bottom" } },
+    },
+    sideOffset: {
+      description: "Gap in pixels between the trigger or anchor and the content.",
+      control: "number",
+      table: { defaultValue: { summary: "4" } },
+    },
+  },
   parameters: {
     docs: {
       description: {
-        component: "Adapted from shadcn/ui New York, built on Radix. Tab and Shift+Tab cycle through content controls. Enter, Space, or click toggles the trigger; Escape, outside press, or focus leaving dismisses it. Focus moves into the content and returns to the trigger on Escape or close. Non-modal by default and allows outside interaction; modal traps focus, blocks outside interaction, and requires a close control. Give content an aria-label or aria-labelledby. Root placement accepts a side with optional -start or -end alignment; sideOffset controls the gap. Content also accepts Radix side, align, collision, and autofocus options. Set width with className; content scrolls within available viewport space. Use container for scoped themes and PopoverAnchor to position against an element other than the trigger. Entrance and exit animations respect reduced motion. Triggers accept native disabled and asChild; loading can be composed with Button. No visual variants.",
+        component:
+          `Use Popover to show details or a few controls next to their trigger. Compose PopoverTrigger and PopoverContent, and give the content an aria-label or aria-labelledby. Set its width with className; long content scrolls within the viewport. For a longer task, use Dialog or Drawer.
+
+Press Enter or Space on the trigger to open the popover and move focus into it. Tab and Shift+Tab cycle through its controls. Press Escape to close it and return focus to the trigger. Clicking outside also dismisses it.`,
       },
     },
   },
 } satisfies Meta<typeof Popover>;
+
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  render: () => (
+  render: (args) => (
     <div className="catalog-stack">
       <Button variant="outline">Continue editing</Button>
-      <Popover>
+      <Popover {...args}>
         <PopoverTrigger asChild><Button variant="outline">Edit dimensions</Button></PopoverTrigger>
         <PopoverContent aria-label="Dimensions">
           <div className="catalog-stack">
@@ -39,10 +85,15 @@ export const Default: Story = {
 };
 
 export const Controlled: Story = {
-  render: function ControlledExample() {
+  args: { placement: "right-start", sideOffset: 8 },
+  parameters: {
+    docs: { description: { story: "Use open and onOpenChange to keep visibility in application state. This example opens to the right, aligned with the start of the trigger." } },
+  },
+  render: function ControlledExample(args) {
     const [open, setOpen] = useState(false);
+
     return (
-      <Popover open={open} onOpenChange={setOpen} placement="right-start" sideOffset={8}>
+      <Popover {...args} open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild><Button variant="outline">Details</Button></PopoverTrigger>
         <PopoverContent aria-label="Details">
           <p>Controlled state, aligned to the start of the trigger.</p>
@@ -54,8 +105,12 @@ export const Controlled: Story = {
 };
 
 export const CustomAnchor: Story = {
-  render: () => (
-    <Popover placement="bottom-start">
+  args: { placement: "bottom-start" },
+  parameters: {
+    docs: { description: { story: "Wrap an element in PopoverAnchor to position the content against it instead of the trigger." } },
+  },
+  render: (args) => (
+    <Popover {...args}>
       <PopoverAnchor asChild>
         <section className="catalog-stack" aria-label="Delivery card">
           <PopoverTrigger asChild><Button variant="outline">Delivery details</Button></PopoverTrigger>
@@ -71,8 +126,12 @@ export const CustomAnchor: Story = {
 };
 
 export const Modal: Story = {
-  render: () => (
-    <Popover modal>
+  args: { modal: true },
+  parameters: {
+    docs: { description: { story: "Set modal to keep focus inside and block outside interaction until the popover closes." } },
+  },
+  render: (args) => (
+    <Popover {...args}>
       <PopoverTrigger asChild><Button>Review changes</Button></PopoverTrigger>
       <PopoverContent aria-label="Review changes">
         <p>Focus stays here until you close the popover.</p>
@@ -83,8 +142,11 @@ export const Modal: Story = {
 };
 
 export const Disabled: Story = {
-  render: () => (
-    <Popover>
+  parameters: {
+    docs: { description: { story: "Disable the trigger to prevent the popover from opening. With asChild, set disabled on the composed Button." } },
+  },
+  render: (args) => (
+    <Popover {...args}>
       <PopoverTrigger asChild><Button disabled>Unavailable</Button></PopoverTrigger>
       <PopoverContent aria-label="Unavailable details">Details</PopoverContent>
     </Popover>

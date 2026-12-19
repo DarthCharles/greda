@@ -1,32 +1,43 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
+  Button,
   Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
-  CardDescription,
-  CardContent,
-  CardFooter,
-  Button,
 } from "../index";
 
 const meta = {
   title: "Components/Card",
   component: Card,
-  tags: ["autodocs"],
+  argTypes: {
+    className: {
+      description: "Adds or replaces classes on the card surface. Each card part also accepts className.",
+      control: "text",
+    },
+    children: {
+      description: "Card parts or your own content.",
+      control: false,
+    },
+  },
   parameters: {
     docs: {
       description: {
         component:
-          "Use Card to group related content and actions. CardTitle uses the theme's title typography at the large text size. When it serves as a section heading, give it role=\"heading\" and the appropriate aria-level. Keep actions inside accessible controls.",
+          "Use Card to group related content and actions. Compose it from CardHeader, CardTitle, CardDescription, CardContent, and CardFooter. When CardTitle serves as a section heading, give it role=\"heading\" and the appropriate aria-level. The card itself is not interactive; put actions in buttons or links inside it.",
       },
     },
   },
 } satisfies Meta<typeof Card>;
+
 export default meta;
 type Story = StoryObj<typeof meta>;
+
 export const Default: Story = {
-  render: () => (
-    <Card style={{ maxWidth: 400 }}>
+  render: (args) => (
+    <Card {...args} style={{ maxWidth: 400 }}>
       <CardHeader>
         <CardTitle role="heading" aria-level={2}>Workspace</CardTitle>
         <CardDescription>A shared place for your team.</CardDescription>

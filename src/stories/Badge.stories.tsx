@@ -6,15 +6,7 @@ const variants = ["default", "secondary", "outline", "destructive", "warning", "
 const meta = {
   title: "Components/Badge",
   component: Badge,
-  tags: ["autodocs"],
-  parameters: {
-    docs: {
-      description: {
-        component:
-          "Use Badge for short, noninteractive labels. Include visible text that communicates the status, such as ‘Payment due’ or ‘Verified’. Use the toolbar to preview labels in light and dark mode.",
-      },
-    },
-  },
+  args: { variant: "default" },
   argTypes: {
     variant: {
       control: "select",
@@ -23,12 +15,24 @@ const meta = {
       table: { defaultValue: { summary: "default" } },
     },
   },
+  parameters: {
+    docs: {
+      description: {
+        component:
+          "Use Badge for short, noninteractive labels. Include visible text that communicates the status, such as ‘Payment due’ or ‘Verified’.",
+      },
+    },
+  },
 } satisfies Meta<typeof Badge>;
+
 export default meta;
 type Story = StoryObj<typeof meta>;
+
 export const Default: Story = { args: { children: "Active" } };
+
 export const Variants: Story = {
   parameters: {
+    controls: { disable: true },
     docs: {
       description: {
         story: "Use warning for an item that needs attention, info for an update, and success for a confirmed outcome.",

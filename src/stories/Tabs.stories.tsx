@@ -1,24 +1,57 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "../index";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../index";
 
 const meta = {
   title: "Components/Tabs",
   component: Tabs,
-  tags: ["autodocs"],
+  args: { orientation: "horizontal", activationMode: "automatic" },
+  argTypes: {
+    value: {
+      description: "Selected tab in controlled mode. Update it in onValueChange.",
+      control: false,
+    },
+    defaultValue: {
+      description: "Initially selected tab in uncontrolled mode.",
+      control: false,
+    },
+    onValueChange: { description: "Called with the tab's value when selection changes." },
+    orientation: {
+      description: "Sets which arrow keys move between tabs. Use vertical for Up and Down.",
+      control: "select",
+      options: ["horizontal", "vertical"],
+      table: { defaultValue: { summary: "horizontal" } },
+    },
+    activationMode: {
+      description: "Automatic selects a tab when it receives focus. Use manual for panels that are expensive to show, so Enter or Space selects the focused tab.",
+      control: "select",
+      options: ["automatic", "manual"],
+      table: { defaultValue: { summary: "automatic" } },
+    },
+    asChild: {
+      description: "Applies the root's props and ref to one child element.",
+      control: false,
+      table: { defaultValue: { summary: "false" } },
+    },
+  },
   parameters: {
     docs: {
       description: {
         component:
-          'Arrow keys move between tabs; Home/End select the first/last enabled tab. Vertical orientation uses Up/Down. Disabled triggers are skipped. Use activationMode="manual" for expensive panels. Loading/error content belongs inside panels. Theme colors and radii follow tokens.',
+          `Use Tabs to switch between related panels in the same place. Give TabsList an accessible name, and match each TabsTrigger value to a TabsContent value.
+
+Use the arrow keys to move between tabs, and Home or End to reach the first or last enabled tab. Disabled tabs are skipped. Show loading and error content inside the panel it belongs to.`,
       },
     },
   },
 } satisfies Meta<typeof Tabs>;
+
 export default meta;
 type Story = StoryObj<typeof meta>;
+
 export const Default: Story = {
-  render: () => (
-    <Tabs defaultValue="overview">
+  args: { defaultValue: "overview" },
+  render: (args) => (
+    <Tabs {...args}>
       <TabsList aria-label="Workspace sections">
         <TabsTrigger value="overview">Overview</TabsTrigger>
         <TabsTrigger value="activity">Activity</TabsTrigger>
@@ -31,9 +64,14 @@ export const Default: Story = {
     </Tabs>
   ),
 };
+
 export const Vertical: Story = {
-  render: () => (
-    <Tabs defaultValue="one" orientation="vertical">
+  args: { defaultValue: "one", orientation: "vertical" },
+  parameters: {
+    docs: { description: { story: "Set orientation to vertical and use the Up and Down arrow keys to move between tabs." } },
+  },
+  render: (args) => (
+    <Tabs {...args}>
       <TabsList aria-label="Sections">
         <TabsTrigger value="one">First</TabsTrigger>
         <TabsTrigger value="two">Second</TabsTrigger>

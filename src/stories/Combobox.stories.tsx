@@ -1,10 +1,21 @@
 import { useId, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
-  Combobox, ComboboxInput, ComboboxContent, Label, Button,
-  Dialog, DialogTrigger, DialogContent, DialogTitle,
-  Drawer, DrawerTrigger, DrawerContent, DrawerTitle, DrawerClose,
+  Button,
+  Combobox,
+  ComboboxContent,
+  ComboboxInput,
   type ComboboxOption,
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogTrigger,
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerTitle,
+  DrawerTrigger,
+  Label,
 } from "../index";
 
 const materials: ComboboxOption[] = [
@@ -17,21 +28,96 @@ const materials: ComboboxOption[] = [
 const meta = {
   title: "Components/Combobox",
   component: Combobox,
-  args: { options: materials, children: undefined },
-  tags: ["autodocs"],
+  args: { options: materials, loading: false, disabled: false, children: undefined },
+  argTypes: {
+    children: {
+      description: "ComboboxInput and ComboboxContent.",
+      control: false,
+    },
+    options: {
+      description: "Available options. Each needs a unique value and a label.",
+      control: "object",
+    },
+    value: {
+      description: "Selected option in controlled mode, or null for no selection. Update it in onValueChange.",
+      control: false,
+    },
+    defaultValue: {
+      description: "Initially selected option in uncontrolled mode.",
+      control: false,
+    },
+    onValueChange: { description: "Called with the selected option, or null when the selection is cleared." },
+    inputValue: {
+      description: "Search text in controlled mode. Update it in onInputValueChange.",
+      control: false,
+    },
+    defaultInputValue: {
+      description: "Initial search text in uncontrolled mode.",
+      control: false,
+    },
+    onInputValueChange: { description: "Called with the search text as it changes." },
+    open: {
+      description: "Controlled open state. Update it in onOpenChange.",
+      control: false,
+    },
+    defaultOpen: {
+      description: "Initial open state in uncontrolled mode.",
+      control: false,
+      table: { defaultValue: { summary: "false" } },
+    },
+    onOpenChange: { description: "Called when the list requests an open state change." },
+    filter: {
+      description: "Custom match function. Set to false to show remote results in the order supplied.",
+      control: false,
+    },
+    loading: {
+      description: "Shows the loading message and hides current results. Set it as soon as the query changes.",
+      control: "boolean",
+      table: { defaultValue: { summary: "false" } },
+    },
+    error: {
+      description: "Message shown in place of results when a search fails.",
+      control: "text",
+    },
+    disabled: {
+      description: "Disables the input and omits the selected value from form submission.",
+      control: "boolean",
+      table: { defaultValue: { summary: "false" } },
+    },
+    name: {
+      description: "Form field name. The selected option's value is submitted under this name.",
+      control: "text",
+    },
+    form: {
+      description: "The id of the form that owns the field, when it is rendered outside that form.",
+      control: false,
+    },
+    onCreate: {
+      description: "Creates an option from the query and returns it directly or through a promise. Omit it to allow selection only.",
+      control: false,
+    },
+    isValidNewOption: {
+      description: "Adds a rule for when creation is offered. The server must still enforce uniqueness.",
+      control: false,
+    },
+  },
   parameters: {
     docs: {
       description: {
         component:
-          "Composable searchable single selection, built with Radix Popover. Arrow keys highlight enabled options, Enter selects, Escape cancels, and Tab continues to the next control. Focus stays on the input. Provide a visible Label. Supports local filtering, remote results, and optional creation. The field uses a surface-raised background across themes. See the [usage guide](?path=/docs/components-combobox--usage-guide) for composition, state, and data handling.",
+          `Use Combobox to search a list and choose one option. Compose ComboboxInput and ComboboxContent, and associate a visible Label with the input. It supports local filtering, remote results, and optional creation. See the [usage guide](?path=/docs/components-combobox--usage-guide) for composition, state, and data handling.
+
+Type to filter, use the arrow keys to highlight an option, and press Enter to select it. Escape cancels the search, and Tab moves to the next control. Focus stays on the input.`,
       },
     },
   },
 } satisfies Meta<typeof Combobox>;
+
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+  args: { name: "material" },
   parameters: {
     docs: {
       description: {
@@ -39,10 +125,10 @@ export const Default: Story = {
       },
     },
   },
-  render: () => (
+  render: (args) => (
     <div className="catalog-field">
       <Label htmlFor="combobox-material">Material</Label>
-      <Combobox options={materials} name="material">
+      <Combobox {...args}>
         <ComboboxInput id="combobox-material" placeholder="Choose a material" />
         <ComboboxContent emptyText="No matches. Try a different search." />
       </Combobox>
@@ -59,10 +145,10 @@ export const Creatable: Story = {
       },
     },
   },
-  render: () => (
+  render: (args) => (
     <div className="catalog-field">
       <Label htmlFor="combobox-creatable">Material</Label>
-      <Combobox options={materials} onCreate={(label) => ({ value: crypto.randomUUID(), label })}>
+      <Combobox {...args} onCreate={(label) => ({ value: crypto.randomUUID(), label })}>
         <ComboboxInput id="combobox-creatable" placeholder="Choose or create a material" />
         <ComboboxContent />
       </Combobox>
@@ -78,10 +164,10 @@ export const CreationError: Story = {
       },
     },
   },
-  render: () => (
+  render: (args) => (
     <div className="catalog-field">
       <Label htmlFor="combobox-create-error">Material</Label>
-      <Combobox options={materials} onCreate={async (label) => {
+      <Combobox {...args} onCreate={async (label) => {
         await new Promise((resolve) => setTimeout(resolve, 400));
         if (label.toLowerCase() === "reserved") throw new Error("This name is reserved.");
         return { value: crypto.randomUUID(), label };
@@ -95,6 +181,7 @@ export const CreationError: Story = {
 };
 
 export const Disabled: Story = {
+  args: { defaultValue: materials[0], disabled: true },
   parameters: {
     docs: {
       description: {
@@ -102,10 +189,10 @@ export const Disabled: Story = {
       },
     },
   },
-  render: () => (
+  render: (args) => (
     <div className="catalog-field">
       <Label htmlFor="combobox-disabled">Material</Label>
-      <Combobox options={materials} defaultValue={materials[0]} disabled>
+      <Combobox {...args}>
         <ComboboxInput id="combobox-disabled" />
         <ComboboxContent />
       </Combobox>
@@ -121,10 +208,10 @@ export const Invalid: Story = {
       },
     },
   },
-  render: () => (
+  render: (args) => (
     <div className="catalog-field">
       <Label htmlFor="combobox-invalid">Material</Label>
-      <Combobox options={materials}>
+      <Combobox {...args}>
         <ComboboxInput id="combobox-invalid" placeholder="Choose a material" required
           aria-invalid="true" aria-describedby="combobox-validation" />
         <ComboboxContent />
@@ -142,13 +229,13 @@ export const InsideDialog: Story = {
       },
     },
   },
-  render: () => (
+  render: (args) => (
     <Dialog>
       <DialogTrigger asChild><Button>Edit material</Button></DialogTrigger>
       <DialogContent aria-describedby={undefined}>
         <DialogTitle>Edit material</DialogTitle>
         <Label htmlFor="combobox-dialog">Material</Label>
-        <Combobox options={materials}>
+        <Combobox {...args}>
           <ComboboxInput id="combobox-dialog" placeholder="Choose a material" />
           <ComboboxContent />
         </Combobox>

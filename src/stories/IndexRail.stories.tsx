@@ -5,7 +5,6 @@ import { IndexRail, IndexRailItem, Item, ItemGroup, ItemGroupHeader, ItemSeparat
 const meta = {
   title: "Components/Index Rail",
   component: IndexRail,
-  tags: ["autodocs"],
   args: { "aria-label": "Jump to letter" },
   argTypes: {
     "aria-label": { description: "Accessible name for the navigation landmark." },

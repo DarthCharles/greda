@@ -4,72 +4,121 @@ import {
   Card,
   Checkbox,
   Dialog,
-  DialogTrigger,
   DialogContent,
-  DialogTitle,
   DialogDescription,
+  DialogTitle,
+  DialogTrigger,
   Label,
 } from "../index";
 
 const meta = {
   title: "Components/Checkbox",
   component: Checkbox,
-  tags: ["autodocs"],
+  args: { disabled: false, required: false },
+  argTypes: {
+    checked: {
+      description: "Controlled state: true, false, or indeterminate. Update it in onCheckedChange.",
+      control: false,
+    },
+    defaultChecked: {
+      description: "Initial state in uncontrolled mode.",
+      control: false,
+      table: { defaultValue: { summary: "false" } },
+    },
+    onCheckedChange: { description: "Called with the next state when the checkbox is toggled." },
+    name: {
+      description: "Form field name. The value is submitted under this name when checked.",
+      control: "text",
+    },
+    required: {
+      description: "Requires the checkbox to be checked for native form validation.",
+      control: "boolean",
+      table: { defaultValue: { summary: "false" } },
+    },
+    disabled: {
+      description: "Prevents changes. Use it while the containing form is loading.",
+      control: "boolean",
+      table: { defaultValue: { summary: "false" } },
+    },
+    asChild: {
+      description: "Applies the checkbox's props and ref to one child element.",
+      control: false,
+      table: { defaultValue: { summary: "false" } },
+    },
+  },
   parameters: {
     docs: {
       description: {
         component:
-          "Radix checkbox with boolean or indeterminate state. Space toggles a focused checkbox. Use Label with htmlFor and onCheckedChange for controlled state. Disabled blocks interaction; form loading should disable it. The unchecked control uses surface-raised; checked and indeterminate states retain their primary fill. Size and state colors come from tokens.",
+          "Use Checkbox for an independent choice, or for a parent choice that can be partially selected. Associate a Label through htmlFor. Press Space to toggle a focused checkbox.",
       },
     },
   },
 } satisfies Meta<typeof Checkbox>;
+
 export default meta;
 type Story = StoryObj<typeof meta>;
+
 export const Default: Story = {
-  render: () => (
+  render: (args) => (
     <div className="catalog-row">
-      <Checkbox id="terms" />
-      <Label htmlFor="terms">Accept the terms</Label>
+      <Checkbox {...args} id="checkbox-default" />
+      <Label htmlFor="checkbox-default">Accept the terms</Label>
     </div>
   ),
 };
+
 export const Checked: Story = {
-  render: () => (
+  args: { defaultChecked: true },
+  parameters: {
+    docs: { description: { story: "Set defaultChecked to start checked and let the checkbox manage its own state." } },
+  },
+  render: (args) => (
     <div className="catalog-row">
-      <Checkbox id="checked" defaultChecked />
-      <Label htmlFor="checked">Subscribed</Label>
+      <Checkbox {...args} id="checkbox-checked" />
+      <Label htmlFor="checkbox-checked">Subscribed</Label>
     </div>
   ),
 };
+
 export const Indeterminate: Story = {
-  render: () => (
+  args: { checked: "indeterminate" },
+  parameters: {
+    docs: { description: { story: "Set checked to indeterminate when only some of the related choices are selected. This example is controlled, so its state stays fixed." } },
+  },
+  render: (args) => (
     <div className="catalog-row">
-      <Checkbox id="mixed" checked="indeterminate" />
-      <Label htmlFor="mixed">Select all</Label>
+      <Checkbox {...args} id="checkbox-indeterminate" />
+      <Label htmlFor="checkbox-indeterminate">Select all</Label>
     </div>
   ),
 };
+
 export const Disabled: Story = {
-  render: () => (
+  args: { disabled: true },
+  parameters: {
+    docs: { description: { story: "A disabled checkbox cannot be focused or toggled." } },
+  },
+  render: (args) => (
     <div className="catalog-row">
-      <Checkbox id="disabled" disabled />
-      <Label htmlFor="disabled">Unavailable</Label>
+      <Checkbox {...args} id="checkbox-disabled" />
+      <Label htmlFor="checkbox-disabled">Unavailable</Label>
     </div>
   ),
 };
+
 export const Invalid: Story = {
-  render: () => (
+  args: { "aria-invalid": true },
+  parameters: {
+    docs: { description: { story: "Set aria-invalid on the checkbox and point aria-describedby to a visible message." } },
+  },
+  render: (args) => (
     <div className="catalog-field">
       <div className="catalog-row">
-        <Checkbox
-          id="required"
-          aria-invalid="true"
-          aria-describedby="check-error"
-        />
-        <Label htmlFor="required">Accept the terms</Label>
+        <Checkbox {...args} id="checkbox-invalid" aria-describedby="checkbox-error" />
+        <Label htmlFor="checkbox-invalid">Accept the terms</Label>
       </div>
-      <p id="check-error" className="catalog-error">
+      <p id="checkbox-error" className="catalog-error">
         Accept the terms to continue.
       </p>
     </div>
@@ -77,12 +126,16 @@ export const Invalid: Story = {
 };
 
 export const InsideContainers: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: { description: { story: "Open the dialog to compare the indeterminate icon inside a card and a portaled container." } },
+  },
   render: () => (
     <div className="catalog-stack">
       <Card style={{ padding: "1rem" }}>
         <div className="catalog-row">
-          <Checkbox id="card-mixed" checked="indeterminate" />
-          <Label htmlFor="card-mixed">Partially selected in card</Label>
+          <Checkbox id="checkbox-card" checked="indeterminate" />
+          <Label htmlFor="checkbox-card">Partially selected in card</Label>
         </div>
       </Card>
       <Dialog>
@@ -96,8 +149,8 @@ export const InsideContainers: Story = {
             containers.
           </DialogDescription>
           <div className="catalog-row">
-            <Checkbox id="dialog-mixed" checked="indeterminate" />
-            <Label htmlFor="dialog-mixed">Partially selected in dialog</Label>
+            <Checkbox id="checkbox-dialog" checked="indeterminate" />
+            <Label htmlFor="checkbox-dialog">Partially selected in dialog</Label>
           </div>
         </DialogContent>
       </Dialog>

@@ -5,7 +5,6 @@ import { Bold } from "../icons";
 const meta = {
   title: "Components/Toggle",
   component: Toggle,
-  tags: ["autodocs"],
   args: { variant: "default", size: "default" },
   argTypes: {
     variant: {
@@ -22,12 +21,18 @@ const meta = {
     },
     defaultPressed: {
       description: "Initial pressed state for an uncontrolled toggle.",
+      control: false,
       table: { defaultValue: { summary: "false" } },
     },
     disabled: {
       description: "Prevents activation and removes the button from the tab order.",
+      table: { defaultValue: { summary: "false" } },
     },
-    asChild: { control: false },
+    asChild: {
+      description: "Applies the toggle's props and ref to one child element.",
+      control: false,
+      table: { defaultValue: { summary: "false" } },
+    },
   },
   parameters: {
     docs: {

@@ -20,7 +20,6 @@ import {
 const meta = {
   title: "Components/Dropdown Menu",
   component: DropdownMenu,
-  tags: ["autodocs"],
   argTypes: {
     defaultOpen: {
       control: false,

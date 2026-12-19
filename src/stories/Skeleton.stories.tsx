@@ -4,7 +4,6 @@ import { Skeleton } from "../index";
 const meta = {
   title: "Components/Skeleton",
   component: Skeleton,
-  tags: ["autodocs"],
   args: { className: "h-md w-3xl" },
   argTypes: {
     className: {

@@ -6,7 +6,6 @@ const meta = {
   title: "Components/Radio Group",
   component: RadioGroup,
   subcomponents: { RadioGroupItem },
-  tags: ["autodocs"],
   args: { disabled: false, required: false },
   argTypes: {
     asChild: {
@@ -16,11 +15,11 @@ const meta = {
     },
     value: {
       description: "Selected item value in controlled mode. Update it in onValueChange.",
-      control: "text",
+      control: false,
     },
     defaultValue: {
       description: "Initially selected item value in uncontrolled mode. Each RadioGroupItem needs a unique value.",
-      control: "text",
+      control: false,
     },
     onValueChange: {
       description: "Called with the selected item value when selection changes.",
@@ -57,6 +56,7 @@ const meta = {
     },
   },
 } satisfies Meta<typeof RadioGroup>;
+
 export default meta;
 type Story = StoryObj<typeof meta>;
 
@@ -65,16 +65,16 @@ export const Default: Story = {
   render: (args) => (
     <RadioGroup {...args} aria-label="Delivery method">
       <div className="catalog-row">
-        <RadioGroupItem id="delivery-standard" value="standard" />
-        <Label htmlFor="delivery-standard">Standard delivery</Label>
+        <RadioGroupItem id="radio-group-delivery-standard" value="standard" />
+        <Label htmlFor="radio-group-delivery-standard">Standard delivery</Label>
       </div>
       <div className="catalog-row">
-        <RadioGroupItem id="delivery-express" value="express" />
-        <Label htmlFor="delivery-express">Express delivery</Label>
+        <RadioGroupItem id="radio-group-delivery-express" value="express" />
+        <Label htmlFor="radio-group-delivery-express">Express delivery</Label>
       </div>
       <div className="catalog-row">
-        <RadioGroupItem id="delivery-pickup" value="pickup" disabled />
-        <Label htmlFor="delivery-pickup">Pickup (unavailable)</Label>
+        <RadioGroupItem id="radio-group-delivery-pickup" value="pickup" disabled />
+        <Label htmlFor="radio-group-delivery-pickup">Pickup (unavailable)</Label>
       </div>
     </RadioGroup>
   ),
@@ -82,6 +82,7 @@ export const Default: Story = {
 
 export const Controlled: Story = {
   parameters: {
+    controls: { disable: true },
     docs: { description: { story: "Use value and onValueChange to keep selection in application state. Select a contact method to update the value shown below." } },
   },
   render: function ControlledExample() {
@@ -90,12 +91,12 @@ export const Controlled: Story = {
       <div className="catalog-stack">
         <RadioGroup aria-label="Contact method" value={value} onValueChange={setValue}>
           <div className="catalog-row">
-            <RadioGroupItem id="contact-email" value="email" />
-            <Label htmlFor="contact-email">Email</Label>
+            <RadioGroupItem id="radio-group-contact-email" value="email" />
+            <Label htmlFor="radio-group-contact-email">Email</Label>
           </div>
           <div className="catalog-row">
-            <RadioGroupItem id="contact-phone" value="phone" />
-            <Label htmlFor="contact-phone">Phone</Label>
+            <RadioGroupItem id="radio-group-contact-phone" value="phone" />
+            <Label htmlFor="radio-group-contact-phone">Phone</Label>
           </div>
         </RadioGroup>
         <p className="catalog-muted">Selected: {value}</p>
@@ -106,17 +107,18 @@ export const Controlled: Story = {
 
 export const Horizontal: Story = {
   parameters: {
+    controls: { disable: true },
     docs: { description: { story: "Set orientation to horizontal for Left/Right keyboard navigation and use className to arrange the options. The layout wraps when space is limited." } },
   },
   render: () => (
     <RadioGroup aria-label="View density" orientation="horizontal" defaultValue="comfortable" className="flex flex-wrap gap-md">
       <div className="catalog-row">
-        <RadioGroupItem id="density-comfortable" value="comfortable" />
-        <Label htmlFor="density-comfortable">Comfortable</Label>
+        <RadioGroupItem id="radio-group-density-comfortable" value="comfortable" />
+        <Label htmlFor="radio-group-density-comfortable">Comfortable</Label>
       </div>
       <div className="catalog-row">
-        <RadioGroupItem id="density-compact" value="compact" />
-        <Label htmlFor="density-compact">Compact</Label>
+        <RadioGroupItem id="radio-group-density-compact" value="compact" />
+        <Label htmlFor="radio-group-density-compact">Compact</Label>
       </div>
     </RadioGroup>
   ),
@@ -124,17 +126,18 @@ export const Horizontal: Story = {
 
 export const Disabled: Story = {
   parameters: {
+    controls: { disable: true },
     docs: { description: { story: "Set disabled on RadioGroup to prevent changes to every option while preserving the selection." } },
   },
   render: () => (
     <RadioGroup aria-label="Billing interval" defaultValue="monthly" disabled>
       <div className="catalog-row">
-        <RadioGroupItem id="billing-monthly" value="monthly" />
-        <Label htmlFor="billing-monthly">Monthly</Label>
+        <RadioGroupItem id="radio-group-billing-monthly" value="monthly" />
+        <Label htmlFor="radio-group-billing-monthly">Monthly</Label>
       </div>
       <div className="catalog-row">
-        <RadioGroupItem id="billing-yearly" value="yearly" />
-        <Label htmlFor="billing-yearly">Yearly</Label>
+        <RadioGroupItem id="radio-group-billing-yearly" value="yearly" />
+        <Label htmlFor="radio-group-billing-yearly">Yearly</Label>
       </div>
     </RadioGroup>
   ),
@@ -142,21 +145,22 @@ export const Disabled: Story = {
 
 export const Invalid: Story = {
   parameters: {
+    controls: { disable: true },
     docs: { description: { story: "Use required for native form validation. For application errors, set aria-invalid and associate a visible message through aria-describedby on the group and affected items." } },
   },
   render: () => (
     <div className="catalog-field">
-      <RadioGroup aria-label="Shipping address" name="address" required aria-invalid="true" aria-describedby="address-error">
+      <RadioGroup aria-label="Shipping address" name="address" required aria-invalid="true" aria-describedby="radio-group-address-error">
         <div className="catalog-row">
-          <RadioGroupItem id="address-home" value="home" aria-invalid="true" aria-describedby="address-error" />
-          <Label htmlFor="address-home">Home</Label>
+          <RadioGroupItem id="radio-group-address-home" value="home" aria-invalid="true" aria-describedby="radio-group-address-error" />
+          <Label htmlFor="radio-group-address-home">Home</Label>
         </div>
         <div className="catalog-row">
-          <RadioGroupItem id="address-work" value="work" aria-invalid="true" aria-describedby="address-error" />
-          <Label htmlFor="address-work">Work</Label>
+          <RadioGroupItem id="radio-group-address-work" value="work" aria-invalid="true" aria-describedby="radio-group-address-error" />
+          <Label htmlFor="radio-group-address-work">Work</Label>
         </div>
       </RadioGroup>
-      <p id="address-error" className="catalog-error">Choose a shipping address to continue.</p>
+      <p id="radio-group-address-error" className="catalog-error">Choose a shipping address to continue.</p>
     </div>
   ),
 };

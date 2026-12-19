@@ -1,30 +1,69 @@
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
+  Button,
   Toast,
-  ToastProvider,
-  ToastTitle,
-  ToastDescription,
   ToastAction,
   ToastClose,
+  ToastDescription,
+  ToastProvider,
+  ToastTitle,
   ToastViewport,
-  Button,
 } from "../index";
 
 const meta = {
   title: "Components/Toast",
   component: Toast,
+  args: { variant: "default", type: "foreground" },
+  argTypes: {
+    variant: {
+      description: "Use destructive when an action failed.",
+      control: "select",
+      options: ["default", "destructive"],
+      table: { defaultValue: { summary: "default" } },
+    },
+    type: {
+      description: "Use foreground for feedback on something the user just did, and background for other updates. Screen readers announce foreground toasts sooner.",
+      control: "select",
+      options: ["foreground", "background"],
+      table: { defaultValue: { summary: "foreground" } },
+    },
+    duration: {
+      description: "Milliseconds before the toast dismisses itself. Overrides the value on ToastProvider.",
+      control: "number",
+      table: { defaultValue: { summary: "5000" } },
+    },
+    open: {
+      description: "Controlled visibility. Update it in onOpenChange.",
+      control: false,
+    },
+    defaultOpen: {
+      description: "Initial visibility in uncontrolled mode.",
+      control: false,
+      table: { defaultValue: { summary: "true" } },
+    },
+    onOpenChange: { description: "Called with the next visibility state when the toast opens or dismisses." },
+    asChild: {
+      description: "Applies the toast's props and ref to one child element.",
+      control: false,
+      table: { defaultValue: { summary: "false" } },
+    },
+  },
   parameters: {
     docs: {
       description: {
         component:
-          "Use Toast for transient feedback. Provide ToastProvider and one ToastViewport. When the toast has a title and description, the action sits beside the description below the title. F8 focuses notifications, Tab reaches actions, and Escape dismisses. Use type=foreground only for user-initiated feedback. Keep critical errors inline. Use --toast-width for size.",
+          `Use Toast for brief feedback that does not need a response. Place it inside ToastProvider with one ToastViewport, and compose ToastTitle, ToastDescription, ToastAction, and ToastClose. Keep critical errors inline, next to the content they affect.
+
+Press F8 to focus notifications, Tab to reach their actions, and Escape to dismiss. Set --toast-width to change the width.`,
       },
     },
   },
 } satisfies Meta<typeof Toast>;
+
 export default meta;
 type Story = StoryObj<typeof meta>;
+
 type ToastExample = {
   label: string;
   title?: string;
@@ -67,13 +106,10 @@ const compositions: ToastExample[] = [
   { ...saved, label: "Custom action placement", actionClassName: "row-start-3" },
 ];
 
-function Example({
-  destructive = false,
-  examples = [destructive ? failed : saved],
-}: {
-  destructive?: boolean;
-  examples?: ToastExample[];
-}) {
+function NotificationExample({
+  examples,
+  ...props
+}: ComponentProps<typeof Toast> & { examples: ToastExample[] }) {
   const [open, setOpen] = useState(false);
   const [example, setExample] = useState(examples[0]);
   const text = (
@@ -104,7 +140,7 @@ function Example({
           </Button>
         ))}
       </div>
-      <Toast open={open} onOpenChange={setOpen} variant={destructive ? "destructive" : "default"}>
+      <Toast {...props} open={open} onOpenChange={setOpen}>
         {example.actionFirst && action}
         {message}
         {!example.actionFirst && action}
@@ -114,18 +150,22 @@ function Example({
     </ToastProvider>
   );
 }
-export const Default: Story = { render: () => <Example /> };
+
+export const Default: Story = {
+  render: (args) => <NotificationExample {...args} examples={[saved]} />,
+};
 
 export const Destructive: Story = {
+  args: { variant: "destructive" },
   parameters: {
     docs: { description: { story: "Open the notification and move keyboard focus to Retry to see the focus ring against the destructive background." } },
   },
-  render: () => <Example destructive />,
+  render: (args) => <NotificationExample {...args} examples={[failed]} />,
 };
 
 export const Compositions: Story = {
   parameters: {
     docs: { description: { story: "Compare wrapped text, optional title and description, and a long action label at narrow widths." } },
   },
-  render: () => <Example examples={compositions} />,
+  render: (args) => <NotificationExample {...args} examples={compositions} />,
 };

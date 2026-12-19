@@ -4,7 +4,6 @@ import { Separator } from "../index";
 const meta = {
   title: "Components/Separator",
   component: Separator,
-  tags: ["autodocs"],
   args: { orientation: "horizontal", decorative: true },
   argTypes: {
     orientation: {
@@ -15,7 +14,11 @@ const meta = {
       description: "Set to false to expose the separator to assistive technology.",
       table: { defaultValue: { summary: "true" } },
     },
-    asChild: { control: false },
+    asChild: {
+      description: "Applies the separator's props and ref to one child element.",
+      control: false,
+      table: { defaultValue: { summary: "false" } },
+    },
   },
   parameters: {
     docs: {
@@ -43,6 +46,11 @@ export const Default: Story = {
 
 export const Vertical: Story = {
   args: { orientation: "vertical" },
+  parameters: {
+    docs: {
+      description: { story: "Give the container a height so the vertical separator has space to fill." },
+    },
+  },
   render: (args) => (
     <div className="catalog-row" style={{ height: "1.5rem" }}>
       <span>12 files</span>
@@ -50,9 +58,4 @@ export const Vertical: Story = {
       <span>3 folders</span>
     </div>
   ),
-  parameters: {
-    docs: {
-      description: { story: "Give the container a height so the vertical separator has space to fill." },
-    },
-  },
 };

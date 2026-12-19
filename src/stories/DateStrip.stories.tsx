@@ -5,7 +5,6 @@ import { Card, CardContent, CardHeader, DateStrip, DateStripItem, Item, ItemSepa
 const meta = {
   title: "Components/Date Strip",
   component: DateStrip,
-  tags: ["autodocs"],
   args: { locale: "en-US" },
   argTypes: {
     "aria-label": { description: "Accessible name for the radio group or navigation landmark." },

@@ -1,12 +1,13 @@
+import type { ComponentProps } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
-  Dialog,
-  DialogTrigger,
-  DialogContent,
-  DialogTitle,
-  DialogDescription,
-  DialogClose,
   Button,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
   Input,
   Label,
 } from "../index";
@@ -14,23 +15,48 @@ import {
 const meta = {
   title: "Components/Dialog",
   component: Dialog,
-  tags: ["autodocs"],
+  args: { modal: true },
+  argTypes: {
+    open: {
+      description: "Controlled visibility. Update it in onOpenChange.",
+      control: false,
+    },
+    defaultOpen: {
+      description: "Initial visibility in uncontrolled mode.",
+      control: false,
+      table: { defaultValue: { summary: "false" } },
+    },
+    onOpenChange: { description: "Called with the next visibility state when the dialog opens or dismisses." },
+    modal: {
+      description: "When true, focus stays inside the dialog and the backdrop blocks outside interaction.",
+      control: "boolean",
+      table: { defaultValue: { summary: "true" } },
+    },
+  },
   parameters: {
     docs: {
       description: {
         component:
-          "Modal with focus trapping, Escape dismissal, outside dismissal, and focus restoration to its trigger. Always include DialogTitle and a description, or explicitly omit aria-describedby when unnecessary. Compose loading/error states in the form. Width is controlled by --dialog-width. Apply themes on html for portals, or supply container.",
+          `Use Dialog for a short task or decision that interrupts the page. Always include DialogTitle. Add DialogDescription for introductory text, or pass \`aria-describedby={undefined}\` to DialogContent when omitting it. Show loading and error states inside the form.
+
+Press Enter or Space on the trigger to open the dialog. Tab and Shift+Tab stay inside it. Press Escape or click outside to dismiss it and return focus to the trigger. Set --dialog-width to change its width.`,
       },
     },
   },
 } satisfies Meta<typeof Dialog>;
+
 export default meta;
 type Story = StoryObj<typeof meta>;
-function renderProfileDialog(nativeBackdrop?: boolean) {
+
+function ProfileExample({
+  nativeBackdrop,
+  id,
+  ...props
+}: ComponentProps<typeof Dialog> & { nativeBackdrop?: boolean; id: string }) {
   const Fields = nativeBackdrop ? "form" : "div";
 
   return (
-    <Dialog>
+    <Dialog {...props}>
       <DialogTrigger asChild>
         <Button>Edit profile</Button>
       </DialogTrigger>
@@ -39,8 +65,8 @@ function renderProfileDialog(nativeBackdrop?: boolean) {
         <DialogDescription>Update your public display name.</DialogDescription>
         <Fields className="catalog-stack" method={nativeBackdrop ? "dialog" : undefined}>
           <div className="catalog-field catalog-field-fluid">
-            <Label htmlFor="profile-name">Name</Label>
-            <Input id="profile-name" defaultValue="Alex" />
+            <Label htmlFor={id}>Name</Label>
+            <Input id={id} defaultValue="Alex" />
           </div>
           {nativeBackdrop ? (
             <Button type="submit">Done</Button>
@@ -54,7 +80,7 @@ function renderProfileDialog(nativeBackdrop?: boolean) {
 }
 
 export const Default: Story = {
-  render: () => renderProfileDialog(),
+  render: (args) => <ProfileExample {...args} id="dialog-name" />,
 };
 
 export const NativeBackdrop: Story = {
@@ -65,5 +91,5 @@ export const NativeBackdrop: Story = {
       },
     },
   },
-  render: () => renderProfileDialog(true),
+  render: (args) => <ProfileExample {...args} id="dialog-native-name" nativeBackdrop />,
 };

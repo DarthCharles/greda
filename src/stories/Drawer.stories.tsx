@@ -68,12 +68,13 @@ Press Enter or Space on the trigger to open the drawer. In modal mode, Tab and S
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-function renderBottomDrawer(
-  { children: _children, ...args }: DrawerProps,
-  nativeBackdrop?: boolean
-) {
+function BottomDrawerExample({
+  children: _children,
+  nativeBackdrop,
+  ...props
+}: DrawerProps & { nativeBackdrop?: boolean }) {
   return (
-    <Drawer key={String(args.defaultOpen)} {...args}>
+    <Drawer key={String(props.defaultOpen)} {...props}>
       <DrawerTrigger asChild>
         <Button variant="outline">Delivery window</Button>
       </DrawerTrigger>
@@ -92,7 +93,7 @@ function renderBottomDrawer(
 }
 
 export const Default: Story = {
-  render: (args) => renderBottomDrawer(args),
+  render: (args) => <BottomDrawerExample {...args} />,
 };
 
 export const NativeBackdrop: Story = {
@@ -103,7 +104,7 @@ export const NativeBackdrop: Story = {
       },
     },
   },
-  render: (args) => renderBottomDrawer(args, true),
+  render: (args) => <BottomDrawerExample {...args} nativeBackdrop />,
 };
 
 export const Right: Story = {
