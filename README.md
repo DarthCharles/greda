@@ -331,8 +331,10 @@ Use shared typography roles with Tailwind:
 <p className="text-caption text-muted">Materials included</p>
 ```
 
-Use `text-display`, `text-title`, `text-body`, `text-label`, `text-caption` and
-`text-eyebrow` for complete styles: family, size, weight, line height and tracking.
+Use `text-display`, `text-title`, `text-subtitle`, `text-body`, `text-label`,
+`text-caption` and `text-eyebrow` for complete styles: family, size, weight, line
+height and tracking. `text-subtitle` is the 20px style of Card and Dialog titles;
+it follows the title role's family, weight, line height and tracking.
 Colors, margins, casing, italics and HTML semantics remain independent. Existing
 size utilities such as `text-sm` still work; `font-medium` can adjust one part of
 a role. Tailwind 4 can generate variants such as `md:text-title`.
@@ -379,8 +381,8 @@ surfaces with cream text, soft terracotta actions with dark text, and olive tert
 standard text roles and field borders support the primary, secondary,
 raised, tertiary, accent, and secondary-control surfaces in both color schemes.
 Badge backgrounds stay stable on hover; buttons retain their hover feedback.
-Its font stacks reference DM Sans and Fraunces; load those fonts in your application or
-override `--font-sans` and `--font-heading`. No fonts are downloaded or bundled
+Headings and body text use DM Sans; load it in your application or override
+`--font-sans`. Set `--font-heading` to give headings a different font. No fonts are downloaded or bundled
 by these themes. Theme exports can be imported together and selected by attribute.
 See the [Comal composition recipe](src/stories/Comal.mdx) for a complete fictional
 workshop page, optional font setup, responsive layout and copyable Tailwind JSX.

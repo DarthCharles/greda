@@ -1565,14 +1565,18 @@ for (const recipe of [
         await expect(article).toHaveCSS("max-width", recipe.width);
         await expect(article).toHaveCSS("color-scheme", scheme);
         await page.setViewportSize({ width: 1100, height: 900 });
-        expect(await article.getByRole("heading", { level: 1 }).evaluate(
+        const displaySize = await article.getByRole("heading", { level: 1 }).evaluate(
           (element) => parseFloat(getComputedStyle(element).fontSize)
-        )).toBeGreaterThan(50);
+        );
         if (recipe.theme === "comal") {
+          // Comal keeps one display size at every viewport width.
+          expect(displaySize).toBe(36);
           const columns = await article.locator("section[aria-labelledby='comal-title']").evaluate(
             (element) => getComputedStyle(element.parentElement!).gridTemplateColumns.split(" ").length
           );
           expect(columns).toBe(2);
+        } else {
+          expect(displaySize).toBeGreaterThan(50);
         }
         await page.setViewportSize({ width: 375, height: 812 });
         if (recipe.theme === "cobalto") {
@@ -1603,14 +1607,14 @@ test("shared typography roles compose and inherit scoped tokens", async ({ page 
   const { cn, Button }: typeof import("../src/index") = await import(
     new URL("../dist/index.js", import.meta.url).href
   );
-  const roles = ["display", "title", "body", "label", "caption", "eyebrow"];
+  const roles = ["display", "title", "subtitle", "body", "label", "caption", "eyebrow"];
   const candidates = [...roles.map((role) => `text-${role}`), "text-secondary", "font-medium", "md:text-title"];
   const css = await buildConsumerCss({ candidates });
   const button = renderToStaticMarkup(createElement(Button, {
     variant: "ghost", className: "text-label text-secondary",
   }, "Typography control"));
   await page.setContent(`<!doctype html>
-    <section data-theme="custom" data-color-scheme="light" style="--font-sans: Arial; --font-heading: Georgia; --font-size-xs: 1rem; --type-display-size: 2.5rem; --type-display-weight: 800; --type-title-size: 2rem; --base-gray-600: 120 100% 25%">
+    <section data-theme="custom" data-color-scheme="light" style="--font-sans: Arial; --font-heading: Georgia; --font-size-xs: 1rem; --type-display-size: 2.5rem; --type-display-weight: 800; --type-title-size: 2rem; --type-title-weight: 700; --type-title-tracking: -0.025em; --base-gray-600: 120 100% 25%">
       ${roles.map((role) => `<p id="type-${role}" class="${cn(`text-${role}`, "text-secondary")}">Shared typography</p>`).join("")}
       <p id="type-override" class="text-display font-medium">Local weight</p>
       <p id="type-responsive" class="text-body md:text-title">Responsive role</p>
@@ -1625,6 +1629,12 @@ test("shared typography roles compose and inherit scoped tokens", async ({ page 
   await expect(display).toHaveCSS("letter-spacing", "-1.6px");
   await expect(display).toHaveCSS("color", "rgb(0, 128, 0)");
   await expect(page.locator("#type-title")).toHaveCSS("font-size", "32px");
+  // Panel titles follow the theme's title style at their own fixed size.
+  const subtitle = page.locator("#type-subtitle");
+  await expect(subtitle).toHaveCSS("font-size", "20px");
+  await expect(subtitle).toHaveCSS("font-family", "Georgia");
+  await expect(subtitle).toHaveCSS("font-weight", "700");
+  await expect(subtitle).toHaveCSS("letter-spacing", "-0.5px");
   await expect(page.locator("#type-body")).toHaveCSS("font-size", "16px");
   await expect(page.locator("#type-body")).toHaveCSS("line-height", "24px");
   await expect(page.locator("#type-label")).toHaveCSS("font-size", "13px");

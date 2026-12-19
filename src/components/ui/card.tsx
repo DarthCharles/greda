@@ -43,7 +43,7 @@ const CardTitle = React.forwardRef<
     ref={ref}
     className={cn(
       "comal-ui",
-      "text-title text-[length:var(--font-size-lg)]",
+      "text-subtitle",
       className
     )}
     {...props}

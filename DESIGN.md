@@ -176,7 +176,7 @@ semantic roles and never contain literal or theme-specific colors.
 **Body Font:** the theme's sans font (system UI in the base theme)
 
 **Character:** Plain and direct at small sizes, with hierarchy carried by scale.
-Themes supply the voice: Fraunces in Comal, monospace in Matrix, Poppins in
+Themes supply the voice: DM Sans in Comal, monospace in Matrix, Poppins in
 Workbench.
 
 ### Hierarchy
@@ -184,8 +184,8 @@ Workbench.
 - **Display** (500, 36–56px, 1.1): page openings.
 - **Headline** (500, 28–36px, 1.2): page sections. This is Greda's `text-title`
   role at its full size.
-- **Title** (500, 20px, 1.2): Card, Dialog, and Drawer titles. It keeps the theme's
-  title typography at a fixed size.
+- **Title** (500, 20px, 1.2): Card, Dialog, and Drawer titles. This is Greda's
+  `text-subtitle` role. It keeps the theme's title typography at a fixed size.
 - **Body** (400, 16px, 1.5): reading text. Components use 14px or 13px.
 - **Label** (500, 13px, 1.5): field labels, buttons, and tabs.
 
@@ -193,8 +193,8 @@ Captions and eyebrows use 12px.
 
 ### Named Rules
 
-**The Fixed Panel Title Rule.** Titles inside panels use the title role at
-`--font-size-lg`. The fluid size follows the viewport, not the panel, and is too
+**The Fixed Panel Title Rule.** Titles inside panels use `text-subtitle`. The
+title role's fluid size follows the viewport, not the panel, and is too
 large for a narrow card.
 
 **The Compact Notice Rule.** Toast titles stay at label size. A notification is

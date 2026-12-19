@@ -171,6 +171,7 @@ describe("accessible component behavior", () => {
     expect(cn("font-heading text-sm font-medium leading-none tracking-tight text-action", "text-label"))
       .toBe("text-action text-label");
     expect(cn("text-display", "text-title font-medium")).toBe("text-title font-medium");
+    expect(cn("text-subtitle text-secondary", "text-title")).toBe("text-secondary text-title");
     expect(cn("md:text-body", "md:text-caption text-primary")).toBe("md:text-caption text-primary");
     expect(
       cn("bg-primary hover:bg-primary-hover", "bg-accent hover:bg-secondary")

@@ -256,6 +256,7 @@ function TypographyTokenRow({ token, themeKey }: { token: DesignToken; themeKey:
 const typographyExamples: Record<(typeof typographyRoles)[keyof typeof typographyRoles], { purpose: string; sample: string }> = {
   display: { purpose: "Hero headlines and large editorial statements.", sample: "Made to be yours." },
   title: { purpose: "Section titles and content headings.", sample: "A shared foundation" },
+  subtitle: { purpose: "Card and dialog titles, and headings below a section title.", sample: "Workspace details" },
   body: { purpose: "Paragraphs and primary reading text.", sample: "Build a clear hierarchy with styles that follow your theme." },
   label: { purpose: "Control labels and compact interface text.", sample: "Workspace name" },
   caption: { purpose: "Supporting notes, captions and metadata.", sample: "Your changes are saved automatically." },
@@ -313,7 +314,7 @@ function TypographyGuide({ themeKey }: { themeKey: string }) {
   --type-display-weight: 700;
   --type-caption-size: 0.8125rem;
 }`}</code></pre>
-        <p className="tokens-section-description">Font aliases resolve at theme boundaries. Comal uses DM Sans and Fraunces; Cobalto uses Arial/Helvetica with its own headline sizes and weights. Load custom fonts in your application: a family token does not download a font.</p>
+        <p className="tokens-section-description">Font aliases resolve at theme boundaries. Comal uses DM Sans with fixed heading sizes; Cobalto uses Arial/Helvetica with its own headline sizes and weights. Load custom fonts in your application: a family token does not download a font.</p>
       </section>
       <section className="tokens-section" id="typography-foundations" aria-labelledby="typography-foundations-title">
         <h2 id="typography-foundations-title">Foundation reference</h2>

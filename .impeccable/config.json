@@ -11,12 +11,6 @@
         ],
         "createdAt": "2026-11-23T16:59:55.378Z",
         "reason": "Agent review: the generated Storybook color picker chunk embeds react-colorful saturation-control styling. Its build hash changes between builds."
-      },
-      {
-        "rule": "overused-font",
-        "value": "fraunces",
-        "createdAt": "2026-12-18T05:48:46.297Z",
-        "reason": "Comal theme identity: Fraunces is the published heading font in src/styles/themes/comal.css; this session's retune was scoped to preserve it"
       }
     ]
   }

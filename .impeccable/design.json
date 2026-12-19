@@ -286,7 +286,7 @@
       },
       "title": {
         "displayName": "Panel title",
-        "purpose": "Card, Dialog, and Drawer titles."
+        "purpose": "Card, Dialog, and Drawer titles. Greda's text-subtitle role."
       },
       "body": {
         "displayName": "Body",
@@ -401,7 +401,7 @@
       },
       {
         "name": "The Fixed Panel Title Rule",
-        "body": "Titles inside panels use the title role at `--font-size-lg`. The fluid size follows the viewport, not the panel, and is too large for a narrow card.",
+        "body": "Titles inside panels use `text-subtitle`. The title role's fluid size follows the viewport, not the panel, and is too large for a narrow card.",
         "section": "typography"
       },
       {

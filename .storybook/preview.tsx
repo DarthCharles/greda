@@ -11,7 +11,6 @@ import {
 } from "@storybook/addon-docs/blocks";
 import "./styles.css";
 import "@fontsource-variable/dm-sans";
-import "@fontsource-variable/fraunces";
 import "@fontsource-variable/geist";
 import "./preview.css";
 

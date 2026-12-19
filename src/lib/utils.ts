@@ -7,7 +7,7 @@ const twMerge = extendTailwindMerge<"typography">({
     theme: { spacing: namedSpacingSteps },
     classGroups: {
       "bg-color": [{ surface: ["primary", "secondary", "tertiary", "raised", "inverse"] }],
-      typography: [{ text: ["display", "title", "body", "label", "caption", "eyebrow"] }],
+      typography: [{ text: ["display", "title", "subtitle", "body", "label", "caption", "eyebrow"] }],
     },
     // A later complete role replaces earlier typography axes. A later single
     // axis keeps the role so its other properties still apply.

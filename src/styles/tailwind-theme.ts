@@ -2,6 +2,7 @@
 export const typographyRoles = {
   "text-display": "display",
   "text-title": "title",
+  "text-subtitle": "subtitle",
   "text-body": "body",
   "text-label": "label",
   "text-caption": "caption",

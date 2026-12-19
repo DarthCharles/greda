@@ -177,9 +177,9 @@ Start with a complete style and add color independently:
 <p className="text-caption text-muted">A supporting note.</p>
 ```
 
-The six roles are `text-display`, `text-title`, `text-body`, `text-label`,
-`text-caption` and `text-eyebrow`. Each sets family, size, weight, line height
-and tracking. Tailwind generates these roles from Greda's entry. Choose margins,
+The seven roles are `text-display`, `text-title`, `text-subtitle`, `text-body`,
+`text-label`, `text-caption` and `text-eyebrow`. Each sets family, size, weight,
+line height and tracking. Tailwind generates these roles from Greda's entry. Choose margins,
 casing, italics, and semantic HTML separately.
 
 The <a href="/?path=/story/design-tokens--typography" target="_top">Typography guide</a>
@@ -192,8 +192,8 @@ available. Comal and Cobalto recipes show the shared styles in full compositions
 
 The default theme uses system fonts. A font-family token does not download a
 font. Load your fonts in the application, then set `--font-sans` and
-`--font-heading`. Storybook's Comal example loads DM Sans and Fraunces locally
-through Fontsource; these fonts are excluded from the published library.
+`--font-heading`. Storybook's Comal example loads DM Sans locally
+through Fontsource; the font is excluded from the published library.
 
 Application styles can use the role and typography tokens directly:
 

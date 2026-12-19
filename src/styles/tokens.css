@@ -70,6 +70,11 @@
   --type-title-weight: 500;
   --type-title-leading: 1.2;
   --type-title-tracking: normal;
+  --type-subtitle-family: var(--type-title-family);
+  --type-subtitle-size: var(--font-size-lg);
+  --type-subtitle-weight: var(--type-title-weight);
+  --type-subtitle-leading: var(--type-title-leading);
+  --type-subtitle-tracking: var(--type-title-tracking);
   --type-body-family: var(--font-sans);
   --type-body-size: 1rem;
   --type-body-weight: 400;

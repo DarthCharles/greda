@@ -102,6 +102,14 @@
   letter-spacing: var(--type-title-tracking);
 }
 
+@utility text-subtitle {
+  font-family: var(--type-subtitle-family);
+  font-size: var(--type-subtitle-size);
+  font-weight: var(--type-subtitle-weight);
+  line-height: var(--type-subtitle-leading);
+  letter-spacing: var(--type-subtitle-tracking);
+}
+
 @utility text-body {
   font-family: var(--type-body-family);
   font-size: var(--type-body-size);
