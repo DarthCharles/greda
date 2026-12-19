@@ -63,7 +63,7 @@ function IngredientList({ prefix }: { prefix: string }) {
     >
       {groupLetters.map((letter) => (
         <ItemGroup key={letter} id={`${prefix}-${letter}`} className="pb-xs">
-          <ItemGroupHeader sticky title={letter} level={2} className="bg-muted py-2xs" />
+          <ItemGroupHeader sticky title={letter} level={2} />
           {ingredients[letter].map((name, index) => {
             const id = `${prefix}-${letter}-${index + 1}`;
 

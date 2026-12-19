@@ -63,8 +63,8 @@ const ItemGroupHeader = React.forwardRef<HTMLDivElement, ItemGroupHeaderProps>(
         ref={ref}
         data-slot="item-group-header"
         className={cn(
-          "comal-ui flex items-baseline justify-between gap-sm px-md py-xs",
-          sticky && "sticky top-0 z-1 bg-background",
+          "comal-ui flex items-baseline justify-between gap-sm bg-muted px-md py-2xs",
+          sticky && "sticky top-0 z-1",
           className
         )}
         {...props}

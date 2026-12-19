@@ -214,8 +214,18 @@ test("a sticky group header covers scrolled rows and leaves the focused row visi
   expect(await header.evaluate((element) => {
     const { left, top, width, height } = element.getBoundingClientRect();
     const hit = document.elementFromPoint(left + width / 2, top + height / 2);
-    return element.contains(hit) && getComputedStyle(element).backgroundColor !== "rgba(0, 0, 0, 0)";
+    return element.contains(hit);
   })).toBe(true);
+  // A sticky header keeps the band's fill.
+  const mutedColor = await page.evaluate(() => {
+    const probe = document.createElement("span");
+    probe.style.backgroundColor = "hsl(var(--muted))";
+    document.body.append(probe);
+    const color = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return color;
+  });
+  await expect(header).toHaveCSS("background-color", mutedColor);
 
   await list.getByRole("link", { name: "Apples" }).focus();
   await page.keyboard.press("Shift+Tab");

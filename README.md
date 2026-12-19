@@ -129,8 +129,8 @@ for both orientations.
 
 Use `Item` to compose a row with a title, optional description, and trailing
 actions. Use `asChild` with a link or button for an interactive row, and add
-`ItemGroupHeader` to name an `ItemGroup`. Set `sticky` on the header to keep it
-in view while its group scrolls.
+`ItemGroupHeader` to name an `ItemGroup` with a tinted band. Set `sticky` on the
+header to keep it in view while its group scrolls.
 
 See the [Item reference](https://elegant-hotteok-cbb834.netlify.app/?path=/docs/components-item--docs)
 for examples of links, badges, and headed groups.

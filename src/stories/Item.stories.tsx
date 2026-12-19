@@ -157,7 +157,7 @@ export const GroupedList: Story = {
     controls: { disable: true },
     docs: {
       description: {
-        story: "Use one ItemGroupHeader per group. Its title labels the group automatically. The count appears beside the heading, and a consumer-supplied accessible name takes precedence. In a scrolling list, set sticky on the header to keep it in view until its group ends. It uses the page background, so pass a bg-* class on another surface, and set scroll-margin-top on the rows so keyboard focus stays visible below it.",
+        story: "Use one ItemGroupHeader per group. Its title labels the group automatically. The count appears beside the heading, and a consumer-supplied accessible name takes precedence. In a scrolling list, set sticky on the header to keep it in view until its group ends. The header's tinted band covers the rows that scroll below it. Set scroll-margin-top on the rows so keyboard focus stays visible below it.",
       },
     },
   },
