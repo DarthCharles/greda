@@ -1,5 +1,14 @@
 # @darthcharles/greda
 
+## 5.5.0
+
+### Minor Changes
+
+- a3770e5: `ItemGroupHeader` now shows a compact `bg-muted` band by default, with `py-2xs`
+  instead of `py-xs`. A `sticky` header keeps this band instead of using the page
+  background. If you added `bg-muted py-2xs` through `className`, remove those
+  classes.
+
 ## 5.4.0
 
 ### Minor Changes
