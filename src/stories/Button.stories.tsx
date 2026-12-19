@@ -106,6 +106,20 @@ export const Sizes: Story = {
   ),
 };
 
+export const Disabled: Story = {
+  args: { children: "Unavailable", disabled: true },
+  parameters: {
+    docs: { description: { story: "A disabled button cannot be focused or activated." } },
+  },
+};
+
+export const Loading: Story = {
+  args: { children: "Saving…", loading: true },
+  parameters: {
+    docs: { description: { story: "Loading sets aria-busy and prevents repeated activation. Change the label to describe the work in progress." } },
+  },
+};
+
 export const ActionHierarchy: Story = {
   parameters: {
     controls: { disable: true },
@@ -144,20 +158,6 @@ export const ActionHierarchy: Story = {
         <p role="status" className="catalog-muted">{status}</p>
       </form>
     );
-  },
-};
-
-export const Disabled: Story = {
-  args: { children: "Unavailable", disabled: true },
-  parameters: {
-    docs: { description: { story: "A disabled button cannot be focused or activated." } },
-  },
-};
-
-export const Loading: Story = {
-  args: { children: "Saving…", loading: true },
-  parameters: {
-    docs: { description: { story: "Loading sets aria-busy and prevents repeated activation. Change the label to describe the work in progress." } },
   },
 };
 

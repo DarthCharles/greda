@@ -73,6 +73,28 @@ export const Default: Story = {
   ),
 };
 
+export const Controlled: Story = {
+  parameters: {
+    docs: { description: { story: "Use open and onOpenChange to keep visibility in your application. Open and dismiss the menu to update the status." } },
+  },
+  render: function ControlledExample(args) {
+    const [open, setOpen] = useState(false);
+
+    return (
+      <div className="catalog-row">
+        <DropdownMenu {...args} open={open} onOpenChange={setOpen}>
+          <MoreActionsTrigger />
+          <DropdownMenuContent align="start">
+            <DropdownMenuItem>Rename</DropdownMenuItem>
+            <DropdownMenuItem>Duplicate</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <p role="status" className="catalog-muted">{open ? "Open" : "Closed"}</p>
+      </div>
+    );
+  },
+};
+
 export const Destructive: Story = {
   parameters: {
     docs: {

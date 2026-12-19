@@ -55,6 +55,58 @@ export const Default: Story = {
   },
 };
 
+export const Variants: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: { description: { story: "Use outline or muted when a row needs to stand apart from its surroundings." } },
+  },
+  render: () => (
+    <div className="catalog-stack">
+      <Item variant="default">
+        <ItemContent>
+          <ItemTitle>Default</ItemTitle>
+          <ItemDescription>Decisions and open questions from the planning session.</ItemDescription>
+        </ItemContent>
+      </Item>
+      <Item variant="outline">
+        <ItemContent>
+          <ItemTitle>Outline</ItemTitle>
+          <ItemDescription>Decisions and open questions from the planning session.</ItemDescription>
+        </ItemContent>
+      </Item>
+      <Item variant="muted">
+        <ItemContent>
+          <ItemTitle>Muted</ItemTitle>
+          <ItemDescription>Decisions and open questions from the planning session.</ItemDescription>
+        </ItemContent>
+      </Item>
+    </div>
+  ),
+};
+
+export const Sizes: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: { description: { story: "Use sm in dense lists for less vertical padding and a tighter gap." } },
+  },
+  render: () => (
+    <div className="catalog-stack">
+      <Item variant="outline" size="sm">
+        <ItemContent>
+          <ItemTitle>Small</ItemTitle>
+          <ItemDescription>Decisions and open questions from the planning session.</ItemDescription>
+        </ItemContent>
+      </Item>
+      <Item variant="outline" size="default">
+        <ItemContent>
+          <ItemTitle>Default</ItemTitle>
+          <ItemDescription>Decisions and open questions from the planning session.</ItemDescription>
+        </ItemContent>
+      </Item>
+    </div>
+  ),
+};
+
 export const LinkWithChevron: Story = {
   parameters: {
     docs: { description: { story: "Tab to the row and press Enter to follow the link. The chevron is decorative." } },

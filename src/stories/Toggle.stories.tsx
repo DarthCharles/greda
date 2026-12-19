@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Toggle } from "../index";
 import { Bold } from "../icons";
@@ -51,16 +52,59 @@ export const Default: Story = {
   args: { "aria-label": "Bold", children: <Bold aria-hidden="true" /> },
 };
 
-export const Outline: Story = {
-  args: { variant: "outline", children: "Show grid" },
+export const Variants: Story = {
   parameters: {
-    docs: { description: { story: "Activate the toggle to compare the outlined and pressed states." } },
+    controls: { disable: true },
+    docs: { description: { story: "Use outline when the unpressed toggle needs a visible boundary." } },
   },
+  render: () => (
+    <div className="catalog-row">
+      <Toggle>Default</Toggle>
+      <Toggle variant="outline">Outline</Toggle>
+    </div>
+  ),
+};
+
+export const Sizes: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: { description: { story: "Both sizes have the same height. Use sm for smaller text and less horizontal padding." } },
+  },
+  render: () => (
+    <div className="catalog-row">
+      <Toggle variant="outline" size="sm">Small</Toggle>
+      <Toggle variant="outline">Default</Toggle>
+    </div>
+  ),
 };
 
 export const Disabled: Story = {
   args: { disabled: true, children: "Show grid" },
   parameters: {
     docs: { description: { story: "The unavailable toggle cannot be activated." } },
+  },
+};
+
+export const Controlled: Story = {
+  args: { children: "Show grid" },
+  parameters: {
+    docs: { description: { story: "Use pressed and onPressedChange to keep the state in your application. Activate the toggle to update the status." } },
+  },
+  render: function ControlledExample(args) {
+    const [pressed, setPressed] = useState(false);
+
+    return (
+      <div className="catalog-row">
+        <Toggle {...args} pressed={pressed} onPressedChange={setPressed} />
+        <p role="status" className="catalog-muted">{pressed ? "Grid visible" : "Grid hidden"}</p>
+      </div>
+    );
+  },
+};
+
+export const Outline: Story = {
+  args: { variant: "outline", children: "Show grid" },
+  parameters: {
+    docs: { description: { story: "Activate the toggle to compare the outlined and pressed states." } },
   },
 };

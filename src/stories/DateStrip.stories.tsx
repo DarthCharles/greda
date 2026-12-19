@@ -48,6 +48,25 @@ export const Default: Story = {
   },
 };
 
+export const Controlled: Story = {
+  args: { "aria-label": "Days of the week", defaultValue: today },
+  parameters: {
+    docs: { description: { story: "Use value and onValueChange to keep the selected date in your application. Select a day to update the status." } },
+  },
+  render: function ControlledExample({ locale }) {
+    const [date, setDate] = useState(today);
+
+    return (
+      <div className="catalog-stack">
+        <DateStrip aria-label="Days of the week" locale={locale} value={date} onValueChange={setDate}>
+          {week.map((day) => <DateStripItem key={day.date} {...day} />)}
+        </DateStrip>
+        <p role="status" className="catalog-muted">Selected: {date}</p>
+      </div>
+    );
+  },
+};
+
 export const MutedPastDays: Story = {
   args: {
     "aria-label": "Days of the week",

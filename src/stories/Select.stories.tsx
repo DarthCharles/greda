@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import { useState, type ComponentProps } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   Label,
@@ -108,4 +108,20 @@ export const Invalid: Story = {
   render: (args) => (
     <VisibilityExample {...args} id="select-invalid" error="Choose a visibility." />
   ),
+};
+
+export const Controlled: Story = {
+  parameters: {
+    docs: { description: { story: "Use value and onValueChange to keep the selection in your application. Choose an option to update the status." } },
+  },
+  render: function ControlledExample(args) {
+    const [value, setValue] = useState("private");
+
+    return (
+      <div className="catalog-stack">
+        <VisibilityExample {...args} id="select-controlled" value={value} onValueChange={setValue} />
+        <p role="status" className="catalog-muted">Selected: {value}</p>
+      </div>
+    );
+  },
 };

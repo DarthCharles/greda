@@ -66,6 +66,7 @@ type Story = StoryObj<typeof meta>;
 
 type ToastExample = {
   label: string;
+  variant?: ComponentProps<typeof Toast>["variant"];
   title?: string;
   description?: string;
   action?: string;
@@ -140,7 +141,7 @@ function NotificationExample({
           </Button>
         ))}
       </div>
-      <Toast {...props} open={open} onOpenChange={setOpen}>
+      <Toast {...props} variant={example.variant ?? props.variant} open={open} onOpenChange={setOpen}>
         {example.actionFirst && action}
         {message}
         {!example.actionFirst && action}
@@ -153,6 +154,22 @@ function NotificationExample({
 
 export const Default: Story = {
   render: (args) => <NotificationExample {...args} examples={[saved]} />,
+};
+
+export const Variants: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: { description: { story: "Open each notification to compare the variants. Use destructive when an action failed." } },
+  },
+  render: (args) => (
+    <NotificationExample
+      {...args}
+      examples={[
+        { ...saved, label: "Default", variant: "default" },
+        { ...failed, label: "Destructive", variant: "destructive" },
+      ]}
+    />
+  ),
 };
 
 export const Destructive: Story = {

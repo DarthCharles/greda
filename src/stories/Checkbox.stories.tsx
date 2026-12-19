@@ -1,3 +1,4 @@
+import { useState, type ComponentProps } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   Button,
@@ -68,32 +69,6 @@ export const Default: Story = {
   ),
 };
 
-export const Checked: Story = {
-  args: { defaultChecked: true },
-  parameters: {
-    docs: { description: { story: "Set defaultChecked to start checked and let the checkbox manage its own state." } },
-  },
-  render: (args) => (
-    <div className="catalog-row">
-      <Checkbox {...args} id="checkbox-checked" />
-      <Label htmlFor="checkbox-checked">Subscribed</Label>
-    </div>
-  ),
-};
-
-export const Indeterminate: Story = {
-  args: { checked: "indeterminate" },
-  parameters: {
-    docs: { description: { story: "Set checked to indeterminate when only some of the related choices are selected. This example is controlled, so its state stays fixed." } },
-  },
-  render: (args) => (
-    <div className="catalog-row">
-      <Checkbox {...args} id="checkbox-indeterminate" />
-      <Label htmlFor="checkbox-indeterminate">Select all</Label>
-    </div>
-  ),
-};
-
 export const Disabled: Story = {
   args: { disabled: true },
   parameters: {
@@ -121,6 +96,51 @@ export const Invalid: Story = {
       <p id="checkbox-error" className="catalog-error">
         Accept the terms to continue.
       </p>
+    </div>
+  ),
+};
+
+export const Controlled: Story = {
+  parameters: {
+    docs: { description: { story: "Use checked and onCheckedChange to keep the state in your application. Toggle the checkbox to update the status." } },
+  },
+  render: function ControlledExample(args) {
+    const [checked, setChecked] = useState<ComponentProps<typeof Checkbox>["checked"]>(false);
+
+    return (
+      <div className="catalog-stack">
+        <div className="catalog-row">
+          <Checkbox {...args} id="checkbox-controlled" checked={checked} onCheckedChange={setChecked} />
+          <Label htmlFor="checkbox-controlled">Accept the terms</Label>
+        </div>
+        <p role="status" className="catalog-muted">{checked ? "Accepted" : "Not accepted"}</p>
+      </div>
+    );
+  },
+};
+
+export const Checked: Story = {
+  args: { defaultChecked: true },
+  parameters: {
+    docs: { description: { story: "Set defaultChecked to start checked and let the checkbox manage its own state." } },
+  },
+  render: (args) => (
+    <div className="catalog-row">
+      <Checkbox {...args} id="checkbox-checked" />
+      <Label htmlFor="checkbox-checked">Subscribed</Label>
+    </div>
+  ),
+};
+
+export const Indeterminate: Story = {
+  args: { checked: "indeterminate" },
+  parameters: {
+    docs: { description: { story: "Set checked to indeterminate when only some of the related choices are selected. This example is controlled, so its state stays fixed." } },
+  },
+  render: (args) => (
+    <div className="catalog-row">
+      <Checkbox {...args} id="checkbox-indeterminate" />
+      <Label htmlFor="checkbox-indeterminate">Select all</Label>
     </div>
   ),
 };

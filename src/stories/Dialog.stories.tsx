@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import { useState, type ComponentProps } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   Button,
@@ -81,6 +81,22 @@ function ProfileExample({
 
 export const Default: Story = {
   render: (args) => <ProfileExample {...args} id="dialog-name" />,
+};
+
+export const Controlled: Story = {
+  parameters: {
+    docs: { description: { story: "Use open and onOpenChange to keep visibility in your application. Open and dismiss the dialog to update the status." } },
+  },
+  render: function ControlledExample(args) {
+    const [open, setOpen] = useState(false);
+
+    return (
+      <div className="catalog-row">
+        <ProfileExample {...args} id="dialog-controlled-name" open={open} onOpenChange={setOpen} />
+        <p role="status" className="catalog-muted">{open ? "Open" : "Closed"}</p>
+      </div>
+    );
+  },
 };
 
 export const NativeBackdrop: Story = {

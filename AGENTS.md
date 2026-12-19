@@ -206,10 +206,10 @@ export const Disabled: Story = {
   (`value`, `defaultValue`, `open`, `defaultOpen`, `checked`) because changing
   them after mount has no effect or freezes the example. `Drawer` remounts with
   `key` to support its `defaultOpen` control.
-- **Names:** start with `Default`, then use the shared names that apply:
-  `Variants`, `Sizes`, `Controlled`, `Disabled`, `Loading`, `Invalid`. Name
-  other stories after what they show. Do not rename an existing export to fit;
-  that changes its story ID.
+- **Stories:** include each standard story the component supports, in the order
+  of the table below. Add stories for unique behavior after them, named after
+  what they show. Do not rename an existing export to fit;
+  that changes its story ID. Set `name` on it instead.
 - **Descriptions:** give every story except `Default` a
   `docs.description.story`.
 - **Element IDs:** prefix form control and message IDs with the component name,
@@ -220,6 +220,21 @@ export const Disabled: Story = {
   `type Story` and the first story that uses them, and accept the component's
   props. For state used by one story, use a named function in `render`, such as
   `render: function ControlledExample(args)`.
+
+| Story | Required when |
+| --- | --- |
+| `Default` | Always |
+| `Variants` | The component has a `variant` prop |
+| `Sizes` | The component has a `size` prop |
+| `Horizontal` or `Vertical` | The component lays out differently by `orientation`; show the one that is not the default |
+| `Disabled` | The root component has a `disabled` prop |
+| `Invalid` | The component is a form field |
+| `Loading` | The component has a `loading` prop |
+| `Controlled` | The component manages `value`, `checked`, `pressed`, or `open` (Toast is exempt because every example is controlled) |
+
+`npm run validate:stories` checks the presence and order of these stories
+against the list in `scripts/validate-stories.mjs`. Add an entry there for every
+new component, and update it when a component gains one of these props.
 
 After editing a story, open its docs page. Check that the props table has rows,
 each control changes the default example, and clicking each label focuses its

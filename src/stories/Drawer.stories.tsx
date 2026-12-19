@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   Button,
@@ -94,6 +95,22 @@ function BottomDrawerExample({
 
 export const Default: Story = {
   render: (args) => <BottomDrawerExample {...args} />,
+};
+
+export const Controlled: Story = {
+  parameters: {
+    docs: { description: { story: "Use open and onOpenChange to keep visibility in your application. Open and dismiss the drawer to update the status." } },
+  },
+  render: function ControlledExample(args) {
+    const [open, setOpen] = useState(false);
+
+    return (
+      <div className="catalog-row">
+        <BottomDrawerExample {...args} open={open} onOpenChange={setOpen} />
+        <p role="status" className="catalog-muted">{open ? "Open" : "Closed"}</p>
+      </div>
+    );
+  },
 };
 
 export const NativeBackdrop: Story = {

@@ -80,31 +80,6 @@ export const Default: Story = {
   ),
 };
 
-export const Controlled: Story = {
-  parameters: {
-    controls: { disable: true },
-    docs: { description: { story: "Use value and onValueChange to keep selection in application state. Select a contact method to update the value shown below." } },
-  },
-  render: function ControlledExample() {
-    const [value, setValue] = useState("email");
-    return (
-      <div className="catalog-stack">
-        <RadioGroup aria-label="Contact method" value={value} onValueChange={setValue}>
-          <div className="catalog-row">
-            <RadioGroupItem id="radio-group-contact-email" value="email" />
-            <Label htmlFor="radio-group-contact-email">Email</Label>
-          </div>
-          <div className="catalog-row">
-            <RadioGroupItem id="radio-group-contact-phone" value="phone" />
-            <Label htmlFor="radio-group-contact-phone">Phone</Label>
-          </div>
-        </RadioGroup>
-        <p className="catalog-muted">Selected: {value}</p>
-      </div>
-    );
-  },
-};
-
 export const Horizontal: Story = {
   parameters: {
     controls: { disable: true },
@@ -163,4 +138,29 @@ export const Invalid: Story = {
       <p id="radio-group-address-error" className="catalog-error">Choose a shipping address to continue.</p>
     </div>
   ),
+};
+
+export const Controlled: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: { description: { story: "Use value and onValueChange to keep selection in application state. Select a contact method to update the value shown below." } },
+  },
+  render: function ControlledExample() {
+    const [value, setValue] = useState("email");
+    return (
+      <div className="catalog-stack">
+        <RadioGroup aria-label="Contact method" value={value} onValueChange={setValue}>
+          <div className="catalog-row">
+            <RadioGroupItem id="radio-group-contact-email" value="email" />
+            <Label htmlFor="radio-group-contact-email">Email</Label>
+          </div>
+          <div className="catalog-row">
+            <RadioGroupItem id="radio-group-contact-phone" value="phone" />
+            <Label htmlFor="radio-group-contact-phone">Phone</Label>
+          </div>
+        </RadioGroup>
+        <p className="catalog-muted">Selected: {value}</p>
+      </div>
+    );
+  },
 };

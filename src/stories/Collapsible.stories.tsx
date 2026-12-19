@@ -69,23 +69,18 @@ export const Default: Story = {
   ),
 };
 
-export const DefaultOpen: Story = {
+export const Disabled: Story = {
   parameters: {
     controls: { disable: true },
-    docs: {
-      description: {
-        story: `Set defaultOpen to show the panel initially. A bare CollapsibleTrigger is a non-submit button with focus and disabled styles. With asChild, the supplied element keeps its native semantics.
-
-Content stays in document flow, inherits the surrounding theme, and adds no fixed dimensions or animation. CollapsibleContent accepts forceMount for custom visibility or animation; callers then own closed-state visibility and focus handling.`,
-      },
-    },
+    docs: { description: { story: "Set disabled on Collapsible to prevent trigger activation, including when composed with Button. Explain unavailable options outside the closed panel." } },
   },
   render: () => (
-    <Collapsible defaultOpen className="catalog-stack">
-      <CollapsibleTrigger>Packaging details</CollapsibleTrigger>
-      <CollapsibleContent>
-        <p>Items are wrapped individually in recyclable paper.</p>
-      </CollapsibleContent>
+    <Collapsible disabled className="catalog-stack">
+      <CollapsibleTrigger asChild>
+        <Button variant="outline">Gift options (unavailable)</Button>
+      </CollapsibleTrigger>
+      <CollapsibleContent>Gift wrapping is currently unavailable.</CollapsibleContent>
+      <p>Gift options are unavailable for this order.</p>
     </Collapsible>
   ),
 };
@@ -117,18 +112,23 @@ export const Controlled: Story = {
   },
 };
 
-export const Disabled: Story = {
+export const DefaultOpen: Story = {
   parameters: {
     controls: { disable: true },
-    docs: { description: { story: "Set disabled on Collapsible to prevent trigger activation, including when composed with Button. Explain unavailable options outside the closed panel." } },
+    docs: {
+      description: {
+        story: `Set defaultOpen to show the panel initially. A bare CollapsibleTrigger is a non-submit button with focus and disabled styles. With asChild, the supplied element keeps its native semantics.
+
+Content stays in document flow, inherits the surrounding theme, and adds no fixed dimensions or animation. CollapsibleContent accepts forceMount for custom visibility or animation; callers then own closed-state visibility and focus handling.`,
+      },
+    },
   },
   render: () => (
-    <Collapsible disabled className="catalog-stack">
-      <CollapsibleTrigger asChild>
-        <Button variant="outline">Gift options (unavailable)</Button>
-      </CollapsibleTrigger>
-      <CollapsibleContent>Gift wrapping is currently unavailable.</CollapsibleContent>
-      <p>Gift options are unavailable for this order.</p>
+    <Collapsible defaultOpen className="catalog-stack">
+      <CollapsibleTrigger>Packaging details</CollapsibleTrigger>
+      <CollapsibleContent>
+        <p>Items are wrapped individually in recyclable paper.</p>
+      </CollapsibleContent>
     </Collapsible>
   ),
 };

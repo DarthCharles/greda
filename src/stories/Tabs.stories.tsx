@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../index";
 
@@ -80,4 +81,27 @@ export const Vertical: Story = {
       <TabsContent value="two">Second panel</TabsContent>
     </Tabs>
   ),
+};
+
+export const Controlled: Story = {
+  parameters: {
+    docs: { description: { story: "Use value and onValueChange to keep the selected tab in your application. Change tabs to update the status." } },
+  },
+  render: function ControlledExample(args) {
+    const [value, setValue] = useState("overview");
+
+    return (
+      <div className="catalog-stack">
+        <Tabs {...args} value={value} onValueChange={setValue}>
+          <TabsList aria-label="Workspace sections">
+            <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="activity">Activity</TabsTrigger>
+          </TabsList>
+          <TabsContent value="overview">Your workspace overview.</TabsContent>
+          <TabsContent value="activity">Recent activity appears here.</TabsContent>
+        </Tabs>
+        <p role="status" className="catalog-muted">Selected: {value}</p>
+      </div>
+    );
+  },
 };

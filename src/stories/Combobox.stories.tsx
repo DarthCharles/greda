@@ -137,6 +137,83 @@ export const Default: Story = {
   ),
 };
 
+export const Disabled: Story = {
+  args: { defaultValue: materials[0], disabled: true },
+  parameters: {
+    docs: {
+      description: {
+        story: "Set disabled on Combobox to disable the input and omit the selected value from form submission.",
+      },
+    },
+  },
+  render: (args) => (
+    <div className="catalog-field">
+      <Label htmlFor="combobox-disabled">Material</Label>
+      <Combobox {...args}>
+        <ComboboxInput id="combobox-disabled" />
+        <ComboboxContent />
+      </Combobox>
+    </div>
+  ),
+};
+
+export const Invalid: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: "Put required, aria-invalid, and aria-describedby on ComboboxInput. Required fields reject uncommitted search text; associate application validation errors with the input.",
+      },
+    },
+  },
+  render: (args) => (
+    <div className="catalog-field">
+      <Label htmlFor="combobox-invalid">Material</Label>
+      <Combobox {...args}>
+        <ComboboxInput id="combobox-invalid" placeholder="Choose a material" required
+          aria-invalid="true" aria-describedby="combobox-validation" />
+        <ComboboxContent />
+      </Combobox>
+      <p id="combobox-validation" className="catalog-error">Select a material before continuing.</p>
+    </div>
+  ),
+};
+
+export const Loading: Story = {
+  args: { loading: true },
+  parameters: {
+    docs: { description: { story: "Open the list to see the loading message. Set loading as soon as the query changes; current results stay hidden until it is false." } },
+  },
+  render: (args) => (
+    <div className="catalog-field">
+      <Label htmlFor="combobox-loading">Material</Label>
+      <Combobox {...args}>
+        <ComboboxInput id="combobox-loading" placeholder="Choose a material" />
+        <ComboboxContent />
+      </Combobox>
+    </div>
+  ),
+};
+
+export const Controlled: Story = {
+  parameters: {
+    docs: { description: { story: "Use value and onValueChange to keep the selected option in your application. Choose a material to update the status." } },
+  },
+  render: function ControlledExample(args) {
+    const [material, setMaterial] = useState<ComboboxOption | null>(null);
+
+    return (
+      <div className="catalog-field">
+        <Label htmlFor="combobox-controlled">Material</Label>
+        <Combobox {...args} value={material} onValueChange={setMaterial}>
+          <ComboboxInput id="combobox-controlled" placeholder="Choose a material" />
+          <ComboboxContent />
+        </Combobox>
+        <p role="status" className="catalog-muted">Selected: {material?.label ?? "none"}</p>
+      </div>
+    );
+  },
+};
+
 export const Creatable: Story = {
   parameters: {
     docs: {
@@ -176,47 +253,6 @@ export const CreationError: Story = {
         <ComboboxContent createErrorText="This name is reserved. Choose another name." />
       </Combobox>
       <p id="combobox-create-hint" className="catalog-muted" style={{ fontSize: "var(--font-size-sm)", margin: 0 }}>Try creating “reserved” to see an error.</p>
-    </div>
-  ),
-};
-
-export const Disabled: Story = {
-  args: { defaultValue: materials[0], disabled: true },
-  parameters: {
-    docs: {
-      description: {
-        story: "Set disabled on Combobox to disable the input and omit the selected value from form submission.",
-      },
-    },
-  },
-  render: (args) => (
-    <div className="catalog-field">
-      <Label htmlFor="combobox-disabled">Material</Label>
-      <Combobox {...args}>
-        <ComboboxInput id="combobox-disabled" />
-        <ComboboxContent />
-      </Combobox>
-    </div>
-  ),
-};
-
-export const Invalid: Story = {
-  parameters: {
-    docs: {
-      description: {
-        story: "Put required, aria-invalid, and aria-describedby on ComboboxInput. Required fields reject uncommitted search text; associate application validation errors with the input.",
-      },
-    },
-  },
-  render: (args) => (
-    <div className="catalog-field">
-      <Label htmlFor="combobox-invalid">Material</Label>
-      <Combobox {...args}>
-        <ComboboxInput id="combobox-invalid" placeholder="Choose a material" required
-          aria-invalid="true" aria-describedby="combobox-validation" />
-        <ComboboxContent />
-      </Combobox>
-      <p id="combobox-validation" className="catalog-error">Select a material before continuing.</p>
     </div>
   ),
 };

@@ -84,6 +84,18 @@ export const Default: Story = {
   ),
 };
 
+export const Disabled: Story = {
+  parameters: {
+    docs: { description: { story: "Disable the trigger to prevent the popover from opening. With asChild, set disabled on the composed Button." } },
+  },
+  render: (args) => (
+    <Popover {...args}>
+      <PopoverTrigger asChild><Button disabled>Unavailable</Button></PopoverTrigger>
+      <PopoverContent aria-label="Unavailable details">Details</PopoverContent>
+    </Popover>
+  ),
+};
+
 export const Controlled: Story = {
   args: { placement: "right-start", sideOffset: 8 },
   parameters: {
@@ -137,18 +149,6 @@ export const Modal: Story = {
         <p>Focus stays here until you close the popover.</p>
         <PopoverClose asChild><Button>Finish review</Button></PopoverClose>
       </PopoverContent>
-    </Popover>
-  ),
-};
-
-export const Disabled: Story = {
-  parameters: {
-    docs: { description: { story: "Disable the trigger to prevent the popover from opening. With asChild, set disabled on the composed Button." } },
-  },
-  render: (args) => (
-    <Popover {...args}>
-      <PopoverTrigger asChild><Button disabled>Unavailable</Button></PopoverTrigger>
-      <PopoverContent aria-label="Unavailable details">Details</PopoverContent>
     </Popover>
   ),
 };

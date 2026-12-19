@@ -34,7 +34,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Use ToggleGroup with ToggleGroupItem for related choices. Give the group an accessible name and each item a unique value. Use arrow keys to move focus and Space or Enter to toggle an item. In type="single", unpressing the selected item calls onValueChange with an empty string. To keep an item pressed, ignore the empty value in controlled state, as shown in Single Selection.',
+          'Use ToggleGroup with ToggleGroupItem for related choices. Give the group an accessible name and each item a unique value. Use arrow keys to move focus and Space or Enter to toggle an item. In type="single", unpressing the selected item calls onValueChange with an empty string. To keep an item pressed, ignore the empty value in controlled state, as shown in the Controlled example.',
       },
     },
   },
@@ -55,12 +55,67 @@ export const Default: Story = {
   args: { type: "single", "aria-label": "Alignment", defaultValue: "left", children: alignments },
 };
 
+export const Variants: Story = {
+  args: { type: "single" },
+  parameters: {
+    controls: { disable: true },
+    docs: { description: { story: "Set variant on the group to apply it to every item." } },
+  },
+  render: () => (
+    <div className="catalog-stack">
+      <ToggleGroup type="single" aria-label="Default alignment" variant="default" defaultValue="left">
+        {alignments}
+      </ToggleGroup>
+      <ToggleGroup type="single" aria-label="Outline alignment" variant="outline" defaultValue="left">
+        {alignments}
+      </ToggleGroup>
+    </div>
+  ),
+};
+
+export const Sizes: Story = {
+  args: { type: "single" },
+  parameters: {
+    controls: { disable: true },
+    docs: { description: { story: "Set size on the group to apply it to every item." } },
+  },
+  render: () => (
+    <div className="catalog-stack">
+      <ToggleGroup type="single" aria-label="Small alignment" variant="outline" size="sm" defaultValue="left">
+        {alignments}
+      </ToggleGroup>
+      <ToggleGroup type="single" aria-label="Default alignment" variant="outline" size="default" defaultValue="left">
+        {alignments}
+      </ToggleGroup>
+    </div>
+  ),
+};
+
+export const Disabled: Story = {
+  args: {
+    type: "single",
+    "aria-label": "Alignment",
+    defaultValue: "left",
+    children: (
+      <>
+        <ToggleGroupItem value="left">Left</ToggleGroupItem>
+        <ToggleGroupItem value="center" disabled>Center</ToggleGroupItem>
+        <ToggleGroupItem value="right">Right</ToggleGroupItem>
+      </>
+    ),
+  },
+  parameters: {
+    docs: { description: { story: "Use the arrow keys to move between Left and Right. Focus skips the disabled Center option." } },
+  },
+};
+
 export const SingleSelection: Story = {
+  name: "Controlled",
   args: { type: "single" },
   parameters: {
     docs: { description: { story: "Activate the pressed item again to see how the controlled group keeps one choice pressed." } },
   },
-  render: function SingleSelectionExample({ variant, size, disabled }) {
+  render: function ControlledExample({ variant, size, disabled }) {
     const [value, setValue] = useState("left");
 
     return (
@@ -113,22 +168,4 @@ export const WrappingChips: Story = {
       </ToggleGroup>
     </div>
   ),
-};
-
-export const Disabled: Story = {
-  args: {
-    type: "single",
-    "aria-label": "Alignment",
-    defaultValue: "left",
-    children: (
-      <>
-        <ToggleGroupItem value="left">Left</ToggleGroupItem>
-        <ToggleGroupItem value="center" disabled>Center</ToggleGroupItem>
-        <ToggleGroupItem value="right">Right</ToggleGroupItem>
-      </>
-    ),
-  },
-  parameters: {
-    docs: { description: { story: "Use the arrow keys to move between Left and Right. Focus skips the disabled Center option." } },
-  },
 };

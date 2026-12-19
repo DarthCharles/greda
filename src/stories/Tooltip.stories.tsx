@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   Button,
@@ -53,4 +54,27 @@ export const Default: Story = {
       </Tooltip>
     </TooltipProvider>
   ),
+};
+
+export const Controlled: Story = {
+  parameters: {
+    docs: { description: { story: "Use open and onOpenChange to keep visibility in your application. Hover or focus the button to update the status." } },
+  },
+  render: function ControlledExample(args) {
+    const [open, setOpen] = useState(false);
+
+    return (
+      <div className="catalog-row">
+        <TooltipProvider>
+          <Tooltip {...args} open={open} onOpenChange={setOpen}>
+            <TooltipTrigger asChild>
+              <Button variant="outline">Details</Button>
+            </TooltipTrigger>
+            <TooltipContent>More information about this action.</TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+        <p role="status" className="catalog-muted">{open ? "Open" : "Closed"}</p>
+      </div>
+    );
+  },
 };
