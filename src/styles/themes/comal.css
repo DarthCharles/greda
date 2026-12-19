@@ -21,8 +21,8 @@
   --base-warning: 40 80% 60%;
   --base-info: 198 45% 31%;
   --base-success: 92 32% 29%;
-  --font-sans: "DM Sans Variable", "DM Sans", sans-serif;
-  --font-heading: var(--font-sans);
+  --font-sans: "Source Sans 3 Variable", "Source Sans 3", sans-serif;
+  --font-heading: "Lora Variable", "Lora", serif;
   --type-display-size: 2.25rem;
   --type-display-weight: 600;
   --type-display-tracking: -0.02em;

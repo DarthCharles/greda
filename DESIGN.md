@@ -176,8 +176,8 @@ semantic roles and never contain literal or theme-specific colors.
 **Body Font:** the theme's sans font (system UI in the base theme)
 
 **Character:** Plain and direct at small sizes, with hierarchy carried by scale.
-Themes supply the voice: DM Sans in Comal, monospace in Matrix, Poppins in
-Workbench.
+Themes supply the voice: Lora with Source Sans 3 in Comal, monospace in
+Matrix, Poppins in Workbench.
 
 ### Hierarchy
 

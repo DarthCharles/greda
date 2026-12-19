@@ -381,8 +381,8 @@ surfaces with cream text, soft terracotta actions with dark text, and olive tert
 standard text roles and field borders support the primary, secondary,
 raised, tertiary, accent, and secondary-control surfaces in both color schemes.
 Badge backgrounds stay stable on hover; buttons retain their hover feedback.
-Headings and body text use DM Sans; load it in your application or override
-`--font-sans`. Set `--font-heading` to give headings a different font. No fonts are downloaded or bundled
+Headings use Lora and body text uses Source Sans 3; load both in your application
+or override `--font-heading` and `--font-sans`. No fonts are downloaded or bundled
 by these themes. Theme exports can be imported together and selected by attribute.
 See the [Comal composition recipe](src/stories/Comal.mdx) for a complete fictional
 workshop page, optional font setup, responsive layout and copyable Tailwind JSX.

@@ -12,9 +12,9 @@ griddle. Cream backgrounds and near-white raised surfaces pair with terracotta
 actions and sage tertiary panels. Neutrals stay close to charcoal, with only a
 trace of warmth, so the cream, clay, and glaze carry the color instead of every
 gray. Borders and secondary controls are quiet stone tones. Hover and focus
-backgrounds use a pale clay tint. DM Sans sets both headings and body text, with
-semibold headings at fixed sizes. Generous corners give the interface a handmade
-character. Dark mode uses
+backgrounds use a pale clay tint. Lora gives headings a warm, quiet serif voice
+at fixed sizes, while Source Sans 3 keeps body text and controls clear. Generous
+corners give the interface a handmade character. Dark mode uses
 seasoned charcoal surfaces, cream text, soft terracotta actions with dark text,
 and deep olive tertiary surfaces. Colors are muted rather than saturated, so
 they stay calm on dark surfaces. Action text uses the lighter clay hover color
@@ -52,28 +52,31 @@ to explore the complementary palette. Your application controls its page shell:
 </body>
 ```
 
-The theme references DM Sans but does not download fonts. Storybook loads it
-through Fontsource. To reproduce that typography, optionally install and import
-this package in your application:
+The theme references Lora and Source Sans 3 but does not download fonts.
+Storybook loads them through Fontsource. To reproduce that typography, optionally
+install and import these packages in your application:
 
 ```bash
-npm install @fontsource-variable/dm-sans
+npm install @fontsource-variable/lora @fontsource-variable/source-sans-3
 ```
 
 ```tsx
-import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/lora";
+import "@fontsource-variable/source-sans-3";
 ```
 
-Alternatively, self-host the font or override `--font-sans`. Headings use the
-same family; set `--font-heading` to give them their own. Without a loaded font,
-the theme falls back to the browser's sans-serif font.
+The recipe's italic phrase also needs `@fontsource-variable/lora/wght-italic.css`.
+
+Alternatively, self-host the fonts or override `--font-heading` and `--font-sans`.
+Without loaded fonts, the theme falls back to the browser's serif font for
+headings and its sans-serif font for body text.
 
 ## Compose the page
 
 Put the copied JSX in a file your Tailwind build scans to generate the recipe's
 layout utilities.
 
-The heading pairs a semibold title with an italic action-colored phrase. A sage-toned
+The heading pairs a serif title with an italic action-colored phrase. A sage-toned
 aside introduces the process with a clay-toned decorative mark; a raised Card
 groups session details. Button, Badge,
 Card, CardHeader, CardContent, and CardFooter come from `@darthcharles/greda`.

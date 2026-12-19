@@ -10,7 +10,9 @@ import {
   useOf,
 } from "@storybook/addon-docs/blocks";
 import "./styles.css";
-import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/lora";
+import "@fontsource-variable/lora/wght-italic.css";
+import "@fontsource-variable/source-sans-3";
 import "@fontsource-variable/geist";
 import "./preview.css";
 
