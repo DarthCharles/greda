@@ -11,6 +11,23 @@ import { buildConsumerCss, buildTailwindCss } from "./tailwind-consumer";
 const index = JSON.parse(readFileSync("storybook-static/index.json", "utf8"));
 const stories = Object.values(index.entries) as { id: string; type: string }[];
 
+async function expectPreviewTheme(page: Page, theme: string, scheme: string) {
+  const root = page.locator("html");
+  await expect(root).toHaveAttribute("data-theme", theme);
+  await expect(root).toHaveAttribute("data-color-scheme", scheme);
+}
+
+async function readPrimaryColor(page: Page) {
+  return page.evaluate(() => {
+    const probe = document.createElement("span");
+    probe.style.color = "hsl(var(--primary))";
+    document.body.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  });
+}
+
 async function mountScopedPortals(page: Page) {
   const bundle = await build({
     configFile: false,
@@ -63,10 +80,14 @@ test("collapsible keyboard toggling keeps closed fields out of the tab order", a
 });
 
 test("radio selection follows keyboard focus, skips disabled options, and displays its indicator", async ({ page }) => {
-  await page.goto("/iframe.html?id=components-radio-group--default&viewMode=story");
+  await page.goto("/iframe.html?id=components-radio-group--default&viewMode=story&globals=theme:base;scheme:light");
+  await expectPreviewTheme(page, "base", "light");
   const standard = page.getByRole("radio", { name: "Standard delivery" });
   const express = page.getByRole("radio", { name: "Express delivery" });
   await expect(page.getByRole("radiogroup", { name: "Delivery method" })).toBeVisible();
+  const selectedFill = await readPrimaryColor(page);
+  await expect(standard).toHaveCSS("background-color", selectedFill);
+  await expect(express).not.toHaveCSS("background-color", selectedFill);
   const unfocusedShadow = await standard.evaluate((element) => getComputedStyle(element).boxShadow);
   await page.keyboard.press("Tab");
   await expect(standard).toBeFocused();
@@ -84,6 +105,8 @@ test("radio selection follows keyboard focus, skips disabled options, and displa
     await page.keyboard.up("ArrowDown");
   }
   await expect(express.locator("svg")).toBeVisible();
+  await expect(express).toHaveCSS("background-color", selectedFill);
+  await expect(standard).not.toHaveCSS("background-color", selectedFill);
   await expect(standard.locator("svg")).toHaveCount(0);
   await page.keyboard.down("ArrowDown");
   try {
@@ -124,6 +147,10 @@ test("Date Strip fits seven days in a 320 px viewport without horizontal overflo
   await page.goto("/iframe.html?id=components-date-strip--default&viewMode=story");
   const row = page.getByRole("radiogroup", { name: "Days of the week" });
   await expect(row.getByRole("radio")).toHaveCount(7);
+  await page.keyboard.press("Tab");
+  const selected = row.getByRole("radio", { checked: true });
+  await expect(selected).toBeFocused();
+  await expect(selected).toHaveCSS("--tw-ring-offset-width", "1px");
   expect(await row.evaluate((element) =>
     element.scrollWidth - element.clientWidth
   )).toBeLessThanOrEqual(0);
@@ -540,6 +567,92 @@ test("focus stays visible in forced colors", async ({ page }) => {
     await expect(control).toBeFocused();
     await expect(control).not.toHaveCSS("outline-style", "none");
   }
+  await page.goto("/iframe.html?id=components-tabs--default&viewMode=story");
+  const overview = page.getByRole("tab", { name: "Overview" });
+  const activity = page.getByRole("tab", { name: "Activity" });
+  await overview.focus();
+  await expect(overview).toHaveCSS("text-decoration-line", "underline");
+  await page.keyboard.press("ArrowRight");
+  await expect(activity).toBeFocused();
+  await expect(activity).not.toHaveCSS("outline-style", "none");
+  await expect(activity).toHaveCSS("text-decoration-line", "underline");
+  await expect(overview).toHaveCSS("text-decoration-line", "none");
+});
+
+test("the destructive toast keeps the action focus ring clear of its dismiss button at 320px", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 667 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/iframe.html?id=components-toast--destructive&viewMode=story&globals=theme:cobalto;scheme:light");
+  await expectPreviewTheme(page, "cobalto", "light");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  const action = page.getByRole("button", { name: "Retry" });
+  await action.focus();
+  await expect(action).toBeFocused();
+  await page.evaluate(async () => { await document.fonts.ready; });
+  const { ring, fill, layout } = await action.evaluate((button) => {
+    const toast = button.closest("li");
+    const style = getComputedStyle(button);
+    const ringColor = style.getPropertyValue("--tw-ring-color").trim();
+    const title = toast?.querySelector("[data-toast-title]");
+    const description = toast?.querySelector("[data-toast-description]");
+    const close = toast?.querySelector("[toast-close]");
+    if (!toast || !title || !description || !close || !ringColor || style.boxShadow === "none") {
+      throw new Error("Expected a complete toast with a focused action and a visible ring.");
+    }
+    const probe = document.createElement("span");
+    probe.style.color = ringColor;
+    document.body.append(probe);
+    const ring = getComputedStyle(probe).color;
+    probe.remove();
+    const ringExtent = parseFloat(style.getPropertyValue("--focus-width"))
+      + parseFloat(style.getPropertyValue("--tw-ring-offset-width"));
+    const actionBounds = button.getBoundingClientRect();
+    const titleBounds = title.getBoundingClientRect();
+    const descriptionBounds = description.getBoundingClientRect();
+    return {
+      ring,
+      fill: getComputedStyle(toast).backgroundColor,
+      layout: {
+        titleAbove: titleBounds.bottom <= Math.min(descriptionBounds.top, actionBounds.top),
+        actionBesideDescription: descriptionBounds.right < actionBounds.left
+          && Math.max(descriptionBounds.top, actionBounds.top) < Math.min(descriptionBounds.bottom, actionBounds.bottom),
+        ringClearsClose: actionBounds.top - ringExtent > close.getBoundingClientRect().bottom,
+        ringFitsToast: actionBounds.right + ringExtent < toast.getBoundingClientRect().right,
+      },
+    };
+  });
+  expect(ring).not.toBe(fill);
+  expect(layout).toEqual({
+    titleAbove: true,
+    actionBesideDescription: true,
+    ringClearsClose: true,
+    ringFitsToast: true,
+  });
+});
+
+test("toast layout handles action-first markup and allows a consumer action row", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 667 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/iframe.html?id=components-toast--compositions&viewMode=story&globals=theme:base;scheme:light");
+  await expectPreviewTheme(page, "base", "light");
+  await page.getByRole("button", { name: "Title and action", exact: true }).click();
+  const action = page.getByRole("button", { name: "Undo" });
+  await expect(action).toBeVisible();
+  await page.evaluate(async () => { await document.fonts.ready; });
+  expect(await action.evaluate((button) => {
+    const title = button.closest("li")?.querySelector("[data-toast-title]");
+    if (!title) throw new Error("Expected a toast title.");
+    const titleBounds = title.getBoundingClientRect();
+    const actionBounds = button.getBoundingClientRect();
+    return Boolean(button.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING)
+      && titleBounds.right < actionBounds.left
+      && Math.max(titleBounds.top, actionBounds.top) < Math.min(titleBounds.bottom, actionBounds.bottom);
+  })).toBe(true);
+
+  await page.getByRole("button", { name: "Dismiss notification" }).click();
+  await expect(action).toBeHidden();
+  await page.getByRole("button", { name: "Custom action placement" }).click();
+  await expect(action).toHaveCSS("grid-row-start", "3");
 });
 
 test("toggle buttons keep geometry and stay still", async ({ page }) => {
@@ -886,6 +999,7 @@ test("component state styles survive app-generated resting utilities", async ({ 
     createElement(api.Button, { variant: "outline" }, "Outline action"),
     createElement(api.Button, { variant: "outline", className: "surface-secondary" }, "Custom outline action"),
     createElement(api.Button, null, "Primary action"),
+    createElement(api.Button, { size: "sm" }, "Compact action"),
     createElement(api.Button, { variant: "secondary" }, "Secondary action"),
     createElement(api.Button, { variant: "destructive" }, "Destructive action")
   );
@@ -906,7 +1020,9 @@ test("component state styles survive app-generated resting utilities", async ({ 
       createElement(api.DateStripItem, { date: "2026-06-11", className: "border-destructive" })
     )
   );
-  const invalidFields = createElement("div", null,
+  const fields = createElement("div", null,
+    createElement(api.Input, { "aria-label": "Enabled input" }),
+    createElement(api.Input, { "aria-label": "Disabled input", disabled: true }),
     createElement(api.Input, { "aria-label": "Invalid input", "aria-invalid": true }),
     createElement(api.Textarea, { "aria-label": "Invalid textarea", "aria-invalid": true }),
     createElement(api.Select, null,
@@ -919,7 +1035,7 @@ test("component state styles survive app-generated resting utilities", async ({ 
   );
   await page.setContent("<!doctype html>" + renderToStaticMarkup(
     createElement("main", { style: { display: "grid", gap: 12, padding: 16 } },
-      toggles, buttons, checkboxes, dates, invalidFields
+      toggles, buttons, checkboxes, dates, fields
     )
   ));
   await page.addStyleTag({ content: css });
@@ -941,7 +1057,6 @@ test("component state styles survive app-generated resting utilities", async ({ 
       surfaceRaised: color("hsl(var(--surface-raised))"),
       actionBorder: color("hsl(var(--border-action))"),
       destructive: color("hsl(var(--destructive))"),
-      secondaryHover: color("hsl(var(--secondary) / 80%)"),
       destructiveHover: color("color-mix(in oklab, hsl(var(--destructive)) 90%, transparent)"),
     };
     probe.remove();
@@ -949,6 +1064,12 @@ test("component state styles survive app-generated resting utilities", async ({ 
   });
 
   const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await expect(button("Primary action")).toHaveCSS("height", "32px");
+  await expect(button("Compact action")).toHaveCSS("height", "28px");
+  await button("Primary action").focus();
+  await expect(button("Primary action")).toHaveCSS("--tw-ring-offset-width", "2px");
+  await expect(page.getByRole("textbox", { name: "Enabled input" })).toHaveCSS("background-color", colors.surfaceRaised);
+  await expect(page.getByRole("textbox", { name: "Disabled input" })).toHaveCSS("background-color", colors.surfaceRaised);
   for (const variant of ["default", "outline"]) {
     const rest = variant === "default" ? "rgba(0, 0, 0, 0)" : colors.surfacePrimary;
     for (const component of ["toggle", "group item"]) {
@@ -999,13 +1120,15 @@ test("component state styles survive app-generated resting utilities", async ({ 
 
   for (const [name, color] of [
     ["Primary action", colors.primaryHover],
-    ["Secondary action", colors.secondaryHover],
+    ["Secondary action", colors.accent],
     ["Destructive action", colors.destructiveHover],
   ]) {
     const action = button(name);
     await action.hover();
     await expect(action).toHaveCSS("background-color", color);
   }
+  await button("Secondary action").hover();
+  await expect(button("Secondary action")).toHaveCSS("border-top-color", colors.actionBorder);
 });
 
 test("status badges use scoped base colors", async ({ page }) => {
@@ -1546,6 +1669,7 @@ test("combobox keeps filtered options while closing and preserves keyboard focus
   await expect(page.getByRole("listbox")).toBeVisible();
   await expect(input).toBeFocused();
   await page.keyboard.press("ArrowUp");
+  await expect(input).toHaveCSS("--tw-ring-offset-width", "0px");
   const activeId = await input.getAttribute("aria-activedescendant");
   expect(activeId).toBeTruthy();
   await expect(page.getByRole("option", { name: "Paper" })).toHaveAttribute("id", activeId!);
@@ -1729,10 +1853,17 @@ test("Comal workshop preferences use keyboard selection and native checkbox stat
 });
 
 test("Matrix console reveals its local settings through keyboard tabs", async ({ page }) => {
-  await page.goto("/iframe.html?id=recipes-matrix--default&viewMode=story");
-  await page.getByRole("tab", { name: "Log", exact: true }).focus();
+  await page.goto("/iframe.html?id=recipes-matrix--default&viewMode=story&globals=scheme:light");
+  await expectPreviewTheme(page, "matrix", "light");
+  const log = page.getByRole("tab", { name: "Log", exact: true });
+  const settings = page.getByRole("tab", { name: "Settings", exact: true });
+  const selectedBackground = await readPrimaryColor(page);
+  await expect(log).toHaveCSS("background-color", selectedBackground);
+  await log.focus();
   await page.keyboard.press("ArrowRight");
-  await expect(page.getByRole("tab", { name: "Settings", exact: true })).toBeFocused();
+  await expect(settings).toBeFocused();
+  await expect(settings).toHaveCSS("background-color", selectedBackground);
+  await expect(log).not.toHaveCSS("background-color", selectedBackground);
   await page.getByRole("textbox", { name: "Session name" }).fill("night-session");
   await page.getByRole("combobox", { name: "Output", exact: true }).click();
   await page.getByRole("option", { name: "Verbose", exact: true }).click();

@@ -22,7 +22,7 @@ const SelectTrigger = React.forwardRef<
     ref={ref}
     className={cn(
       "comal-ui",
-      "flex h-xl w-full items-center justify-between whitespace-nowrap rounded-md border border-primary surface-raised px-sm py-xs text-sm shadow-sm ring-offset-background data-[placeholder]:text-muted focus:outline-hidden focus:ring-1 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-disabled aria-[invalid=true]:border-destructive [&>span]:line-clamp-1",
+      "flex h-xl w-full items-center justify-between whitespace-nowrap rounded-md border border-primary surface-raised px-sm py-xs text-sm ring-offset-background data-[placeholder]:text-muted focus:outline-hidden focus:ring-1 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-disabled aria-[invalid=true]:border-destructive [&>span]:line-clamp-1",
       className
     )}
     {...props}
@@ -148,8 +148,8 @@ const SelectItem = React.forwardRef<
     {...props}
   >
     <span className="absolute right-xs flex size-md items-center justify-center">
-      <SelectPrimitive.ItemIndicator>
-        <Check className="size-md" />
+      <SelectPrimitive.ItemIndicator className="grid size-md place-items-center rounded-sm bg-primary text-primary-foreground">
+        <Check className="size-sm" />
       </SelectPrimitive.ItemIndicator>
     </span>
     <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>

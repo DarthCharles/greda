@@ -28,7 +28,14 @@ ToastViewport.displayName = ToastPrimitives.Viewport.displayName;
 
 // Start the swipe exit on the same transform property that its keyframes animate.
 const toastVariants = cva(
-  "group pointer-events-auto relative flex w-full items-center justify-between space-x-xs overflow-hidden rounded-md border p-md pr-lg shadow-lg transition-all data-[swipe=cancel]:translate-x-0 data-[swipe=end]:[transform:translateX(var(--radix-toast-swipe-end-x))] data-[swipe=end]:transition-none data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=move]:transition-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[swipe=end]:animate-out data-[state=closed]:fade-out-80 data-[state=closed]:slide-out-to-right-full data-[state=open]:slide-in-from-top-full data-[state=open]:sm:slide-in-from-bottom-full",
+  [
+    "group pointer-events-auto relative grid w-full grid-flow-row-dense grid-cols-[minmax(0,1fr)_fit-content(45%)] items-center gap-x-sm gap-y-xs overflow-hidden rounded-md border p-md shadow-lg transition-all",
+    // A composition wrapper can supply slots to the toast grid.
+    "[&>div:has(>[data-toast-title],>[data-toast-description],>[data-toast-action])]:contents",
+    "[&:has([data-toast-action]):not(:has([data-toast-description]))_[data-toast-title]]:col-span-1",
+    "[&:has([toast-close]):not(:has([data-toast-title]):has([data-toast-description]))_[data-toast-action]]:me-lg",
+    "data-[swipe=cancel]:translate-x-0 data-[swipe=end]:[transform:translateX(var(--radix-toast-swipe-end-x))] data-[swipe=end]:transition-none data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=move]:transition-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[swipe=end]:animate-out data-[state=closed]:fade-out-80 data-[state=closed]:slide-out-to-right-full data-[state=open]:slide-in-from-top-full data-[state=open]:sm:slide-in-from-bottom-full",
+  ],
   {
     variants: {
       variant: {
@@ -64,9 +71,10 @@ const ToastAction = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <ToastPrimitives.Action
     ref={ref}
+    data-toast-action=""
     className={cn(
       "comal-ui",
-      "inline-flex h-xl shrink-0 items-center justify-center rounded-md border bg-transparent px-sm text-sm font-medium transition-colors hover:bg-secondary focus:outline-hidden focus:ring-1 focus:ring-ring disabled:pointer-events-none disabled:opacity-50 group-[.destructive]:border-muted/40 group-[.destructive]:hover:border-destructive/30 group-[.destructive]:hover:bg-destructive group-[.destructive]:hover:text-destructive-foreground group-[.destructive]:focus:ring-destructive",
+      "col-start-2 inline-flex min-h-xl min-w-0 items-center justify-center rounded-md border bg-transparent px-sm py-2xs text-center text-sm font-medium whitespace-normal wrap-anywhere ring-offset-background transition-colors hover:bg-secondary focus:outline-hidden focus:ring-1 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 group-[.destructive]:border-muted/40 group-[.destructive]:hover:border-destructive/30 group-[.destructive]:hover:bg-destructive group-[.destructive]:hover:text-destructive-foreground group-[.destructive]:focus:ring-destructive-foreground group-[.destructive]:focus:ring-offset-destructive",
       className
     )}
     {...props}
@@ -82,7 +90,7 @@ const ToastClose = React.forwardRef<
     ref={ref}
     className={cn(
       "comal-ui",
-      "absolute right-2xs top-2xs rounded-md p-2xs text-primary/50 opacity-0 transition-opacity hover:text-primary focus:opacity-100 focus:outline-hidden focus:ring-1 group-hover:opacity-100 group-[.destructive]:text-destructive-foreground/80 group-[.destructive]:hover:text-destructive-foreground group-[.destructive]:focus:ring-destructive-foreground group-[.destructive]:focus:ring-offset-destructive",
+      "absolute end-xs top-xs rounded-md p-2xs text-primary/50 opacity-0 ring-offset-background transition-opacity hover:text-primary focus:opacity-100 focus:outline-hidden focus:ring-1 focus:ring-ring focus:ring-offset-2 group-hover:opacity-100 group-[.destructive]:text-destructive-foreground/80 group-[.destructive]:hover:text-destructive-foreground group-[.destructive]:focus:ring-destructive-foreground group-[.destructive]:focus:ring-offset-destructive",
       className
     )}
     aria-label="Dismiss notification"
@@ -100,9 +108,10 @@ const ToastTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <ToastPrimitives.Title
     ref={ref}
+    data-toast-title=""
     className={cn(
       "comal-ui",
-      "text-sm font-semibold [&+div]:text-xs",
+      "col-span-full row-start-1 min-h-md min-w-0 pe-lg wrap-anywhere text-sm font-semibold",
       className
     )}
     {...props}
@@ -116,7 +125,8 @@ const ToastDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <ToastPrimitives.Description
     ref={ref}
-    className={cn("comal-ui", "text-sm opacity-90", className)}
+    data-toast-description=""
+    className={cn("comal-ui", "col-start-1 min-w-0 wrap-anywhere text-sm opacity-90", className)}
     {...props}
   />
 ));

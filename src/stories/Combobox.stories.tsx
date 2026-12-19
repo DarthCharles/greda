@@ -35,7 +35,7 @@ export const Default: Story = {
   parameters: {
     docs: {
       description: {
-        story: "Local filtering matches labels and search keywords without case sensitivity. Oak is disabled and skipped during keyboard navigation. Customize emptyText to suggest another search when no options match.",
+        story: "Local filtering matches labels and search keywords without case sensitivity. Oak is disabled and skipped during keyboard navigation. After selecting a material, reopen the list and move the highlight to another option to see where the check stays. Customize emptyText to suggest another search when no options match.",
       },
     },
   },

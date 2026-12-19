@@ -6,24 +6,24 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/utils";
 
 const buttonVariants = cva(
-  "comal-ui inline-flex items-center justify-center gap-xs whitespace-nowrap rounded-md border text-sm font-medium [&:not([aria-pressed])]:transition-all active:[&:not([aria-haspopup]):not([aria-pressed])]:translate-y-px motion-reduce:active:[&:not([aria-haspopup]):not([aria-pressed])]:translate-none focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-disabled [&_svg]:pointer-events-none [&_svg]:size-md [&_svg]:shrink-0",
+  "comal-ui inline-flex items-center justify-center gap-xs whitespace-nowrap rounded-md border text-sm font-medium ring-offset-background [&:not([aria-pressed])]:transition-all active:[&:not([aria-haspopup]):not([aria-pressed])]:translate-y-px motion-reduce:active:[&:not([aria-haspopup]):not([aria-pressed])]:translate-none focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-disabled [&_svg]:pointer-events-none [&_svg]:size-md [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         default:
-          "border-transparent bg-primary text-primary-foreground shadow hover:bg-primary-hover",
+          "border-transparent bg-primary text-primary-foreground hover:bg-primary-hover",
         destructive:
-          "border-transparent bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
+          "border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/90",
         outline:
-          "border-primary surface-primary shadow-sm hover:bg-accent hover:text-accent-foreground",
+          "border-primary surface-primary hover:bg-accent hover:text-accent-foreground",
         secondary:
-          "border-transparent bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
+          "border-primary bg-secondary text-secondary-foreground hover:border-action hover:bg-accent",
         ghost: "border-transparent hover:bg-accent hover:text-accent-foreground",
         link: "border-transparent text-action underline-offset-4 hover:underline",
       },
       size: {
         default: "h-xl px-md py-xs",
-        sm: "h-xl rounded-md px-sm text-xs",
+        sm: "h-7 px-sm text-xs",
         lg: "h-2xl rounded-md px-xl",
         icon: "size-xl",
       },

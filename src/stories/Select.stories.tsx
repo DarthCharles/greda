@@ -16,7 +16,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Composable single select. Arrow keys navigate, typeahead finds options, Enter selects, and Escape closes. Supply a Label for the trigger. Disabled items are skipped. Use disabled while options load and a descriptive placeholder. The field uses a surface-raised background across themes. Portals inherit the document theme; use content container for scoped themes.",
+          "Composable single select. Arrow keys navigate, typeahead finds options, Enter selects, and Escape closes. Supply a Label for the trigger. Disabled items are skipped. Use disabled while options load and a descriptive placeholder. The trigger uses the theme's surface-raised background. Portals inherit the document theme; use content container for scoped themes.",
       },
     },
   },
@@ -57,6 +57,11 @@ function Example({
     </div>
   );
 }
-export const Default: Story = { render: () => <Example /> };
+export const Default: Story = {
+  parameters: {
+    docs: { description: { story: "After selecting an option, reopen the menu and move to another option. The check stays with the selection while the highlight follows focus." } },
+  },
+  render: () => <Example />,
+};
 export const Disabled: Story = { render: () => <Example disabled /> };
 export const Invalid: Story = { render: () => <Example invalid /> };

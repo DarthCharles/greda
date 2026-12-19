@@ -156,8 +156,8 @@ const DropdownMenuCheckboxItem = React.forwardRef<
     {...props}
   >
     <span className="absolute left-xs flex size-md items-center justify-center" aria-hidden="true">
-      <DropdownMenuPrimitive.ItemIndicator>
-        <Check className="size-md" />
+      <DropdownMenuPrimitive.ItemIndicator className="grid size-md place-items-center rounded-sm bg-primary text-primary-foreground">
+        <Check className="size-sm" />
       </DropdownMenuPrimitive.ItemIndicator>
     </span>
     <Slottable>{children}</Slottable>
@@ -178,7 +178,7 @@ const DropdownMenuRadioItem = React.forwardRef<
     {...props}
   >
     <span className="absolute left-xs flex size-md items-center justify-center" aria-hidden="true">
-      <DropdownMenuPrimitive.ItemIndicator>
+      <DropdownMenuPrimitive.ItemIndicator className="grid size-md place-items-center rounded-full bg-primary text-primary-foreground">
         <Circle className="size-xs fill-current" />
       </DropdownMenuPrimitive.ItemIndicator>
     </span>

@@ -120,7 +120,7 @@ const DialogTitle = React.forwardRef<
     ref={ref}
     className={cn(
       "comal-ui",
-      "comal-heading text-lg font-semibold leading-none tracking-tight",
+      "text-title text-[length:var(--font-size-lg)]",
       className
     )}
     {...props}

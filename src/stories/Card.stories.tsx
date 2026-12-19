@@ -17,7 +17,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Composable surface with header, title, description, content, and footer. The card itself is not interactive and has no disabled or loading state. Keep actions inside accessible controls. Width follows the container. Preview light, dark, and consumer themes in the toolbar.",
+          "Use Card to group related content and actions. CardTitle uses the theme's title typography at the large text size. When it serves as a section heading, give it role=\"heading\" and the appropriate aria-level. Keep actions inside accessible controls.",
       },
     },
   },
@@ -28,7 +28,7 @@ export const Default: Story = {
   render: () => (
     <Card style={{ maxWidth: 400 }}>
       <CardHeader>
-        <CardTitle>Workspace</CardTitle>
+        <CardTitle role="heading" aria-level={2}>Workspace</CardTitle>
         <CardDescription>A shared place for your team.</CardDescription>
       </CardHeader>
       <CardContent>

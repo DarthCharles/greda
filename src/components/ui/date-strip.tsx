@@ -79,14 +79,14 @@ const DateStrip = React.forwardRef<HTMLElement, DateStripProps>(
 DateStrip.displayName = "DateStrip";
 
 export const dateStripItemVariants = cva(
-  "comal-ui flex min-h-2xl flex-col items-center justify-center rounded-md border border-transparent py-2xs focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-disabled aria-disabled:opacity-disabled",
+  "comal-ui flex min-h-2xl flex-col items-center justify-center rounded-md border border-transparent py-2xs ring-offset-[color:hsl(var(--secondary))] focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:opacity-disabled aria-disabled:opacity-disabled",
   {
     variants: {
       mode: {
-        select: "data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=checked]:shadow-sm",
+        select: "data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground",
         navigate: "",
       },
-      current: { true: "bg-primary text-primary-foreground shadow-sm" },
+      current: { true: "bg-primary text-primary-foreground" },
       today: {
         select: "data-[state=unchecked]:border-action",
         navigate: "border-action",

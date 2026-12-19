@@ -14,7 +14,7 @@ const meta = {
       table: { defaultValue: { summary: "default" } },
     },
     size: {
-      description: "Use default for standard controls, sm for compact layouts, lg for larger actions, and icon for an icon-only button with an accessible name.",
+      description: "With default spacing, standard buttons are 32px tall, sm is 28px, and lg is 48px. Use icon for a 32px square button with an accessible name.",
       table: { defaultValue: { summary: "default" } },
     },
     type: {

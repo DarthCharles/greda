@@ -206,10 +206,10 @@ for keyboard interaction, sizing, and themed examples.
 
 ## Form fields
 
-`Input`, `Textarea`, `SelectTrigger`, `ComboboxInput`, `Checkbox`, and
-`RadioGroupItem` use `surface-raised` backgrounds across all themes. Checked and
-indeterminate checkboxes retain their primary fill. Override their `className` for a different
-surface. Existing border, validation, and focus styles are preserved.
+`Input`, `Textarea`, `SelectTrigger`, and `ComboboxInput` use `surface-raised`.
+Unselected `Checkbox` and `RadioGroupItem` use the same surface. Checked radios
+and checked or indeterminate checkboxes use the primary fill. Pass a `className`
+to customize a field's surface.
 
 ## Searchable selection
 
@@ -507,8 +507,9 @@ Use `max-w-lg` for a width cap of `--space-lg` (24px by default). Customize
 the maximum width of Dialog and Drawer through `--dialog-width`.
 
 Button uses `--space-md` for horizontal padding and `--space-xl` for its 32px
-default height. Numeric utilities such as `p-4` use `--spacing-unit`. Use
-`p-md` to apply an override of `--space-md`.
+default height. The `sm` size is 28px at the default `--spacing-unit`.
+Numeric utilities such as `p-4` use `--spacing-unit`. Use `p-md` to apply an
+override of `--space-md`.
 
 See the
 [spacing catalog](https://elegant-hotteok-cbb834.netlify.app/?path=/story/design-tokens--spacing)

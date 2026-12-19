@@ -121,7 +121,7 @@ export const CheckboxAndRadio: Story = {
   parameters: {
     docs: {
       description: {
-        story: "Toggle Show details or choose one density. Reopen the menu to see the updated check or radio indicator.",
+        story: "Toggle Show details or choose one density. Reopen the menu and use the arrow keys to see the check and radio markers stay with the selected values as the highlight moves.",
       },
     },
   },

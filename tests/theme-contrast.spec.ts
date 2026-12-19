@@ -51,7 +51,7 @@ async function measureColors(locator: Locator) {
 for (const theme of ["base", "comal", "cobalto", "matrix", "la-viuda", "workbench", "ledger"] as const) {
   for (const scheme of ["light", "dark"] as const) {
     test(`theme contrast: ${theme} ${scheme}`, async ({ page }) => {
-      const { Badge, Button, Input, Textarea }: typeof import("../src/index") = await import(
+      const { Badge, Button, Input, Tabs, TabsList, TabsTrigger, Textarea }: typeof import("../src/index") = await import(
         new URL("../dist/index.js", import.meta.url).href
       );
       const surfaces = ["surface-primary", "surface-secondary", "surface-raised", "surface-tertiary", "bg-accent", "bg-secondary"];
@@ -78,8 +78,15 @@ for (const theme of ["base", "comal", "cobalto", "matrix", "la-viuda", "workbenc
         ${textRoles.map((role) => `<p class="${role}" data-contrast="text">${role}</p>`).join("")}
         ${controls}
       </section>`).join("");
+      const tabs = renderToStaticMarkup(
+        createElement(Tabs, { defaultValue: "overview" },
+          createElement(TabsList, { "aria-label": "Workspace" },
+            createElement(TabsTrigger, { value: "overview", ...textAttributes }, "Selected tab")
+          )
+        )
+      );
       const schemeAttribute = theme === "workbench" && scheme === "dark" ? "" : ` data-color-scheme="${scheme}"`;
-      await page.setContent(`<!doctype html><html lang="en" data-theme="${theme}"${schemeAttribute}><body>${markup}<section class="comal-ui surface-inverse text-inverse" data-contrast="text">Inverse text</section></body></html>`);
+      await page.setContent(`<!doctype html><html lang="en" data-theme="${theme}"${schemeAttribute}><body>${markup}<section class="surface-primary">${tabs}</section><section class="comal-ui surface-inverse text-inverse" data-contrast="text">Inverse text</section></body></html>`);
       const candidates = await page.locator("body").evaluate((body) =>
         [...new Set([...body.querySelectorAll("*")].flatMap((element) => [...element.classList]))]
       );

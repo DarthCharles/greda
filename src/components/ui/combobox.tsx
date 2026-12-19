@@ -313,7 +313,7 @@ const ComboboxInput = React.forwardRef<HTMLInputElement, ComboboxInputProps>(
               if (typeof ref === "function") ref(element);
               else if (ref) ref.current = element;
             }}
-            className={cn("pr-xl", className)}
+            className={cn("pr-xl aria-expanded:focus-visible:ring-offset-0", className)}
             type="text"
             role="combobox"
             autoComplete="off"
@@ -450,7 +450,9 @@ const ComboboxContent = React.forwardRef<HTMLDivElement, ComboboxContentProps>(
               >
                 {renderOption(option)}
                 {context.selected?.value === option.value && (
-                  <Check aria-hidden="true" className="absolute right-xs size-md" />
+                  <span aria-hidden="true" className="absolute right-xs grid size-md place-items-center rounded-sm bg-primary text-primary-foreground">
+                    <Check className="size-sm" />
+                  </span>
                 )}
               </div>
             );

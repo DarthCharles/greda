@@ -11,7 +11,7 @@ const Card = React.forwardRef<
     ref={ref}
     className={cn(
       "comal-ui",
-      "rounded-xl border surface-raised text-primary shadow",
+      "rounded-xl border border-primary surface-raised text-primary",
       className
     )}
     {...props}
@@ -27,7 +27,7 @@ const CardHeader = React.forwardRef<
     ref={ref}
     className={cn(
       "comal-ui",
-      "flex flex-col space-y-xs p-lg",
+      "flex flex-col gap-xs p-lg",
       className
     )}
     {...props}
@@ -43,7 +43,7 @@ const CardTitle = React.forwardRef<
     ref={ref}
     className={cn(
       "comal-ui",
-      "comal-heading font-semibold leading-none tracking-tight",
+      "text-title text-[length:var(--font-size-lg)]",
       className
     )}
     {...props}
