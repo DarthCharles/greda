@@ -150,8 +150,11 @@ for locale formatting, markers, and keyboard interaction.
 Use `IndexRail` with `IndexRailItem` to jump to headings in a long grouped
 list. Place the rail after the list in the DOM and position it beside the list.
 When it overlays a scrolling list, inset it so it stays clear of the scrollbar.
-Give the rail an accessible name and point each enabled item to its group.
-Activate a link or drag vertically along the rail to jump between groups.
+Give the rail an accessible name and point each enabled item to its group's `id`.
+Tap a mark or drag along the rail to jump between groups without changing the
+URL. The rail marks the group in view as the reader scrolls. Set `active` on
+every item to control the mark yourself, or call `event.preventDefault()` in
+`onClick` to replace the jump.
 
 See the [Index Rail reference](https://elegant-hotteok-cbb834.netlify.app/?path=/docs/components-index-rail--docs)
 for grouped lists, accessible labels, and scroll tracking.

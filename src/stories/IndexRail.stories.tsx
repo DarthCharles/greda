@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { IndexRail, IndexRailItem, Item, ItemGroup, ItemGroupHeader, ItemSeparator, ItemTitle } from "../index";
 
@@ -14,7 +14,9 @@ const meta = {
     docs: {
       description: {
         component:
-          "Use IndexRail beside a grouped list to jump to its sections. Give each group a real heading and place the rail after the list in the DOM so the keyboard reaches the list first. When the rail overlays a scrolling list, inset it from the edge so it stays clear of the scrollbar, and reserve space for it with padding on the list. Name the rail and point each IndexRailItem to its group. Tab to a link and press Enter, or drag along the rail.",
+          `Use IndexRail beside a grouped list to jump to its sections. Point each IndexRailItem to the id of its group, and place the rail after the list in the DOM so the keyboard reaches the list first. Tap a mark or drag along the rail to jump without changing the URL. The rail marks the section in view as the reader scrolls, in the page or in a scrolling list.
+
+Give the rail an accessible name and each group a real heading. Tab to a mark and press Enter to follow its link; the next Tab continues from that section. Beside a list that scrolls with the page, add the sticky and top-0 classes to keep the rail in view.`,
       },
     },
   },
@@ -50,103 +52,79 @@ const ingredients: Record<string, string[]> = {
 };
 const groupLetters = Object.keys(ingredients);
 
-function AlphabeticalExample({
-  railProps,
-  followsScroll = false,
-}: {
-  railProps: React.ComponentPropsWithoutRef<typeof IndexRail>;
-  followsScroll?: boolean;
-}) {
-  const prefix = followsScroll ? "scroll-group" : "group";
-  const listRef = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState("A");
-  const [activations, setActivations] = useState<Record<string, number>>({});
-
-  useEffect(() => {
-    const list = listRef.current;
-    if (!followsScroll || !list) return;
-
-    const updateActive = () => {
-      const top = list.getBoundingClientRect().top;
-      const visibleGroup = Array.from(list.children).find((group) =>
-        group.getBoundingClientRect().bottom > top + 1
-      );
-      if (visibleGroup) setActive(visibleGroup.id.slice(prefix.length + 1).toUpperCase());
-    };
-
-    list.addEventListener("scroll", updateActive, { passive: true });
-    return () => list.removeEventListener("scroll", updateActive);
-  }, [followsScroll, prefix]);
-
+function IngredientList({ prefix }: { prefix: string }) {
   return (
-    <div style={{ position: "relative", maxWidth: "36rem" }}>
-      <div
-        ref={listRef}
-        role="region"
-          aria-label="Grouped entries"
-        tabIndex={0}
-        style={{ height: "min(100dvh - 2 * var(--space-md), 36rem)", overflowY: "auto", paddingRight: "var(--space-2xl)" }}
-      >
-        {groupLetters.map((letter, index) => {
-          const id = `${prefix}-${letter.toLowerCase()}`;
+    <div
+      role="region"
+      aria-label="Grouped entries"
+      tabIndex={0}
+      className="min-w-0 flex-1 overflow-y-auto"
+      style={{ height: "min(100dvh - 2 * var(--space-md), 36rem)" }}
+    >
+      {groupLetters.map((letter) => (
+        <ItemGroup key={letter} id={`${prefix}-${letter}`} className="pb-xs">
+          <ItemGroupHeader sticky title={letter} level={2} className="bg-muted py-2xs" />
+          {ingredients[letter].map((name, index) => {
+            const id = `${prefix}-${letter}-${index + 1}`;
 
-          return (
-            <ItemGroup
-              key={letter}
-              id={id}
-              style={{
-                paddingBottom: "var(--space-xs)",
-                minHeight: index === groupLetters.length - 1 ? "100%" : undefined,
-              }}
-            >
-              <ItemGroupHeader sticky title={letter} level={2} className="bg-muted py-2xs" />
-              {ingredients[letter].map((name, entryIndex) => {
-                const entryId = `${id}-${entryIndex + 1}`;
-
-                return (
-                  <div key={entryId}>
-                    {entryIndex > 0 && <ItemSeparator className="bg-muted" />}
-                    <Item asChild size="sm" className="no-underline">
-                      <a id={entryId} href={`#${entryId}`} style={{ scrollMarginTop: "var(--space-xl)" }}>
-                        <ItemTitle>{name}</ItemTitle>
-                      </a>
-                    </Item>
-                  </div>
-                );
-              })}
-            </ItemGroup>
-          );
-        })}
-      </div>
-      <IndexRail {...railProps} style={{ position: "absolute", insetBlock: 0, right: "var(--space-md)", height: "fit-content", marginBlock: "auto" }}>
-        {letters.map((letter) => {
-          const id = `${prefix}-${letter.toLowerCase()}`;
-
-          return (
-            <IndexRailItem
-              key={letter}
-              href={`#${id}`}
-              disabled={!groupLetters.includes(letter)}
-              active={active === letter}
-              data-activation-count={activations[letter] ?? 0}
-              onClick={(event) => {
-                event.preventDefault();
-                document.getElementById(id)?.scrollIntoView();
-                setActive(letter);
-                setActivations((counts) => ({ ...counts, [letter]: (counts[letter] ?? 0) + 1 }));
-              }}
-            >
-              {letter}
-            </IndexRailItem>
-          );
-        })}
-      </IndexRail>
+            return (
+              <div key={id}>
+                {index > 0 && <ItemSeparator className="bg-muted" />}
+                <Item asChild size="sm" className="no-underline">
+                  <a id={id} href={`#${id}`} style={{ scrollMarginTop: "var(--space-xl)" }}>
+                    <ItemTitle>{name}</ItemTitle>
+                  </a>
+                </Item>
+              </div>
+            );
+          })}
+        </ItemGroup>
+      ))}
     </div>
   );
 }
 
 export const Default: Story = {
-  render: (args) => <AlphabeticalExample railProps={args} />,
+  render: (args) => (
+    <div className="flex gap-xs" style={{ maxWidth: "36rem" }}>
+      <IngredientList prefix="index-rail" />
+      <IndexRail {...args} className="self-center">
+        {letters.map((letter) => (
+          <IndexRailItem key={letter} href={`#index-rail-${letter}`} disabled={!groupLetters.includes(letter)}>
+            {letter}
+          </IndexRailItem>
+        ))}
+      </IndexRail>
+    </div>
+  ),
+};
+
+export const Controlled: Story = {
+  parameters: {
+    docs: { description: { story: "Set active on every item to choose the mark yourself; the rail then stops tracking the scroll position. Call event.preventDefault() in onClick to replace the jump. This example moves the mark only when you use the rail." } },
+  },
+  render: function ControlledExample(args) {
+    const [active, setActive] = useState("A");
+
+    return (
+      <div className="flex gap-xs" style={{ maxWidth: "36rem" }}>
+        <IngredientList prefix="index-rail-controlled" />
+        <IndexRail {...args} className="self-center">
+          {letters.map((letter) => (
+            <IndexRailItem
+              key={letter}
+              href={`#index-rail-controlled-${letter}`}
+              disabled={!groupLetters.includes(letter)}
+              active={active === letter}
+              onClick={() => setActive(letter)}
+            >
+              {letter}
+            </IndexRailItem>
+          ))}
+        </IndexRail>
+      </div>
+    );
+  },
 };
 
 const chapters = [
@@ -176,11 +154,4 @@ export const LongLabels: Story = {
       </IndexRail>
     </div>
   ),
-};
-
-export const ActiveFollowsScroll: Story = {
-  parameters: {
-    docs: { description: { story: "Scroll the list to move the active mark. Both grouped examples call event.preventDefault() and document.getElementById(id)?.scrollIntoView() in the rail link's onClick so scrubbing leaves the URL and history intact. The group headers use sticky. Set scroll-margin-top on the rows so a focused row is not hidden behind its header." } },
-  },
-  render: (args) => <AlphabeticalExample railProps={args} followsScroll />,
 };

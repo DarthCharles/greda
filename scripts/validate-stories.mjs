@@ -19,7 +19,7 @@ const requiredStories = {
   dialog: ["Controlled"],
   drawer: ["Controlled"],
   "dropdown-menu": ["Controlled"],
-  "index-rail": [],
+  "index-rail": ["Controlled"],
   input: ["Disabled", "Invalid"],
   item: ["Variants", "Sizes"],
   label: [],

@@ -156,6 +156,16 @@ test("Date Strip fits seven days in a 320 px viewport without horizontal overflo
   )).toBeLessThanOrEqual(0);
 });
 
+// Counts clicks that reach the page, which excludes the duplicate the rail suppresses after a tap.
+async function countRailActivations(page: Page) {
+  await page.evaluate(() => {
+    document.addEventListener("click", (event) => {
+      const mark = (event.target as Element).closest("nav li")?.textContent;
+      if (mark) document.body.dataset.activations = (document.body.dataset.activations ?? "") + mark;
+    });
+  });
+}
+
 for (const sideways of [0, 40]) {
   test(`Index Rail skips disabled B while scrubbing to C with ${sideways} px of sideways drift`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -169,6 +179,7 @@ for (const sideways of [0, 40]) {
       has: page.getByRole("heading", { name: "C", exact: true }),
     });
     await expect(first).toBeVisible();
+    await countRailActivations(page);
     const railBounds = (await rail.boundingBox())!;
     const firstBounds = (await first.boundingBox())!;
     const disabledBounds = (await disabled.boundingBox())!;
@@ -177,14 +188,13 @@ for (const sideways of [0, 40]) {
 
     await page.mouse.move(x, firstBounds.y + firstBounds.height / 2);
     await page.mouse.down();
-    await expect(first).toHaveAttribute("data-activation-count", "1");
+    await expect(page.locator("body")).toHaveAttribute("data-activations", "A");
     await page.mouse.move(x - sideways, disabledBounds.y + disabledBounds.height / 2, { steps: 4 });
-    await expect(disabled).toHaveAttribute("data-activation-count", "0");
     expect(await list.evaluate((element) => element.scrollTop)).toBe(0);
     await page.mouse.move(x - sideways, laterBounds.y + laterBounds.height / 2, { steps: 4 });
     await page.mouse.up();
     await expect(later).toHaveAttribute("aria-current", "location");
-    await expect(disabled).toHaveAttribute("data-activation-count", "0");
+    await expect(page.locator("body")).toHaveAttribute("data-activations", "AC");
     await expect.poll(async () => {
       const headerBounds = (await header.boundingBox())!;
       const listBounds = (await list.boundingBox())!;
@@ -229,12 +239,60 @@ test.describe("Index Rail on a touch screen", () => {
     const url = page.url();
     const historyLength = await page.evaluate(() => history.length);
     const link = rail.getByRole("link", { name: "C", exact: true });
+    await countRailActivations(page);
     await link.tap();
-    await expect(link).toHaveAttribute("data-activation-count", "1");
+    await expect(page.locator("body")).toHaveAttribute("data-activations", "C");
     await expect(link).toHaveAttribute("aria-current", "location");
     expect(page.url()).toBe(url);
     expect(await page.evaluate(() => history.length)).toBe(historyLength);
   });
+});
+
+test("Index Rail follows the list and keeps a jump to a short final section", async ({ page }) => {
+  await page.goto("/iframe.html?id=components-index-rail--default&viewMode=story");
+  const rail = page.getByRole("navigation", { name: "Jump to letter" });
+  const list = page.getByRole("region", { name: "Grouped entries" });
+  const current = rail.locator('[aria-current="location"]');
+  await expect(current).toHaveText("A");
+
+  await list.hover();
+  await page.mouse.wheel(0, 400);
+  await expect(current).toHaveText("C");
+
+  // Y cannot reach the top of the list, but stays marked until the reader scrolls.
+  await rail.getByRole("link", { name: "Y", exact: true }).click();
+  await expect.poll(() => list.evaluate((element) =>
+    Math.round(element.scrollHeight - element.clientHeight - element.scrollTop)
+  )).toBeLessThanOrEqual(1);
+  await expect(current).toHaveText("Y");
+  await list.hover();
+  await page.mouse.wheel(0, -10000);
+  await expect(current).toHaveText("A");
+  await page.mouse.wheel(0, 100000);
+  await expect(current).toHaveText("Z");
+});
+
+test("Index Rail keyboard activation continues from the section", async ({ page }) => {
+  await page.goto("/iframe.html?id=components-index-rail--default&viewMode=story");
+  const link = page.getByRole("navigation", { name: "Jump to letter" }).getByRole("link", { name: "D", exact: true });
+  await link.focus();
+  await page.keyboard.press("Enter");
+  await expect(link).toHaveAttribute("aria-current", "location");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Dates" })).toBeFocused();
+});
+
+test("Index Rail leaves the active mark to a consumer that sets it", async ({ page }) => {
+  await page.goto("/iframe.html?id=components-index-rail--controlled&viewMode=story");
+  const rail = page.getByRole("navigation", { name: "Jump to letter" });
+  const list = page.getByRole("region", { name: "Grouped entries" });
+  const current = rail.locator('[aria-current="location"]');
+  await list.hover();
+  await page.mouse.wheel(0, 400);
+  await expect.poll(() => list.evaluate((element) => element.scrollTop)).toBeGreaterThan(300);
+  await expect(current).toHaveText("A");
+  await rail.getByRole("link", { name: "D", exact: true }).click();
+  await expect(current).toHaveText("D");
 });
 
 test("an Item title wraps on a phone without pushing trailing badges outside the viewport", async ({ page }) => {

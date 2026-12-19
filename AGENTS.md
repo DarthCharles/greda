@@ -230,7 +230,7 @@ export const Disabled: Story = {
 | `Disabled` | The root component has a `disabled` prop |
 | `Invalid` | The component is a form field |
 | `Loading` | The component has a `loading` prop |
-| `Controlled` | The component manages `value`, `checked`, `pressed`, or `open` (Toast is exempt because every example is controlled) |
+| `Controlled` | The component manages `value`, `checked`, `pressed`, `open`, or `active` (Toast is exempt because every example is controlled) |
 
 `npm run validate:stories` checks the presence and order of these stories
 against the list in `scripts/validate-stories.mjs`. Add an entry there for every
