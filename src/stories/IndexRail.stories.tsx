@@ -15,7 +15,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Use IndexRail beside a grouped list to jump to its sections. Give each group a real heading and place the rail after the list in the DOM so the keyboard reaches the list first. Name the rail and point each IndexRailItem to its group. Tab to a link and press Enter, or drag along the rail.",
+          "Use IndexRail beside a grouped list to jump to its sections. Give each group a real heading and place the rail after the list in the DOM so the keyboard reaches the list first. When the rail overlays a scrolling list, inset it from the edge so it stays clear of the scrollbar, and reserve space for it with padding on the list. Name the rail and point each IndexRailItem to its group. Tab to a link and press Enter, or drag along the rail.",
       },
     },
   },
@@ -25,8 +25,31 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const letters = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
-const groupLetters = ["A", "C", "D", "E", "F"];
-const entryNumbers = [1, 2, 3];
+const ingredients: Record<string, string[]> = {
+  A: ["Almonds", "Apples", "Artichokes", "Avocado"],
+  C: ["Cabbage", "Cardamom", "Carrots", "Chickpeas", "Cilantro", "Cinnamon"],
+  D: ["Dates", "Dill"],
+  E: ["Eggplant", "Eggs", "Endive"],
+  F: ["Fennel", "Feta", "Figs", "Flour"],
+  G: ["Garlic", "Ginger", "Grapefruit", "Green beans"],
+  H: ["Hazelnuts", "Honey"],
+  J: ["Jalapeños", "Jicama"],
+  K: ["Kale", "Kidney beans", "Kiwi"],
+  L: ["Leeks", "Lemons", "Lentils", "Limes"],
+  M: ["Mangoes", "Maple syrup", "Mint", "Mushrooms", "Mustard"],
+  N: ["Noodles", "Nutmeg"],
+  O: ["Oats", "Olive oil", "Onions", "Oranges", "Oregano"],
+  P: ["Paprika", "Parsley", "Peaches", "Pears", "Peas", "Potatoes", "Pumpkin"],
+  Q: ["Quinoa"],
+  R: ["Radishes", "Raspberries", "Rice", "Rosemary"],
+  S: ["Saffron", "Sage", "Sesame seeds", "Shallots", "Spinach", "Strawberries"],
+  T: ["Tahini", "Thyme", "Tofu", "Tomatoes", "Turmeric"],
+  V: ["Vanilla", "Vinegar"],
+  W: ["Walnuts", "Watermelon"],
+  Y: ["Yeast", "Yogurt"],
+  Z: ["Zucchini"],
+};
+const groupLetters = Object.keys(ingredients);
 
 function AlphabeticalExample({
   railProps,
@@ -63,7 +86,7 @@ function AlphabeticalExample({
         role="region"
           aria-label="Grouped entries"
         tabIndex={0}
-        style={{ height: "min(100dvh - 2 * var(--space-md), 36rem)", overflowY: "auto", paddingRight: "var(--space-xl)" }}
+        style={{ height: "min(100dvh - 2 * var(--space-md), 36rem)", overflowY: "auto", paddingRight: "var(--space-2xl)" }}
       >
         {groupLetters.map((letter, index) => {
           const id = `${prefix}-${letter.toLowerCase()}`;
@@ -77,16 +100,16 @@ function AlphabeticalExample({
                 minHeight: index === groupLetters.length - 1 ? "100%" : undefined,
               }}
             >
-              <ItemGroupHeader title={letter} level={2} className="px-0 pt-0 text-action" />
-              {entryNumbers.map((number) => {
-                const entryId = `${id}-${number}`;
+              <ItemGroupHeader sticky title={letter} level={2} className="bg-muted py-2xs" />
+              {ingredients[letter].map((name, entryIndex) => {
+                const entryId = `${id}-${entryIndex + 1}`;
 
                 return (
                   <div key={entryId}>
-                    <ItemSeparator />
-                    <Item asChild size="sm" className="px-0 no-underline">
-                      <a id={entryId} href={`#${entryId}`}>
-                        <ItemTitle>Entry {letter}{number}</ItemTitle>
+                    {entryIndex > 0 && <ItemSeparator className="bg-muted" />}
+                    <Item asChild size="sm" className="no-underline">
+                      <a id={entryId} href={`#${entryId}`} style={{ scrollMarginTop: "var(--space-xl)" }}>
+                        <ItemTitle>{name}</ItemTitle>
                       </a>
                     </Item>
                   </div>
@@ -96,7 +119,7 @@ function AlphabeticalExample({
           );
         })}
       </div>
-      <IndexRail {...railProps} style={{ position: "absolute", top: 0, right: 0 }}>
+      <IndexRail {...railProps} style={{ position: "absolute", insetBlock: 0, right: "var(--space-md)", height: "fit-content", marginBlock: "auto" }}>
         {letters.map((letter) => {
           const id = `${prefix}-${letter.toLowerCase()}`;
 
@@ -158,7 +181,7 @@ export const LongLabels: Story = {
 
 export const ActiveFollowsScroll: Story = {
   parameters: {
-    docs: { description: { story: "Scroll the list to move the active mark. Both grouped examples call event.preventDefault() and document.getElementById(id)?.scrollIntoView() in the rail link's onClick so scrubbing leaves the URL and history intact. Set scroll-margin-top on targets below a sticky header." } },
+    docs: { description: { story: "Scroll the list to move the active mark. Both grouped examples call event.preventDefault() and document.getElementById(id)?.scrollIntoView() in the rail link's onClick so scrubbing leaves the URL and history intact. The group headers use sticky. Set scroll-margin-top on the rows so a focused row is not hidden behind its header." } },
   },
   render: (args) => <AlphabeticalExample railProps={args} followsScroll />,
 };

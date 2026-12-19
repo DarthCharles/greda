@@ -42,10 +42,12 @@ export interface ItemGroupHeaderProps extends Omit<React.HTMLAttributes<HTMLDivE
   title: React.ReactNode;
   count?: number;
   level?: 2 | 3 | 4 | 5 | 6;
+  /** Keep the header at the top of the scroll area while its group is in view. */
+  sticky?: boolean;
 }
 
 const ItemGroupHeader = React.forwardRef<HTMLDivElement, ItemGroupHeaderProps>(
-  ({ title, count, level = 3, className, ...props }, ref) => {
+  ({ title, count, level = 3, sticky = false, className, ...props }, ref) => {
     const context = React.useContext(ItemGroupContext);
     const standaloneId = React.useId();
     const Heading = `h${level}` as const;
@@ -60,7 +62,11 @@ const ItemGroupHeader = React.forwardRef<HTMLDivElement, ItemGroupHeaderProps>(
       <div
         ref={ref}
         data-slot="item-group-header"
-        className={cn("comal-ui flex items-baseline justify-between gap-sm px-md py-xs", className)}
+        className={cn(
+          "comal-ui flex items-baseline justify-between gap-sm px-md py-xs",
+          sticky && "sticky top-0 z-1 bg-background",
+          className
+        )}
         {...props}
       >
         <Heading id={context?.headingId ?? standaloneId} className="comal-ui text-label">

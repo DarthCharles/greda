@@ -129,7 +129,8 @@ for both orientations.
 
 Use `Item` to compose a row with a title, optional description, and trailing
 actions. Use `asChild` with a link or button for an interactive row, and add
-`ItemGroupHeader` to name an `ItemGroup`.
+`ItemGroupHeader` to name an `ItemGroup`. Set `sticky` on the header to keep it
+in view while its group scrolls.
 
 See the [Item reference](https://elegant-hotteok-cbb834.netlify.app/?path=/docs/components-item--docs)
 for examples of links, badges, and headed groups.
@@ -148,6 +149,7 @@ for locale formatting, markers, and keyboard interaction.
 
 Use `IndexRail` with `IndexRailItem` to jump to headings in a long grouped
 list. Place the rail after the list in the DOM and position it beside the list.
+When it overlays a scrolling list, inset it so it stays clear of the scrollbar.
 Give the rail an accessible name and point each enabled item to its group.
 Activate a link or drag vertically along the rail to jump between groups.
 

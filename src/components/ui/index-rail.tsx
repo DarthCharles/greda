@@ -107,11 +107,11 @@ const IndexRail = React.forwardRef<HTMLElement, IndexRailProps>(
 );
 IndexRail.displayName = "IndexRail";
 
-export const indexRailItemVariants = cva("comal-ui text-caption leading-tight no-underline", {
+export const indexRailItemVariants = cva("comal-ui inline-flex min-h-md min-w-md items-center justify-center rounded-sm px-3xs text-caption leading-none no-underline", {
   variants: {
     state: {
-      default: "text-action",
-      active: "rounded-full bg-primary px-2xs font-semibold text-primary-foreground",
+      default: "font-medium text-foreground hover:bg-accent hover:text-accent-foreground",
+      active: "bg-primary font-semibold text-primary-foreground",
       disabled: "text-muted-foreground",
     },
   },
@@ -120,7 +120,7 @@ export const indexRailItemVariants = cva("comal-ui text-caption leading-tight no
 
 const IndexRailItem = React.forwardRef<HTMLElement, IndexRailItemProps>(
   ({ href, label, disabled, active, children, className, tabIndex, ...props }, ref) => (
-    <li className="comal-ui flex items-center justify-center">
+    <li className="comal-ui flex items-center justify-center py-3xs">
       {disabled ? (
         <span
           {...props}

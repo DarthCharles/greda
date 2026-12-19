@@ -274,7 +274,9 @@ roundest, with 24px panels. Use radius tokens so shapes follow the theme.
 
 - **Tabs:** a muted rail with a solid primary active tab.
 - **DateStrip:** seven aligned days. The selected day uses the same primary pair.
-- **IndexRail:** a compact alphabet with the current letter in primary.
+- **IndexRail:** a compact alphabet of equal-size marks. Available letters use the
+  text color, unavailable letters are muted, and only the current letter uses the
+  primary pair.
 
 ### Menus and Lists
 

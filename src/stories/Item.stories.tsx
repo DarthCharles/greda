@@ -122,7 +122,7 @@ export const GroupedList: Story = {
   parameters: {
     docs: {
       description: {
-        story: "Use one ItemGroupHeader per group. Its title labels the group automatically. The count appears beside the heading, and a consumer-supplied accessible name takes precedence.",
+        story: "Use one ItemGroupHeader per group. Its title labels the group automatically. The count appears beside the heading, and a consumer-supplied accessible name takes precedence. In a scrolling list, set sticky on the header to keep it in view until its group ends. It uses the page background, so pass a bg-* class on another surface, and set scroll-margin-top on the rows so keyboard focus stays visible below it.",
       },
     },
   },

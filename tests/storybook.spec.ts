@@ -165,7 +165,9 @@ for (const sideways of [0, 40]) {
     const first = rail.getByRole("link", { name: "A", exact: true });
     const disabled = rail.getByText("B", { exact: true });
     const later = rail.getByRole("link", { name: "C", exact: true });
-    const heading = list.getByRole("heading", { name: "C", exact: true });
+    const header = list.locator('[data-slot="item-group-header"]').filter({
+      has: page.getByRole("heading", { name: "C", exact: true }),
+    });
     await expect(first).toBeVisible();
     const railBounds = (await rail.boundingBox())!;
     const firstBounds = (await first.boundingBox())!;
@@ -184,21 +186,45 @@ for (const sideways of [0, 40]) {
     await expect(later).toHaveAttribute("aria-current", "location");
     await expect(disabled).toHaveAttribute("data-activation-count", "0");
     await expect.poll(async () => {
-      const headingBounds = (await heading.boundingBox())!;
+      const headerBounds = (await header.boundingBox())!;
       const listBounds = (await list.boundingBox())!;
-      return Math.abs(headingBounds.y - listBounds.y);
+      return Math.abs(headerBounds.y - listBounds.y);
     }).toBeLessThan(2);
   });
 }
 
+test("a sticky group header covers scrolled rows and leaves the focused row visible", async ({ page }) => {
+  await page.goto("/iframe.html?id=components-index-rail--default&viewMode=story");
+  const list = page.getByRole("region", { name: "Grouped entries" });
+  const header = list.locator('[data-slot="item-group-header"]').first();
+  await expect(header).toBeVisible();
+  await list.evaluate((element) => { element.scrollTop = 80; });
+  const listTop = (await list.boundingBox())!.y;
+  await expect.poll(async () => Math.abs((await header.boundingBox())!.y - listTop)).toBeLessThan(1);
+  expect(await header.evaluate((element) => {
+    const { left, top, width, height } = element.getBoundingClientRect();
+    const hit = document.elementFromPoint(left + width / 2, top + height / 2);
+    return element.contains(hit) && getComputedStyle(element).backgroundColor !== "rgba(0, 0, 0, 0)";
+  })).toBe(true);
+
+  await list.getByRole("link", { name: "Apples" }).focus();
+  await page.keyboard.press("Shift+Tab");
+  const row = list.getByRole("link", { name: "Almonds" });
+  await expect(row).toBeFocused();
+  await expect.poll(async () => {
+    const headerBounds = (await header.boundingBox())!;
+    return (await row.boundingBox())!.y - headerBounds.y - headerBounds.height;
+  }).toBeGreaterThanOrEqual(-0.5);
+});
+
 test.describe("Index Rail on a touch screen", () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
 
-  test("fits 26 marks in less than half the viewport and activates a tap once", async ({ page }) => {
+  test("fits 26 marks in less than two thirds of the viewport and activates a tap once", async ({ page }) => {
     await page.goto("/iframe.html?id=components-index-rail--default&viewMode=story");
     const rail = page.getByRole("navigation", { name: "Jump to letter" });
     await expect(rail.locator("li")).toHaveCount(26);
-    expect((await rail.boundingBox())!.height).toBeLessThan(844 / 2);
+    expect((await rail.boundingBox())!.height).toBeLessThan(844 * 2 / 3);
 
     const url = page.url();
     const historyLength = await page.evaluate(() => history.length);
