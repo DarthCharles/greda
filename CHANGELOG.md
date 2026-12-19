@@ -1,5 +1,27 @@
 # @darthcharles/greda
 
+## 5.2.0
+
+### Minor Changes
+
+- 44e046f: `IndexRail` now marks the section in view and jumps to it without extra code.
+  Point each `IndexRailItem` to a section `id`; the rail follows page scrolling or
+  a scrolling list. Taps and drags no longer change the URL or browser history.
+  Pressing Enter on a mark still follows its link.
+
+  Rails that set `active` or call `event.preventDefault()` in `onClick` keep their
+  current behavior. To keep a rail without an active mark, set `active={false}` on
+  every item.
+
+### Patch Changes
+
+- a8c9768: `Input`, `Textarea`, and `ComboboxInput` now use text of at least 16px on touch
+  devices, so Safari on iOS no longer zooms the page when a field receives focus.
+  Text size is unchanged when the primary pointer is a mouse or trackpad.
+
+  If you set a field's text size with `className`, add the same utility with the
+  `pointer-coarse:` variant to apply it on touch devices.
+
 ## 5.1.0
 
 ### Minor Changes
