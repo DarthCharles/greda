@@ -11,7 +11,7 @@ const Textarea = React.forwardRef<
     <textarea
       className={cn(
         "comal-ui",
-        "flex min-h-3xl w-full rounded-md border border-primary surface-raised px-sm py-xs text-base ring-offset-background placeholder:text-muted focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-disabled aria-[invalid=true]:border-destructive md:text-sm",
+        "flex min-h-3xl w-full rounded-md border border-primary surface-raised px-sm py-xs text-base ring-offset-background placeholder:text-muted focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-disabled aria-[invalid=true]:border-destructive md:text-sm pointer-coarse:text-[length:max(16px,var(--font-size-md))]",
         className
       )}
       ref={ref}
