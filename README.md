@@ -94,6 +94,11 @@ navigation.
 such as “Saving…”. With `asChild`, the child retains its semantics; disabled and
 loading do not prevent an anchor from navigating.
 
+On coarse pointers, small buttons get an invisible hit area of at least 44 × 44
+CSS pixels where space permits. Leave at least 8 CSS pixels between controls
+in rows and stacks, including between wrapped rows. The default `gap-xs`
+provides this spacing. Tighter arrangements can have overlapping hit areas.
+
 See the [Button reference](https://elegant-hotteok-cbb834.netlify.app/?path=/docs/components-button--docs)
 for variant guidance, defaults, sizes, keyboard interaction, and a form example.
 

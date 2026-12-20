@@ -518,6 +518,134 @@ test("the right drawer opens at the viewport edge and closes from its header but
 test.describe("touch-only input", () => {
   test.use({ hasTouch: true, isMobile: true });
 
+  test("compact button targets extend without covering controls at the standard gap", async ({ page }) => {
+    const { Button, Input }: typeof import("../src/index") = await import(
+      new URL("../dist/index.js", import.meta.url).href
+    );
+    const markup = renderToStaticMarkup(createElement("main", { style: { padding: 24 } },
+      createElement("div", { className: "gap-xs", style: { display: "flex", marginBottom: 24 } },
+        createElement(Button, { id: "row-small", size: "sm" }, "Save"),
+        createElement(Button, { id: "row-icon", size: "icon", variant: "ghost" }, "+"),
+        createElement(Button, { id: "row-link", asChild: true, variant: "link" },
+          createElement("a", { href: "#target" }, "Details")),
+      ),
+      createElement("div", { className: "gap-xs", style: { display: "flex", flexWrap: "wrap", width: 32, marginBottom: 24 } },
+        createElement(Button, { id: "wrapped-first", size: "icon", className: "size-7" }, "+"),
+        createElement(Button, { id: "wrapped-middle", size: "icon" }, "+"),
+        createElement(Button, { id: "wrapped-last", size: "icon", className: "size-7" }, "+"),
+      ),
+      createElement(Button, { id: "tall", className: "h-auto", style: { minHeight: 48 } }, "Continue"),
+      ...[false, true].map((reverse) => {
+        const suffix = reverse ? "last" : "first";
+        const icon = createElement(Button, { id: `inset-${suffix}`, size: "icon", className: "absolute end-0 top-0" }, "+");
+        const input = createElement(Input, { id: `input-${suffix}`, "aria-label": "Search" });
+        return createElement("div", { style: { position: "relative", width: 180, marginTop: 24 } },
+          ...(reverse ? [input, icon] : [icon, input]));
+      }),
+    ));
+    await page.setContent(`<!doctype html><meta name="viewport" content="width=device-width">${markup}`);
+    await page.addStyleTag({ content: await buildConsumerCss({ candidates: ["gap-xs", "h-auto", "size-7", "absolute", "end-0", "top-0"] }) });
+    expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
+
+    const hit = (id: string, x: number, y: number) => page.locator(`#${id}`).evaluate((control, [x, y]) => {
+      const bounds = control.getBoundingClientRect();
+      return document.elementFromPoint(bounds.left + bounds.width / 2 + x, bounds.top + bounds.height / 2 + y)
+        ?.closest("[id]")?.id ?? null;
+    }, [x, y]);
+
+    // Points 21 px from the center reach the halo. Points 23 px away miss it.
+    await expect(page.locator("#row-icon")).toHaveCSS("width", "32px");
+    await expect(page.locator("#row-small")).toHaveCSS("height", "28px");
+    for (const direction of [-1, 1]) {
+      expect(await hit("row-icon", 0, direction * 21)).toBe("row-icon");
+      expect(await hit("row-icon", 0, direction * 23)).toBeNull();
+      expect(await hit("row-small", 0, direction * 21)).toBe("row-small");
+      expect(await hit("row-link", 0, direction * 21)).toBe("row-link");
+      expect(await hit("wrapped-middle", direction * 21, 0)).toBe("wrapped-middle");
+      expect(await hit("wrapped-middle", direction * 23, 0)).toBeNull();
+      expect(await hit("tall", 0, direction * 25)).toBeNull();
+    }
+
+    // Test the visible edges nearest both preceding and following neighbors.
+    const small = (await page.locator("#row-small").boundingBox())!;
+    const link = (await page.locator("#row-link").boundingBox())!;
+    expect(await hit("row-small", small.width / 2 - 1, 0)).toBe("row-small");
+    expect(await hit("row-icon", -15, 0)).toBe("row-icon");
+    expect(await hit("row-icon", 15, 0)).toBe("row-icon");
+    expect(await hit("row-link", 1 - link.width / 2, 0)).toBe("row-link");
+    expect(await hit("wrapped-first", 0, 13)).toBe("wrapped-first");
+    expect(await hit("wrapped-middle", 0, -15)).toBe("wrapped-middle");
+    expect(await hit("wrapped-middle", 0, 15)).toBe("wrapped-middle");
+    expect(await hit("wrapped-last", 0, -13)).toBe("wrapped-last");
+    for (const suffix of ["first", "last"]) {
+      await expect(page.locator(`#inset-${suffix}`)).toHaveCSS("position", "absolute");
+      expect(await hit(`inset-${suffix}`, 0, 21)).toBe(`inset-${suffix}`);
+      expect(await hit(`inset-${suffix}`, -24, 0)).toBe(`input-${suffix}`);
+    }
+  });
+
+  test("toast actions gain touch area without covering the dismiss button", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 667 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const compositions = ["Title and action", "Wrapped title and description"];
+
+    for (const composition of compositions) {
+      await page.goto("/iframe.html?id=components-toast--compositions&viewMode=story&globals=theme:base;scheme:light");
+      await page.getByRole("button", { name: composition, exact: true }).tap();
+      const action = page.getByRole("button", { name: "Undo" });
+      const close = page.getByRole("button", { name: "Dismiss notification" });
+      await close.focus();
+      await expect(close).toHaveCSS("opacity", "1");
+      expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
+      await page.evaluate(async () => { await document.fonts.ready; });
+
+      for (const wrapTitle of [false, true]) {
+        const result = await action.evaluate((button, wrapTitle) => {
+          const toast = button.closest("li");
+          const title = toast?.querySelector("[data-toast-title]");
+          const close = toast?.querySelector("[toast-close]");
+          if (!title || !close) throw new Error("Expected a toast title and dismiss button.");
+          if (wrapTitle) title.textContent = "Your recent changes are saved and ready to share";
+
+          const titleText = document.createRange();
+          titleText.selectNodeContents(title);
+          const titleLines = titleText.getClientRects().length;
+          const hits = (element: Element, x: number, y: number) =>
+            element.contains(document.elementFromPoint(x, y));
+
+          // Sample the dismiss face before and after adding the halo, excluding its rounded corners.
+          const hasHalo = button.classList.contains("comal-touch-target");
+          button.classList.remove("comal-touch-target");
+          const dismiss = close.getBoundingClientRect();
+          const dismissPoints: [number, number][] = [];
+          for (let y = dismiss.top + 0.5; y < dismiss.bottom; y += 1) {
+            for (let x = dismiss.left + 0.5; x < dismiss.right; x += 1) {
+              if (hits(close, x, y)) dismissPoints.push([x, y]);
+            }
+          }
+          button.classList.toggle("comal-touch-target", hasHalo);
+
+          const bounds = button.getBoundingClientRect();
+          const x = bounds.left + bounds.width / 2;
+          return {
+            titleLines,
+            height: bounds.height,
+            above: hits(button, x, bounds.top - 5),
+            below: hits(button, x, bounds.bottom + 5),
+            dismissSamples: dismissPoints.length,
+            lostDismissPoints: dismissPoints.filter(([x, y]) => !hits(close, x, y)),
+          };
+        }, wrapTitle);
+        expect(result.titleLines > 1).toBe(wrapTitle);
+        expect(result.height).toBe(32);
+        expect(result.above).toBe(true);
+        expect(result.below).toBe(true);
+        expect(result.dismissSamples).toBeGreaterThan(500);
+        expect(result.lostDismissPoints).toEqual([]);
+      }
+    }
+  });
+
   test("the bottom drawer closes by touch and restores focus to its trigger", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/iframe.html?id=components-drawer--default&viewMode=story");

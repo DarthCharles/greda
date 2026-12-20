@@ -26,6 +26,22 @@
 .comal-heading {
   font-family: var(--font-heading);
 }
+@media (pointer: coarse) {
+  :where(.comal-ui.comal-touch-target) {
+    position: relative;
+  }
+
+  /* Center a minimum hit area on the control without changing its box. */
+  :where(.comal-ui.comal-touch-target:not(:disabled))::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(44px, 100%);
+    height: max(44px, 100%);
+    translate: -50% -50%;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   :where(.comal-ui) {
     animation: none !important;

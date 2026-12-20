@@ -73,7 +73,7 @@ const ToastAction = React.forwardRef<
     ref={ref}
     data-toast-action=""
     className={cn(
-      "comal-ui",
+      "comal-ui comal-touch-target",
       "col-start-2 inline-flex min-h-xl min-w-0 items-center justify-center rounded-md border bg-transparent px-sm py-2xs text-center text-sm font-medium whitespace-normal wrap-anywhere ring-offset-background transition-colors hover:bg-secondary focus:outline-hidden focus:ring-1 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 group-[.destructive]:border-muted/40 group-[.destructive]:hover:border-destructive/30 group-[.destructive]:hover:bg-destructive group-[.destructive]:hover:text-destructive-foreground group-[.destructive]:focus:ring-destructive-foreground group-[.destructive]:focus:ring-offset-destructive",
       className
     )}
