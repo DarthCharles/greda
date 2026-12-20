@@ -197,31 +197,6 @@ export const VariantHelper: Story = {
   ),
 };
 
-export const SharedUtilities: Story = {
-  parameters: {
-    controls: { disable: true },
-    docs: {
-      description: {
-        story:
-          "Your Tailwind build generates the unprefixed utilities shared by components and application markup. Use className to replace defaults of the same kind and variant. This example replaces the Button's resting and hover colors. Add comal-ui to application markup to apply Greda's scoped baseline.",
-      },
-    },
-  },
-  render: () => (
-    <div className="catalog-stack">
-      <div className="comal-ui rounded-md border border-primary bg-accent p-md text-accent-foreground">
-        Application markup using the same color utilities as Greda.
-      </div>
-      <div className="catalog-row">
-        <Button>Primary action</Button>
-        <Button className="bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground">
-          Custom action
-        </Button>
-      </div>
-    </div>
-  ),
-};
-
 export const ToggleSelection: Story = {
   parameters: {
     controls: { disable: true },

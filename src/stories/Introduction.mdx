@@ -106,16 +106,15 @@ at root, theme, and scheme boundaries, so consumers do not redeclare them.
 ## Utilities and Tailwind
 
 Your Tailwind build generates unprefixed Greda utilities and their variants.
-Use them in application markup or pass them through a component's `className`:
+Use them in application markup. On a Greda component, use `className` for layout and
+position only:
 
 ```tsx
 <div className="comal-ui surface-primary text-primary border border-primary">
   Application content
 </div>
 
-<Button className="bg-secondary text-secondary-foreground">
-  Custom action
-</Button>
+<Button className="w-full sm:w-auto">Continue</Button>
 ```
 
 Components apply `comal-ui`. Add it to standalone elements when you need the
@@ -125,11 +124,9 @@ imports in the Tailwind stylesheet so the build processes those directives.
 Use an unprefixed Tailwind build. The `dark:` variant follows
 `data-color-scheme="dark"`.
 
-`className` replaces default classes of the same kind and with the same
-variants through `cn`. The example changes the Button's resting colors. To
-change its hover colors, pass matching variants such as `hover:bg-accent`
-and `hover:text-accent-foreground`. Responsive variants such as
-`md:surface-secondary` apply at their corresponding breakpoints.
+Do not change a component's color, spacing, radius, border, shadow, or typography
+with `className`. Use its variants and sizes, or set theme tokens to change the
+look everywhere. If a look is missing, request it in Greda.
 
 <details>
 <summary>Scoped themes and portaled content</summary>

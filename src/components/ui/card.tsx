@@ -83,7 +83,7 @@ const CardFooter = React.forwardRef<
     ref={ref}
     className={cn(
       "comal-ui",
-      "flex items-center p-lg pt-0",
+      "flex flex-wrap items-center gap-sm p-lg pt-0",
       className
     )}
     {...props}

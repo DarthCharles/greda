@@ -212,6 +212,12 @@ export const Disabled: Story = {
   that changes its story ID. Set `name` on it instead.
 - **Descriptions:** give every story except `Default` a
   `docs.description.story`.
+- **No styling overrides:** do not pass `className` or `style` to a Greda
+  component to change its color, spacing, radius, border, shadow, or typography,
+  including in theme recipes. Stories show only what components offer. If a story
+  needs another look, change the component's default, add a variant, or leave the
+  look out. Layout classes that place a component, such as width, alignment, and
+  sticky position, are allowed.
 - **Element IDs:** prefix form control and message IDs with the component name,
   as in `input-error`. The docs page renders every story together, so a
   repeated ID connects a label to the wrong field. Pass an `id` to example

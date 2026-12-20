@@ -14,7 +14,7 @@ const meta = {
   component: Card,
   argTypes: {
     className: {
-      description: "Adds or replaces classes on the card surface. Each card part also accepts className.",
+      description: "Layout and position classes, such as width or grid placement. Each card part also accepts className.",
       control: "text",
     },
     children: {

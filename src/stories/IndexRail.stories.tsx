@@ -62,15 +62,15 @@ function IngredientList({ prefix }: { prefix: string }) {
       style={{ height: "min(100dvh - 2 * var(--space-md), 36rem)" }}
     >
       {groupLetters.map((letter) => (
-        <ItemGroup key={letter} id={`${prefix}-${letter}`} className="pb-xs">
+        <ItemGroup key={letter} id={`${prefix}-${letter}`}>
           <ItemGroupHeader sticky title={letter} level={2} />
           {ingredients[letter].map((name, index) => {
             const id = `${prefix}-${letter}-${index + 1}`;
 
             return (
               <div key={id}>
-                {index > 0 && <ItemSeparator className="bg-muted" />}
-                <Item asChild size="sm" className="no-underline">
+                {index > 0 && <ItemSeparator />}
+                <Item asChild size="sm">
                   <a id={id} href={`#${id}`} style={{ scrollMarginTop: "var(--space-xl)" }}>
                     <ItemTitle>{name}</ItemTitle>
                   </a>

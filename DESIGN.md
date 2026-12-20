@@ -306,7 +306,8 @@ inside, so neighbors and popups never cover it.
 - **Do** keep text at 4.5:1 contrast or better on every surface it can sit on.
 - **Do** check focus next to popups, inside scroll areas, and at 320px. Cobalto and
   La Viuda have the widest rings.
-- **Do** keep the consumer's `className` last so it can override the default.
+- **Do** use `className` on a component only for layout and position. Change its look
+  through theme tokens, or in the component itself.
 
 ### Don't:
 

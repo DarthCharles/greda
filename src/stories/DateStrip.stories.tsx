@@ -89,7 +89,7 @@ export const Markers: Story = {
     )),
   },
   parameters: {
-    docs: { description: { story: "A dot marks December 10. The marker text is part of the cell's accessible name. Use the date-strip-marker data slot to style the dot, or date-strip-item, date-strip-weekday, and date-strip-day to style the other parts." } },
+    docs: { description: { story: "A dot marks December 10. The marker text is part of the cell's accessible name." } },
   },
 };
 
@@ -151,17 +151,17 @@ export const Navigate: Story = {
             }}
             style={{ paddingTop: "var(--space-sm)", minHeight: index === week.length - 1 ? "100%" : undefined }}
           >
-            <Card className={date === current ? "border-action" : "border-secondary"}>
-              <CardHeader className="p-md pb-xs">
+            <Card>
+              <CardHeader>
                 <h3 className="comal-ui comal-heading text-lg font-semibold leading-none">
                   {cardTitle.format(new Date(2026, 11, Number(date.slice(-2))))}
                 </h3>
               </CardHeader>
-              <CardContent className="px-md pb-sm">
+              <CardContent>
                 {cardRows.map((row, rowIndex) => (
                   <div key={row}>
                     {rowIndex > 0 && <ItemSeparator />}
-                    <Item size="sm" className="px-0 py-xs">
+                    <Item size="sm">
                       <ItemTitle>{row}</ItemTitle>
                     </Item>
                   </div>

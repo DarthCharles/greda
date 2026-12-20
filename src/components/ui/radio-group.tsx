@@ -13,10 +13,15 @@ type RadioGroupItemProps = React.ComponentPropsWithoutRef<typeof RadioGroupPrimi
 const RadioGroup = React.forwardRef<
   React.ElementRef<typeof RadioGroupPrimitive.Root>,
   RadioGroupProps
->(({ className, ...props }, ref) => (
+>(({ className, orientation, ...props }, ref) => (
   <RadioGroupPrimitive.Root
     ref={ref}
-    className={cn("comal-ui grid gap-xs", className)}
+    orientation={orientation}
+    className={cn(
+      "comal-ui",
+      orientation === "horizontal" ? "flex flex-wrap gap-md" : "grid gap-xs",
+      className
+    )}
     {...props}
   />
 ));

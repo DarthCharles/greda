@@ -46,9 +46,9 @@ Visit [Storybook](https://elegant-hotteok-cbb834.netlify.app/) for component API
 variants, interaction examples, and accessibility guidance.
 
 Greda and application markup share unprefixed utility classes such as
-`surface-primary`, `text-primary`, and `border-primary`. Pass them through
-`className` to override component defaults. See the introduction guide for supported
-utilities.
+`surface-primary`, `text-primary`, and `border-primary`. Use them in your own
+markup. See the introduction guide for supported utilities and
+[Component layout and appearance](#component-layout-and-appearance) for `className`.
 
 ## Icons
 
@@ -213,8 +213,7 @@ for keyboard interaction, sizing, and themed examples.
 
 `Input`, `Textarea`, `SelectTrigger`, and `ComboboxInput` use `surface-raised`.
 Unselected `Checkbox` and `RadioGroupItem` use the same surface. Checked radios
-and checked or indeterminate checkboxes use the primary fill. Pass a `className`
-to customize a field's surface.
+and checked or indeterminate checkboxes use the primary fill.
 
 ## Searchable selection
 
@@ -297,29 +296,22 @@ unprefixed Tailwind CSS builds in the `^4.3.0` peer range.
 Tailwind's `prefix()`, Tailwind 3, and apps without Tailwind are unsupported.
 The `dark:` variant follows `data-color-scheme="dark"`.
 
-## Overriding component styles
+## Component layout and appearance
 
-`className` replaces the component's classes of the same kind and with the
-same variants through `cn`. State styles such as `data-[state=on]:…`,
-`aria-[invalid=true]:…`, and `hover:…` still take precedence in those states.
-Use the matching variant to override a state style.
+Use `className` on a Greda component for layout and position, such as width,
+alignment, grid placement, and sticky offsets:
 
 ```tsx
-import { Toggle } from "@darthcharles/greda";
+import { Button } from "@darthcharles/greda";
 
-export function FormattingToggles() {
-  return (
-    <>
-      <Toggle className="bg-secondary text-secondary-foreground">Bold</Toggle>
-      <Toggle className="data-[state=on]:bg-secondary data-[state=on]:text-secondary-foreground">
-        Italic
-      </Toggle>
-    </>
-  );
+export function ContinueAction() {
+  return <Button className="w-full sm:w-auto">Continue</Button>;
 }
 ```
 
-The first toggle changes its resting colors. The second changes its pressed colors.
+Do not use it to change color, spacing, radius, border, shadow, or typography.
+Choose a variant or size, or set [theme tokens](#theming) to change the look
+everywhere. If a look is missing, request it in Greda.
 
 ## Typography
 

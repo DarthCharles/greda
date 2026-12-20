@@ -7,7 +7,6 @@ import {
   ItemDescription,
   ItemGroup,
   ItemGroupHeader,
-  ItemSeparator,
   ItemTitle,
 } from "../index";
 import { ChevronRight } from "../icons";
@@ -166,7 +165,6 @@ export const GroupedList: Story = {
       {groups.map(({ title, links }) => (
         <ItemGroup key={title}>
           <ItemGroupHeader title={title} count={links.length} level={2} />
-          <ItemSeparator />
           {links.map((link) => (
             <Item key={link} size="sm" asChild>
               <a href="#">

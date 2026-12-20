@@ -37,7 +37,7 @@ const meta = {
       table: { defaultValue: { summary: "false" } },
     },
     orientation: {
-      description: "Restricts arrow-key navigation to the layout direction. Set the visual layout separately with className.",
+      description: "Sets the layout and arrow-key direction. Horizontal options sit in a row that wraps when space is limited.",
       control: "select",
       options: ["horizontal", "vertical"],
     },
@@ -83,10 +83,10 @@ export const Default: Story = {
 export const Horizontal: Story = {
   parameters: {
     controls: { disable: true },
-    docs: { description: { story: "Set orientation to horizontal for Left/Right keyboard navigation and use className to arrange the options. The layout wraps when space is limited." } },
+    docs: { description: { story: "Set orientation to horizontal to arrange the options in a row with Left/Right keyboard navigation. The row wraps when space is limited." } },
   },
   render: () => (
-    <RadioGroup aria-label="View density" orientation="horizontal" defaultValue="comfortable" className="flex flex-wrap gap-md">
+    <RadioGroup aria-label="View density" orientation="horizontal" defaultValue="comfortable">
       <div className="catalog-row">
         <RadioGroupItem id="radio-group-density-comfortable" value="comfortable" />
         <Label htmlFor="radio-group-density-comfortable">Comfortable</Label>

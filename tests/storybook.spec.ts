@@ -925,25 +925,54 @@ test("the Greda entry adds no styles outside Greda's classes", async ({ page }) 
   expect(consumer).toEqual(await nativeStyles());
 });
 
-test("consumer className overrides component colors and hover states", async ({
-  page,
-}) => {
-  await page.goto(
-    "/iframe.html?id=components-button--shared-utilities&viewMode=story"
+test("component links stay free of underlines in an app that underlines links", async ({ page }) => {
+  const { Button, Item, ItemTitle }: typeof import("../src/index") = await import(
+    new URL("../dist/index.js", import.meta.url).href
   );
-  const button = page.getByRole("button", { name: "Custom action" });
-  await expect(button).toHaveCSS("background-color", "rgb(237, 239, 243)");
-  await expect(button).toHaveCSS("color", "rgb(15, 23, 41)");
-  await button.hover();
-  await page.evaluate(() => {
-    document.documentElement.style.setProperty("--accent", "120 100% 25%");
-    document.documentElement.style.setProperty(
-      "--accent-foreground",
-      "0 0% 100%"
-    );
-  });
-  await expect(button).toHaveCSS("background-color", "rgb(0, 128, 0)");
-  await expect(button).toHaveCSS("color", "rgb(255, 255, 255)");
+  const link = (name: string) => createElement("a", { href: "#target" }, name);
+  await page.setContent(`<!doctype html>${renderToStaticMarkup(createElement("div", null,
+    createElement(Button, { asChild: true }, link("Action")),
+    createElement(Button, { asChild: true, variant: "link" }, link("Text action")),
+    createElement(Item, { asChild: true }, createElement("a", { href: "#target" }, createElement(ItemTitle, null, "Row"))),
+    link("Plain link"),
+  ))}`);
+  await page.addStyleTag({ content: `${await buildConsumerCss()} @layer base { a { text-decoration: underline; } }` });
+  await expect(page.getByRole("link", { name: "Plain link" })).toHaveCSS("text-decoration-line", "underline");
+  for (const name of ["Action", "Text action", "Row"]) {
+    await expect(page.getByRole("link", { name, exact: true })).toHaveCSS("text-decoration-line", "none");
+  }
+  const textAction = page.getByRole("link", { name: "Text action" });
+  await textAction.hover();
+  await expect(textAction).toHaveCSS("text-decoration-line", "underline");
+});
+
+test("a horizontal radio group puts its options in one row", async ({ page }) => {
+  await page.goto("/iframe.html?id=components-radio-group--horizontal&viewMode=story");
+  const first = (await page.getByRole("radio", { name: "Comfortable" }).boundingBox())!;
+  const second = (await page.getByRole("radio", { name: "Compact" }).boundingBox())!;
+  expect(Math.abs(first.y - second.y)).toBeLessThan(1);
+  expect(second.x).toBeGreaterThan(first.x + first.width);
+});
+
+test("an item separator stays visible on a dark card", async ({ page }) => {
+  await page.goto("/iframe.html?id=components-date-strip--navigate&viewMode=story&globals=scheme:dark");
+  const separator = page.locator('[data-slot="item-separator"]').first();
+  await expect(separator).toBeVisible();
+  // Compare painted pixels because the line is translucent.
+  expect(await separator.evaluate((element) => {
+    const context = document.createElement("canvas").getContext("2d")!;
+    const paint = (...colors: string[]) => {
+      for (const color of colors) {
+        context.fillStyle = color;
+        context.fillRect(0, 0, 1, 1);
+      }
+      return [...context.getImageData(0, 0, 1, 1).data].join();
+    };
+    let surface = element.parentElement!;
+    while (getComputedStyle(surface).backgroundColor === "rgba(0, 0, 0, 0)") surface = surface.parentElement!;
+    const background = getComputedStyle(surface).backgroundColor;
+    return paint(background, getComputedStyle(element).backgroundColor) !== paint(background);
+  })).toBe(true);
 });
 
 test("Tailwind 4 consumers get token utilities from one CSS import", async ({

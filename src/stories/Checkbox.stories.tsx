@@ -3,6 +3,9 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   Button,
   Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
   Checkbox,
   Dialog,
   DialogContent,
@@ -152,11 +155,16 @@ export const InsideContainers: Story = {
   },
   render: () => (
     <div className="catalog-stack">
-      <Card style={{ padding: "1rem" }}>
-        <div className="catalog-row">
-          <Checkbox id="checkbox-card" checked="indeterminate" />
-          <Label htmlFor="checkbox-card">Partially selected in card</Label>
-        </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>Card</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="catalog-row">
+            <Checkbox id="checkbox-card" checked="indeterminate" />
+            <Label htmlFor="checkbox-card">Partially selected in card</Label>
+          </div>
+        </CardContent>
       </Card>
       <Dialog>
         <DialogTrigger asChild>

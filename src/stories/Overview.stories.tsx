@@ -69,7 +69,7 @@ export const Components: Story = {
               </div>
             </div>
           </CardContent>
-          <CardFooter className="catalog-row">
+          <CardFooter>
             <Button>Create workspace</Button>
             <Button variant="ghost">Cancel</Button>
           </CardFooter>

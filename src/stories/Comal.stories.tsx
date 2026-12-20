@@ -40,7 +40,7 @@ export const Default: Story = {
             An imaginary space to explore pottery, share ideas, and
             find beauty in everyday life. One piece, endless possibilities.
           </p>
-          <Button asChild size="lg" className="gap-lg no-underline">
+          <Button asChild size="lg">
             <a href="#comal-session">Explore the workshop <span aria-hidden="true">↗</span></a>
           </Button>
           <p className="mb-0 mt-md text-sm text-secondary">Learn by doing. Create together.</p>
@@ -58,7 +58,7 @@ export const Default: Story = {
         </aside>
       </div>
       <section id="comal-session" className="scroll-mt-lg focus:outline focus:outline-[length:var(--focus-width)] focus:outline-ring focus:outline-offset-[var(--focus-offset)]" tabIndex={-1} aria-labelledby="comal-session-title">
-        <Card className="shadow-sm">
+        <Card>
           <CardHeader>
             <p className="m-0 mb-md text-eyebrow uppercase">The first session</p>
             <h2 id="comal-session-title" className="m-0 text-title">A cup, your way.</h2>
@@ -90,7 +90,7 @@ export const Default: Story = {
               </div>
             </div>
           </CardContent>
-          <CardFooter className="flex-wrap justify-between gap-sm">
+          <CardFooter className="justify-between">
             <Badge variant="outline">Materials included</Badge>
             <p className="m-0 text-caption text-secondary">Fictional workshop · No registration</p>
           </CardFooter>

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Badge, Button, Card } from "../index";
+import { Badge, Button, Card, CardContent, CardHeader } from "../index";
 import { ArrowDown } from "../icons";
 
 const meta = {
@@ -94,12 +94,16 @@ export const Default: Story = {
           </ul>
         </section>
 
-        <Card className="surface-tertiary border-transparent p-lg shadow-none">
-          <h2 className="m-0 text-title">Statement review</h2>
-          <p className="mb-sm mt-xs text-body text-secondary">
-            Banamex credit card · November statement
-          </p>
-          <Badge variant="outline">2 rows need review</Badge>
+        <Card>
+          <CardHeader>
+            <h2 className="m-0 text-title">Statement review</h2>
+            <p className="m-0 text-body text-secondary">
+              Banamex credit card · November statement
+            </p>
+          </CardHeader>
+          <CardContent>
+            <Badge variant="outline">2 rows need review</Badge>
+          </CardContent>
         </Card>
       </div>
 
@@ -108,10 +112,10 @@ export const Default: Story = {
           <h2 id="ledger-activity-title" className="m-0 text-title">
             Activity
           </h2>
-          <Button asChild className="no-underline">
+          <Button asChild>
             <a href="#ledger-transactions">
               View spending transactions
-              <ArrowDown aria-hidden="true" className="text-accent" />
+              <ArrowDown aria-hidden="true" />
             </a>
           </Button>
         </header>
@@ -122,61 +126,65 @@ export const Default: Story = {
           aria-labelledby="ledger-transactions-title"
           className="min-w-0 scroll-mt-lg rounded-lg focus:outline focus:outline-[length:var(--focus-width)] focus:outline-ring focus:outline-offset-[var(--focus-offset)]"
         >
-          <Card className="border-secondary p-md shadow-none sm:p-lg">
-            <h3
-              id="ledger-transactions-title"
-              className="m-0 text-body font-semibold"
-            >
-              Spending transactions
-            </h3>
-            <table
-              aria-labelledby="ledger-transactions-title"
-              className="mt-sm w-full border-collapse text-left text-body"
-            >
-              <thead className="text-label text-secondary">
-                <tr>
-                  <th scope="col" className="py-xs pr-xs font-medium">
-                    Merchant
-                  </th>
-                  <th
-                    scope="col"
-                    className="hidden px-xs py-xs font-medium sm:table-cell"
-                  >
-                    Account
-                  </th>
-                  <th
-                    scope="col"
-                    className="py-xs pl-xs text-right font-medium"
-                  >
-                    Amount
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {spending.map(
-                  ({ merchant, account, date, dateTime, amount }) => (
-                    <tr
-                      key={dateTime}
-                      className="border-0 border-t border-solid border-secondary align-top"
+          <Card>
+            <CardHeader>
+              <h3
+                id="ledger-transactions-title"
+                className="m-0 text-body font-semibold"
+              >
+                Spending transactions
+              </h3>
+            </CardHeader>
+            <CardContent>
+              <table
+                aria-labelledby="ledger-transactions-title"
+                className="w-full border-collapse text-left text-body"
+              >
+                <thead className="text-label text-secondary">
+                  <tr>
+                    <th scope="col" className="py-xs pr-xs font-medium">
+                      Merchant
+                    </th>
+                    <th
+                      scope="col"
+                      className="hidden px-xs py-xs font-medium sm:table-cell"
                     >
-                      <td className="py-sm pr-xs">
-                        {merchant}
-                        <div className="text-caption text-secondary">
-                          <time dateTime={dateTime}>{date}</time>
-                          <span className="sm:hidden"> · {account}</span>
-                        </div>
-                      </td>
-                      <td className="hidden px-xs py-sm text-secondary sm:table-cell">
-                        {account}
-                      </td>
-                      <td className="whitespace-nowrap py-sm pl-xs text-right tabular-nums">
-                        {amount}
-                      </td>
-                    </tr>
-                  ),
-                )}
-              </tbody>
-            </table>
+                      Account
+                    </th>
+                    <th
+                      scope="col"
+                      className="py-xs pl-xs text-right font-medium"
+                    >
+                      Amount
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {spending.map(
+                    ({ merchant, account, date, dateTime, amount }) => (
+                      <tr
+                        key={dateTime}
+                        className="border-0 border-t border-solid border-secondary align-top"
+                      >
+                        <td className="py-sm pr-xs">
+                          {merchant}
+                          <div className="text-caption text-secondary">
+                            <time dateTime={dateTime}>{date}</time>
+                            <span className="sm:hidden"> · {account}</span>
+                          </div>
+                        </td>
+                        <td className="hidden px-xs py-sm text-secondary sm:table-cell">
+                          {account}
+                        </td>
+                        <td className="whitespace-nowrap py-sm pl-xs text-right tabular-nums">
+                          {amount}
+                        </td>
+                      </tr>
+                    ),
+                  )}
+                </tbody>
+              </table>
+            </CardContent>
           </Card>
         </section>
       </section>

@@ -43,7 +43,7 @@ export const Default: Story = {
           An imaginary collection of simple shapes, long shadows, and fresh
           perspectives. Unhurried and curious.
         </p>
-        <Button asChild className="flex h-auto w-full justify-between whitespace-normal px-lg py-md no-underline shadow-none focus-visible:outline focus-visible:outline-[length:var(--focus-width)] focus-visible:outline-ring focus-visible:outline-offset-[var(--focus-offset)]">
+        <Button asChild size="lg" className="w-full justify-between">
           <a href="#cobalto-details">Explore the notebook <span aria-hidden="true">↗</span></a>
         </Button>
       </section>
@@ -53,7 +53,7 @@ export const Default: Story = {
         <div className="grid gap-xs"><span className="text-caption uppercase">Edition</span><strong className="text-base font-medium">Imaginary</strong></div>
       </footer>
       <div className="mt-xl grid gap-sm border-0 border-t border-solid border-primary pt-lg">
-        <Label htmlFor="cobalto-field-notes" className="text-eyebrow uppercase">Your field notes</Label>
+        <Label htmlFor="cobalto-field-notes">Your field notes</Label>
         <Textarea id="cobalto-field-notes" rows={3} placeholder="A detail, a place, a thought to return to…" />
       </div>
     </article>

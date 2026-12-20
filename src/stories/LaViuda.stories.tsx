@@ -62,7 +62,7 @@ export const Default: Story = {
           <p className="mb-md mt-0 text-eyebrow uppercase text-action">From our land to your everyday</p>
           <h1 id="la-viuda-title" className="m-0 text-display">Grown here.<br />Made with care.</h1>
           <p className="mb-lg mt-lg max-w-[440px] text-body text-secondary">Fresh things for the table. Good things for the home. Discover the produce, pantry staples, and everyday goods that bring a little ranch life to you.</p>
-          <Button asChild className="h-auto whitespace-normal px-lg py-sm no-underline shadow-none">
+          <Button asChild size="lg">
             <a href="#la-viuda-ranch">Shop the harvest <span aria-hidden="true">↗</span></a>
           </Button>
           <p className="mb-0 mt-md text-caption text-secondary">Seasonal goods · Ranch pickup · Prices in USD</p>

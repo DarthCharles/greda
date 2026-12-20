@@ -41,10 +41,8 @@ state classes. Greda's entry also imports its animation dependency,
 
 ## Review overrides and verify the app
 
-- Use a plain utility in `className` to change a resting style. To change a
-  state style, match its variant. For example, use
-  `data-[state=on]:bg-secondary` for a pressed Toggle or
-  `aria-[invalid=true]:border-destructive` for an invalid field.
+- Remove `className` utilities that change a component's look. Use `className` for
+  layout and position, and change appearance through theme tokens.
 - Check your app's `@theme` values, especially `--font-sans`. They also apply
   where Greda components use the corresponding Tailwind utilities.
 - Run your app's build and browser checks. Verify hover, pressed, checked, and
