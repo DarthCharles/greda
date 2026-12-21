@@ -9,6 +9,26 @@ import { colors as semanticColors, colorRoles } from "../src/styles/tailwind-the
 import { createTailwindTheme } from "./tailwind-theme.mjs";
 
 const pkg = JSON.parse(await readFile("package.json", "utf8"));
+
+// Radix layers (dismissable layer, focus scope, portal) keep module-level stacks.
+// Two copies of one internal package cannot see each other's layers, so a menu
+// inside a dialog would let Escape close both. Keep every Radix package on one
+// version, and keep each direct dependency's floor at that version so consumer
+// lockfiles cannot settle on an older, mixed set.
+const lock = JSON.parse(await readFile("package-lock.json", "utf8"));
+const radixVersions = new Map();
+for (const [path, { version }] of Object.entries(lock.packages)) {
+  const name = path.match(/(?:^|\/)node_modules\/(@radix-ui\/[^/]+)$/)?.[1];
+  if (name) radixVersions.set(name, new Set(radixVersions.get(name)).add(version));
+}
+for (const [name, versions] of radixVersions) {
+  assert.equal(versions.size, 1, `Duplicate ${name} versions: ${[...versions].join(", ")}`);
+}
+for (const [name, range] of Object.entries(pkg.dependencies)) {
+  if (!name.startsWith("@radix-ui/")) continue;
+  const [locked] = radixVersions.get(name);
+  assert.equal(range, `^${locked}`, `${name} range ${range} should be ^${locked}`);
+}
 const packed = JSON.parse(
   execFileSync("npm", ["pack", "--dry-run", "--json", "--ignore-scripts"], {
     encoding: "utf8",
