@@ -6,14 +6,16 @@ import { Plus } from "../icons";
 const meta = {
   title: "Components/Button",
   component: Button,
-  args: { variant: "default", size: "default", loading: false },
+  args: { variant: "default", size: "default", loading: false, disabled: false },
   argTypes: {
     variant: {
       description: "Visual emphasis. Choose a variant by the action's role, as described above.",
       table: { defaultValue: { summary: "default" } },
     },
     size: {
-      description: "With default spacing, standard buttons are 32px tall, sm is 28px, and lg is 48px. Use icon for a 32px square button with an accessible name.",
+      description: "Use sm, default, or lg for text buttons. The square sizes icon-sm, icon, and icon-lg match those heights at 28px, 32px, and 48px with default spacing. Give icon-only buttons an accessible name.",
+      control: "select",
+      options: ["sm", "default", "lg", "icon-sm", "icon", "icon-lg"],
       table: { defaultValue: { summary: "default" } },
     },
     type: {
@@ -28,6 +30,7 @@ const meta = {
     },
     disabled: {
       description: "Disables a native button. Links rendered with asChild keep link semantics and are not disabled by this prop.",
+      control: "boolean",
       table: { defaultValue: { summary: "false" } },
     },
     asChild: {
@@ -62,7 +65,19 @@ Set type="submit" explicitly to submit a form. Use asChild with a single anchor 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = { args: { children: "Continue" } };
+export const Default: Story = {
+  args: { children: "Continue" },
+  render: ({ children, ...args }) => (
+    <Button {...args}>
+      {args.size === "icon-sm" || args.size === "icon" || args.size === "icon-lg" ? (
+        <>
+          <Plus aria-hidden="true" />
+          <span className="sr-only">{children}</span>
+        </>
+      ) : children}
+    </Button>
+  ),
+};
 
 export const Variants: Story = {
   parameters: {
@@ -92,16 +107,28 @@ export const Variants: Story = {
 export const Sizes: Story = {
   parameters: {
     controls: { disable: true },
-    docs: { description: { story: "Use icon for a square button and give it an aria-label." } },
+    docs: { description: { story: "Pair sm with icon-sm, default with icon, or lg with icon-lg to align text and icon-only actions at the same height." } },
   },
   render: () => (
-    <div className="catalog-row">
-      <Button size="sm">Small</Button>
-      <Button>Medium</Button>
-      <Button size="lg">Large</Button>
-      <Button size="icon" aria-label="Add item">
-        <Plus aria-hidden="true" />
-      </Button>
+    <div className="catalog-stack">
+      <div className="catalog-row">
+        <Button size="sm">Small</Button>
+        <Button size="icon-sm" aria-label="Add small item">
+          <Plus aria-hidden="true" />
+        </Button>
+      </div>
+      <div className="catalog-row">
+        <Button>Medium</Button>
+        <Button size="icon" aria-label="Add medium item">
+          <Plus aria-hidden="true" />
+        </Button>
+      </div>
+      <div className="catalog-row">
+        <Button size="lg">Large</Button>
+        <Button size="icon-lg" aria-label="Add large item">
+          <Plus aria-hidden="true" />
+        </Button>
+      </div>
     </div>
   ),
 };

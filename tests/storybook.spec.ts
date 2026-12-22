@@ -605,6 +605,34 @@ test("the right drawer opens at the viewport edge and closes from its header but
   await expect(trigger).toBeFocused();
 });
 
+test("square icon buttons match their text siblings in a Tailwind consumer", async ({ page }) => {
+  const { Button }: typeof import("../src/index") = await import(
+    new URL("../dist/index.js", import.meta.url).href
+  );
+  const pairs = [
+    { size: "sm", iconSize: "icon-sm", height: "28px" },
+    { size: undefined, iconSize: "icon", height: "32px" },
+    { size: "lg", iconSize: "icon-lg", height: "48px" },
+  ] as const;
+
+  await page.setContent(renderToStaticMarkup(createElement("main", null,
+    ...pairs.map(({ size, iconSize }) => createElement("div", { key: iconSize },
+      createElement(Button, { size }, `Save ${size ?? "default"}`),
+      createElement(Button, { size: iconSize, "aria-label": `Add ${iconSize}` },
+        createElement("svg", { "aria-hidden": true })),
+    )),
+  )));
+  await page.addStyleTag({ content: await buildConsumerCss() });
+
+  for (const { size, iconSize, height } of pairs) {
+    const text = page.getByRole("button", { name: `Save ${size ?? "default"}` });
+    const icon = page.getByRole("button", { name: `Add ${iconSize}`, exact: true });
+    await expect(text).toHaveCSS("height", height);
+    await expect(icon).toHaveCSS("height", height);
+    await expect(icon).toHaveCSS("width", height);
+  }
+});
+
 test.describe("touch-only input", () => {
   test.use({ hasTouch: true, isMobile: true });
 
@@ -620,7 +648,7 @@ test.describe("touch-only input", () => {
           createElement("a", { href: "#target" }, "Details")),
       ),
       createElement("div", { className: "gap-xs", style: { display: "flex", flexWrap: "wrap", width: 32, marginBottom: 24 } },
-        createElement(Button, { id: "wrapped-first", size: "icon", className: "size-7" }, "+"),
+        createElement(Button, { id: "wrapped-first", size: "icon-sm" }, "+"),
         createElement(Button, { id: "wrapped-middle", size: "icon" }, "+"),
         createElement(Button, { id: "wrapped-last", size: "icon", className: "size-7" }, "+"),
       ),

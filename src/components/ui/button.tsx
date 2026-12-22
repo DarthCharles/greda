@@ -5,6 +5,12 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "../../lib/utils";
 
+const buttonHeights = {
+  sm: "h-7",
+  default: "h-xl",
+  lg: "h-2xl",
+};
+
 const buttonVariants = cva(
   "comal-touch-target comal-ui inline-flex items-center justify-center gap-xs whitespace-nowrap rounded-md border text-sm font-medium no-underline ring-offset-background [&:not([aria-pressed])]:transition-all active:[&:not([aria-haspopup]):not([aria-pressed])]:translate-y-px motion-reduce:active:[&:not([aria-haspopup]):not([aria-pressed])]:translate-none focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-disabled [&_svg]:pointer-events-none [&_svg]:size-md [&_svg]:shrink-0",
   {
@@ -22,10 +28,12 @@ const buttonVariants = cva(
         link: "border-transparent text-action underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-xl px-md py-xs",
-        sm: "h-7 px-sm text-xs",
-        lg: "h-2xl rounded-md px-xl",
-        icon: "size-xl",
+        default: [buttonHeights.default, "px-md py-xs"],
+        sm: [buttonHeights.sm, "px-sm text-xs"],
+        lg: [buttonHeights.lg, "rounded-md px-xl"],
+        "icon-sm": [buttonHeights.sm, "w-7"],
+        icon: [buttonHeights.default, "w-xl"],
+        "icon-lg": [buttonHeights.lg, "w-2xl"],
       },
     },
     defaultVariants: {

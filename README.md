@@ -90,6 +90,10 @@ that need less emphasis. Destructive identifies actions with destructive
 consequences. The link variant changes styling; use `asChild` with an anchor for
 navigation.
 
+Use `size="icon-sm"`, `size="icon"`, or `size="icon-lg"` for square icon-only
+buttons with an accessible name. They match the heights of `sm`, `default`, and
+`lg` at 28, 32, and 48 CSS pixels with default spacing.
+
 `loading` sets `aria-busy` and disables native buttons. Supply a useful label,
 such as “Saving…”. With `asChild`, the child retains its semantics; disabled and
 loading do not prevent an anchor from navigating.
