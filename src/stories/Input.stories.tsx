@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Input, Label } from "../index";
+import { useState } from "react";
+import { Button, Input, Label } from "../index";
 
 const meta = {
   title: "Components/Input",
@@ -15,6 +16,21 @@ const meta = {
     placeholder: {
       description: "Example or hint shown while the field is empty. It does not replace a visible Label.",
       control: "text",
+    },
+    defaultValue: {
+      description: "Initial value of an uncontrolled field.",
+      control: false,
+    },
+    textAlign: {
+      description: "Aligns text to the start, center, or end of the field. Start and end follow the writing direction.",
+      control: "select",
+      options: ["start", "center", "end"],
+      table: { defaultValue: { summary: "start" } },
+    },
+    numeric: {
+      description: "Uses equal-width digits when the font supports tabular numerals.",
+      control: "boolean",
+      table: { defaultValue: { summary: "false" } },
     },
     disabled: {
       description: "Prevents editing and omits the value from form submission.",
@@ -81,4 +97,49 @@ export const Invalid: Story = {
       </p>
     </div>
   ),
+};
+
+export const Stepper: Story = {
+  args: { type: "number", textAlign: "center", numeric: true },
+  parameters: {
+    docs: {
+      description: {
+        story: "Edit the quantity directly or use the buttons to adjust it. Center alignment positions the value between the buttons, and tabular numerals keep digits the same width.",
+      },
+    },
+  },
+  render: function StepperExample(args) {
+    const [quantity, setQuantity] = useState("1");
+
+    return (
+      <div className="catalog-field">
+        <Label htmlFor="input-stepper">Quantity</Label>
+        <div className="catalog-row flex-nowrap">
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label="Decrease quantity"
+            onClick={() => setQuantity((value) => String(Number(value) - 1))}
+          >
+            −
+          </Button>
+          <Input
+            {...args}
+            id="input-stepper"
+            className="w-24"
+            value={quantity}
+            onChange={(event) => setQuantity(event.currentTarget.value)}
+          />
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label="Increase quantity"
+            onClick={() => setQuantity((value) => String(Number(value) + 1))}
+          >
+            +
+          </Button>
+        </div>
+      </div>
+    );
+  },
 };

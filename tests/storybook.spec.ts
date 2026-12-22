@@ -769,6 +769,30 @@ test("dialog content stays centered while opening and when open", async ({ page 
   }
 });
 
+test("packaged Input supports logical alignment and opt-in tabular numerals", async ({ page }) => {
+  const { Input }: typeof import("../src/index") = await import(
+    new URL("../dist/index.js", import.meta.url).href
+  );
+  await page.setContent("<!doctype html>" + renderToStaticMarkup(createElement("main", { dir: "rtl" },
+    createElement(Input, { "aria-label": "Default", defaultValue: "12" }),
+    createElement(Input, { "aria-label": "Start", defaultValue: "12", textAlign: "start" }),
+    createElement(Input, { "aria-label": "Centered", defaultValue: "12", textAlign: "center", numeric: true }),
+    createElement(Input, { "aria-label": "End", defaultValue: "12", textAlign: "end", numeric: false }),
+  )));
+  await page.addStyleTag({ content: await buildConsumerCss() });
+
+  const defaultInput = page.getByRole("textbox", { name: "Default" });
+  await expect(defaultInput).toHaveCSS("text-align", "start");
+  await expect(defaultInput).toHaveCSS("font-variant-numeric", "normal");
+  await expect(page.getByRole("textbox", { name: "Start" })).toHaveCSS("text-align", "start");
+  const centeredInput = page.getByRole("textbox", { name: "Centered" });
+  await expect(centeredInput).toHaveCSS("text-align", "center");
+  await expect(centeredInput).toHaveCSS("font-variant-numeric", "tabular-nums");
+  const endInput = page.getByRole("textbox", { name: "End" });
+  await expect(endInput).toHaveCSS("text-align", "end");
+  await expect(endInput).toHaveCSS("font-variant-numeric", "normal");
+});
+
 test("focus stays visible in forced colors", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
   const { Button, Checkbox, Input }: typeof import("../src/index") = await import(

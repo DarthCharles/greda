@@ -220,6 +220,11 @@ for keyboard interaction, sizing, and themed examples.
 Unselected `Checkbox` and `RadioGroupItem` use the same surface. Checked radios
 and checked or indeterminate checkboxes use the primary fill.
 
+Use `Input` with `textAlign="center"` and `numeric` for a quantity field between
+stepper buttons. Alignment defaults to start, and both `start` and `end` follow
+the writing direction. `numeric` opts into equal-width digits when the font
+supports them. See the [Input reference](https://elegant-hotteok-cbb834.netlify.app/?path=/docs/components-input--docs).
+
 ## Searchable selection
 
 Use `Combobox` for filtering as you type and optional option creation. It uses
