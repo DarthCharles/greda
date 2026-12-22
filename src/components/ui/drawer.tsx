@@ -25,11 +25,14 @@ const interactiveSwipeTargets = [
 export type DrawerProps = React.ComponentProps<typeof DialogPrimitive.Root> & {
   direction?: keyof typeof swipeDirections;
   autoFocus?: boolean;
+  /** Give a bottom drawer a fixed height of up to 90% of the viewport. */
+  fixedHeight?: boolean;
 };
 
 const DrawerContext = React.createContext<{
   direction: NonNullable<DrawerProps["direction"]>;
   autoFocus: boolean;
+  fixedHeight: boolean;
   open: boolean;
   changeOpen: (next: boolean) => void;
   modal: boolean;
@@ -42,7 +45,8 @@ function useDrawer() {
 }
 
 const Drawer = ({
-  direction = "bottom", autoFocus = true, modal = true, open, defaultOpen, onOpenChange, ...props
+  direction = "bottom", autoFocus = true, fixedHeight = false, modal = true,
+  open, defaultOpen, onOpenChange, ...props
 }: DrawerProps) => {
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen ?? false);
   const isOpen = open ?? uncontrolledOpen;
@@ -52,7 +56,7 @@ const Drawer = ({
   };
 
   return (
-    <DrawerContext.Provider value={{ direction, autoFocus, modal, open: isOpen, changeOpen }}>
+    <DrawerContext.Provider value={{ direction, autoFocus, fixedHeight, modal, open: isOpen, changeOpen }}>
       <DialogPrimitive.Root modal={modal} open={isOpen} onOpenChange={changeOpen} {...props} />
     </DrawerContext.Provider>
   );
@@ -80,7 +84,7 @@ const DrawerContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   DrawerContentProps
 >(({ className, container, nativeBackdrop, onOpenAutoFocus, ...props }, ref) => {
-  const { direction, autoFocus, modal } = useDrawer();
+  const { direction, autoFocus, fixedHeight, modal } = useDrawer();
   const portalContainer = useOverlayContainer(container);
   if (portalContainer === null) return null;
   const isNative = modal && shouldUseNativeDialog(nativeBackdrop, portalContainer);
@@ -99,6 +103,7 @@ const DrawerContent = React.forwardRef<
         "comal-ui fixed z-overlay flex max-w-[var(--dialog-width)] flex-col gap-md overflow-y-auto overscroll-contain border surface-primary p-lg text-primary shadow-lg",
         "[--drawer-swipe:none] [translate:var(--drawer-swipe)] transition-[translate] duration-200 data-[drawer-dragging]:transition-none data-[state=open]:animate-in data-[state=closed]:animate-out",
         direction === "bottom" && "inset-x-0 bottom-0 mx-auto max-h-[calc(100dvh-var(--space-md))] rounded-t-lg pb-[calc(var(--space-lg)+env(safe-area-inset-bottom))] data-[state=open]:slide-in-from-bottom-full data-[state=closed]:slide-out-to-bottom-full",
+        direction === "bottom" && fixedHeight && "h-[min(90vh,calc(100vh-env(safe-area-inset-top,0px)))] supports-[height:100dvh]:h-[min(90dvh,calc(100dvh-env(safe-area-inset-top,0px)))]",
         direction === "top" && "inset-x-0 top-0 mx-auto max-h-[calc(100dvh-var(--space-md))] rounded-b-lg pt-[calc(var(--space-lg)+env(safe-area-inset-top))] data-[state=open]:slide-in-from-top-full data-[state=closed]:slide-out-to-top-full",
         direction === "left" && "inset-y-0 left-0 w-[calc(100%-var(--space-md))] rounded-r-lg data-[state=open]:slide-in-from-left-full data-[state=closed]:slide-out-to-left-full",
         direction === "right" && "inset-y-0 right-0 w-[calc(100%-var(--space-md))] rounded-l-lg data-[state=open]:slide-in-from-right-full data-[state=closed]:slide-out-to-right-full",

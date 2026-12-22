@@ -1,11 +1,11 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "../index";
+import { Button, Card, CardContent, CardHeader, CardTitle, Tabs, TabsContent, TabsList, TabsTrigger } from "../index";
 
 const meta = {
   title: "Components/Tabs",
   component: Tabs,
-  args: { orientation: "horizontal", activationMode: "automatic" },
+  args: { orientation: "horizontal", activationMode: "automatic", stableHeight: false },
   argTypes: {
     value: {
       description: "Selected tab in controlled mode. Update it in onValueChange.",
@@ -27,6 +27,11 @@ const meta = {
       control: "select",
       options: ["automatic", "manual"],
       table: { defaultValue: { summary: "automatic" } },
+    },
+    stableHeight: {
+      description: "Reserves the height of the tallest panel. Place TabsList and all TabsContent panels directly inside Tabs. Inactive panels stay mounted and unavailable for interaction.",
+      control: "boolean",
+      table: { defaultValue: { summary: "false" } },
     },
     asChild: {
       description: "Applies the root's props and ref to one child element.",
@@ -104,4 +109,45 @@ export const Controlled: Story = {
       </div>
     );
   },
+};
+
+export const StableHeight: Story = {
+  args: { defaultValue: "summary", stableHeight: true },
+  parameters: {
+    docs: { description: { story: "Switch between the short summary and the longer schedule. The card keeps the same height, and the active panel is the only one available to keyboard users." } },
+  },
+  render: (args) => (
+    <Card className="w-96 max-w-full">
+      <CardHeader>
+        <CardTitle>Weekend workshop</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <Tabs {...args}>
+          <TabsList aria-label="Workshop details">
+            <TabsTrigger value="summary">Summary</TabsTrigger>
+            <TabsTrigger value="schedule">Schedule</TabsTrigger>
+          </TabsList>
+          <TabsContent value="summary">
+            <div className="catalog-stack">
+              <p>Saturday, 9 am to 2 pm</p>
+              <Button>Save workshop</Button>
+            </div>
+          </TabsContent>
+          <TabsContent value="schedule">
+            <div className="catalog-stack">
+              <ul className="grid list-disc gap-sm ps-md">
+                <li>9 am · Welcome and introductions</li>
+                <li>10 am · Prepare materials</li>
+                <li>11 am · Guided practice</li>
+                <li>Noon · Lunch break</li>
+                <li>1 pm · Independent practice</li>
+                <li>2 pm · Show and share</li>
+              </ul>
+              <Button>Download schedule</Button>
+            </div>
+          </TabsContent>
+        </Tabs>
+      </CardContent>
+    </Card>
+  ),
 };

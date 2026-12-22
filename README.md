@@ -136,9 +136,21 @@ Use `Item` to compose a row with a title, optional description, and trailing
 actions. Use `asChild` with a link or button for an interactive row, and add
 `ItemGroupHeader` to name an `ItemGroup` with a tinted band. Set `sticky` on the
 header to keep it in view while its group scrolls.
+Use `inset="flush"` on rows that should align with a surrounding heading
+or other content. `ItemSeparator` spans the group at the same column edges.
 
 See the [Item reference](https://elegant-hotteok-cbb834.netlify.app/?path=/docs/components-item--docs)
 for examples of links, badges, and headed groups.
+
+## Tabs
+
+Use `Tabs` with a named `TabsList` and matching `TabsTrigger` and
+`TabsContent` values. Set `stableHeight` on `Tabs` to reserve the tallest
+panel's height. In this mode, place the list and panels directly inside
+`Tabs`. Inactive panels stay mounted and are unavailable for interaction.
+
+See the [Tabs reference](https://elegant-hotteok-cbb834.netlify.app/?path=/docs/components-tabs--docs)
+for keyboard interaction and panel examples.
 
 ## Date strips
 
@@ -202,6 +214,11 @@ control. Add `DrawerDescription` when introductory text helps. Use the Close
 button, Escape, or a tap on the backdrop to dismiss the drawer. Add
 `<DrawerHandle />` for a visible swipe-to-dismiss grip. Pass a scoped theme
 element to `DrawerContent` through `container`.
+
+Set `fixedHeight` on a bottom `Drawer` to keep it at 90% of the dynamic
+viewport height, subject to safe-area and viewport spacing. Give the body
+`flex: 1`, `min-height: 0`, and `overflow-y: auto` so it fills the space
+between the header and footer and scrolls when needed.
 
 Modal `DrawerContent` and `DialogContent` use an HTML dialog’s `::backdrop` by
 default when launched as a standalone iOS or iPadOS web app. Regular browser

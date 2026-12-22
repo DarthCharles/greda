@@ -1,12 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   Badge,
+  Card,
+  CardHeader,
   Item,
   ItemActions,
   ItemContent,
   ItemDescription,
   ItemGroup,
   ItemGroupHeader,
+  ItemSeparator,
   ItemTitle,
 } from "../index";
 import { ChevronRight } from "../icons";
@@ -14,7 +17,7 @@ import { ChevronRight } from "../icons";
 const meta = {
   title: "Components/Item",
   component: Item,
-  args: { variant: "default", size: "default" },
+  args: { variant: "default", size: "default", inset: "default" },
   argTypes: {
     variant: {
       description: "Choose a transparent, outlined, or muted row.",
@@ -22,6 +25,12 @@ const meta = {
     },
     size: {
       description: "Use sm for less vertical padding and a tighter gap.",
+      table: { defaultValue: { summary: "default" } },
+    },
+    inset: {
+      description: "Use flush to align the row content with the surrounding column. Interactive rows keep their hover fill, focus ring, and minimum height.",
+      control: "select",
+      options: ["default", "flush"],
       table: { defaultValue: { summary: "default" } },
     },
     asChild: {
@@ -193,4 +202,31 @@ export const LongTitle: Story = {
   parameters: {
     docs: { description: { story: "Narrow the viewport to see the title wrap while the badges keep their width." } },
   },
+};
+
+export const Flush: Story = {
+  args: { inset: "flush", size: "sm" },
+  parameters: {
+    docs: { description: { story: "Use inset=\"flush\" to align the row titles and separator with the heading in a padded column." } },
+  },
+  render: (args) => (
+    <Card className="w-96 max-w-full">
+      <CardHeader>
+        <h2 id="item-project-files" className="text-subtitle">Project files</h2>
+        <ItemGroup aria-labelledby="item-project-files">
+          <Item {...args} asChild>
+            <a href="#item-project-files">
+              <ItemContent><ItemTitle>Project brief</ItemTitle></ItemContent>
+            </a>
+          </Item>
+          <ItemSeparator />
+          <Item {...args} asChild>
+            <a href="#item-project-files">
+              <ItemContent><ItemTitle>Meeting notes</ItemTitle></ItemContent>
+            </a>
+          </Item>
+        </ItemGroup>
+      </CardHeader>
+    </Card>
+  ),
 };

@@ -108,10 +108,15 @@ const itemVariants = cva(
         default: "gap-md p-md",
         sm: "gap-sm px-md py-sm",
       },
+      inset: {
+        default: "",
+        flush: "-mx-px px-0",
+      },
     },
     defaultVariants: {
       variant: "default",
       size: "default",
+      inset: "default",
     },
   }
 );
@@ -123,7 +128,7 @@ export interface ItemProps
 }
 
 const Item = React.forwardRef<HTMLDivElement, ItemProps>(
-  ({ className, variant = "default", size = "default", asChild = false, ...props }, ref) => {
+  ({ className, variant = "default", size = "default", inset = "default", asChild = false, ...props }, ref) => {
     const Comp = asChild ? Slot : "div";
 
     return (
@@ -132,7 +137,7 @@ const Item = React.forwardRef<HTMLDivElement, ItemProps>(
         data-slot="item"
         data-variant={variant}
         data-size={size}
-        className={cn(itemVariants({ variant, size }), className)}
+        className={cn(itemVariants({ variant, size, inset }), className)}
         {...props}
       />
     );

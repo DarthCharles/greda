@@ -51,6 +51,96 @@ async function mountScopedPortals(page: Page) {
   await page.addScriptTag({ content: script.code });
 }
 
+test("stable Tabs reserve the tallest panel and keep inactive content inert", async ({ page }) => {
+  await page.goto("/iframe.html?id=components-tabs--stable-height&viewMode=story");
+  const summary = page.getByRole("tab", { name: "Summary" });
+  const schedule = page.getByRole("tab", { name: "Schedule" });
+  const activePanel = page.getByRole("tabpanel");
+  const download = page.getByText("Download schedule");
+
+  await expect(activePanel).toHaveAccessibleName("Summary");
+  await expect(download).toBeAttached();
+  await expect(download).toBeHidden();
+  await expect(page.getByRole("button", { name: "Download schedule" })).toHaveCount(0);
+  const inactivePanel = download.locator("xpath=ancestor::*[@role='tabpanel']");
+  await expect(inactivePanel).toHaveAttribute("inert", "");
+  await download.evaluate((element) => element.focus());
+  await expect(download).not.toBeFocused();
+
+  await page.evaluate(async () => { await document.fonts.ready; });
+  const summaryBounds = await activePanel.boundingBox();
+  const listBounds = await page.getByRole("tablist").boundingBox();
+  expect(summaryBounds!.height).toBeGreaterThan(
+    await activePanel.locator(":scope > div").evaluate((element) => element.getBoundingClientRect().height),
+  );
+
+  await summary.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(schedule).toBeFocused();
+  await expect(activePanel).toHaveAccessibleName("Schedule");
+  expect(await activePanel.boundingBox()).toEqual(summaryBounds);
+  expect(await page.getByRole("tablist").boundingBox()).toEqual(listBounds);
+  await page.keyboard.press("Tab");
+  await expect(activePanel).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(download).toBeFocused();
+});
+
+test("flush Item content and separators align with the heading", async ({ page }) => {
+  await page.goto("/iframe.html?id=components-item--flush&viewMode=story");
+  const heading = page.getByRole("heading", { name: "Project files" });
+  const row = page.getByRole("link", { name: "Project brief" });
+  const title = row.getByText("Project brief");
+  const separator = page.locator('[data-slot="item-separator"]');
+  const column = (await heading.boundingBox())!;
+  expect((await title.boundingBox())!.x).toBeCloseTo(column.x, 0);
+  const divider = (await separator.boundingBox())!;
+  expect(divider.x).toBeCloseTo(column.x, 0);
+  expect(divider.width).toBeCloseTo(column.width, 0);
+  expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(48);
+
+  const background = await row.evaluate((element) => getComputedStyle(element).backgroundColor);
+  await row.hover();
+  await expect(row).not.toHaveCSS("background-color", background);
+  await page.keyboard.press("Tab");
+  await expect(row).toBeFocused();
+});
+
+test("a fixed bottom Drawer fills its body and scrolls long content without resizing", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 600 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/iframe.html?id=components-drawer--fixed-height&viewMode=story");
+  const trigger = page.getByRole("button", { name: "Preview reading list" });
+  await trigger.click();
+  const drawer = page.getByRole("dialog", { name: "Reading list" });
+  const body = drawer.getByRole("region", { name: "Saved articles" });
+  const more = drawer.getByRole("button", { name: "Show all articles" });
+  const close = drawer.getByRole("button", { name: "Close" });
+  await expect(drawer).toHaveCSS("height", "540px");
+  const drawerBounds = await drawer.boundingBox();
+  const footerBounds = await close.boundingBox();
+  const bodyHeight = await body.evaluate((element) => element.clientHeight);
+  expect(bodyHeight).toBeGreaterThan(200);
+
+  await more.click();
+  await expect(body.getByText("Field notes, issue 40", { exact: true })).toBeAttached();
+  expect(await drawer.boundingBox()).toEqual(drawerBounds);
+  expect(await close.boundingBox()).toEqual(footerBounds);
+  const scroll = await body.evaluate((element) => {
+    element.scrollTop = element.scrollHeight;
+    return { height: element.clientHeight, top: element.scrollTop };
+  });
+  expect(scroll.height).toBe(bodyHeight);
+  expect(scroll.top).toBeGreaterThan(0);
+
+  await drawer.getByRole("button", { name: "Show short preview" }).click();
+  await expect(body.getByText("Field notes, latest issue")).toBeInViewport();
+  expect(await drawer.boundingBox()).toEqual(drawerBounds);
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
+
 test("collapsible keyboard toggling keeps closed fields out of the tab order", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/iframe.html?id=components-collapsible--default&viewMode=story&globals=theme:comal;scheme:dark");

@@ -22,7 +22,7 @@ const meta = {
     DrawerTrigger, DrawerContent, DrawerHeader, DrawerTitle,
     DrawerDescription, DrawerFooter, DrawerClose, DrawerHandle,
   },
-  args: { defaultOpen: false, modal: true, direction: "bottom", autoFocus: true },
+  args: { defaultOpen: false, modal: true, direction: "bottom", autoFocus: true, fixedHeight: false },
   argTypes: {
     children: { control: false },
     open: {
@@ -53,6 +53,11 @@ const meta = {
       description: "Moves focus into the drawer on open. Set to false if you manage initial focus yourself.",
       control: "boolean",
       table: { defaultValue: { summary: "true" } },
+    },
+    fixedHeight: {
+      description: "Keeps a bottom drawer at 90% of the dynamic viewport height, with room for safe-area insets. Set the scroll region to flex: 1, min-height: 0, and overflow-y: auto to fill the space between the header and footer.",
+      control: "boolean",
+      table: { defaultValue: { summary: "false" } },
     },
   },
   parameters: {
@@ -151,4 +156,44 @@ export const Right: Story = {
       </DrawerContent>
     </Drawer>
   ),
+};
+
+export const FixedHeight: Story = {
+  args: { fixedHeight: true },
+  parameters: {
+    docs: { description: { story: "Switch between the short preview and the full list. The drawer keeps its height, and the full list scrolls between the header and footer." } },
+  },
+  render: function FixedHeightExample({ children: _children, ...args }) {
+    const [showFullList, setShowFullList] = useState(false);
+
+    return (
+      <Drawer key={String(args.defaultOpen)} {...args}>
+        <DrawerTrigger asChild><Button>Preview reading list</Button></DrawerTrigger>
+        <DrawerContent>
+          <DrawerHandle />
+          <DrawerHeader>
+            <DrawerTitle>Reading list</DrawerTitle>
+            <DrawerDescription>Review the articles saved for your team.</DrawerDescription>
+          </DrawerHeader>
+          <section aria-label="Saved articles" tabIndex={0} className="min-h-0 flex-1 overflow-y-auto">
+            {showFullList ? (
+              <ol className="grid list-decimal gap-sm ps-lg">
+                {Array.from({ length: 40 }, (_, index) => (
+                  <li key={index}>Field notes, issue {index + 1}</li>
+                ))}
+              </ol>
+            ) : (
+              <p>Field notes, latest issue</p>
+            )}
+          </section>
+          <DrawerFooter>
+            <Button variant="outline" onClick={() => setShowFullList((shown) => !shown)}>
+              {showFullList ? "Show short preview" : "Show all articles"}
+            </Button>
+            <DrawerClose asChild><Button>Close</Button></DrawerClose>
+          </DrawerFooter>
+        </DrawerContent>
+      </Drawer>
+    );
+  },
 };

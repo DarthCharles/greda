@@ -318,6 +318,7 @@ describe("accessible component behavior", () => {
         <TabsContent value="three">Third panel</TabsContent>
       </Tabs>
     );
+    expect(screen.queryByText("Third panel")).not.toBeInTheDocument();
     await user.tab();
     await user.keyboard("{ArrowRight}");
     expect(screen.getByRole("tab", { name: "Three" })).toHaveFocus();
@@ -328,6 +329,7 @@ describe("accessible component behavior", () => {
       )
     );
     expect(screen.getByRole("tabpanel")).toHaveTextContent("Third panel");
+    expect(screen.queryByText("First panel")).not.toBeInTheDocument();
   });
 
   it("toggles a checkbox with Space and submits its native value", async () => {
